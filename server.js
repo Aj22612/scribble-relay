@@ -5,7 +5,10 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+// The game page can be at public/index.html or right next to this file as index.html.
+const PAGE_PATH = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')].find(p => fs.existsSync(p));
+if (!PAGE_PATH) { console.error('Could not find index.html. Upload it next to server.js.'); process.exit(1); }
+const PAGE = fs.readFileSync(PAGE_PATH);
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const TIMES = ['off', 'short', 'normal', 'long'];
 const IDEAS = ['a cat running for mayor', 'a shark at the dentist', 'a robot learning to swim', 'a cow on a trampoline', 'a pizza with a jetpack', 'a ghost who is bad at hiding'];
