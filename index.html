@@ -41,6 +41,20 @@ main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
 .home p{margin:0}
 .note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:17px}
 .err{color:light-dark(#c4161c,#ff8a80)}
+#hmbtn{position:fixed;right:16px;bottom:16px;z-index:7;font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(22,24,43,.6);display:grid;place-items:center;padding:16px;z-index:8}
+.hm{width:min(760px,100%);max-height:88vh;overflow:auto}
+.hmlist{display:grid;gap:10px;margin-top:14px}
+.hmp{border:3px solid #16182b;border-radius:16px;padding:8px}
+.hmp.open{background:var(--soft)}
+.hmrow{justify-content:space-between;flex-wrap:nowrap}
+.hmname{flex:1;text-align:left;display:flex;align-items:center;gap:10px;box-shadow:none;border:0;background:transparent;color:var(--ink);font-size:18px}
+.hmname .av{margin-left:0}
+.kick{background:#e63946;color:#fff;font-size:15px;box-shadow:0 3px 0 #16182b;flex:none}
+.hmitems{display:grid;gap:10px;padding:8px 4px 4px}
+.hmi{display:grid;gap:6px;justify-items:start}
+.hmi img{width:100%;max-width:420px;border:3px solid #16182b;border-radius:12px;background:#fff}
+.hmi .bubble{font-size:20px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16182b;color:#fff;padding:10px 18px;border-radius:14px;font-size:18px;z-index:9;max-width:90vw}
 </style>
 <header>
@@ -135,6 +149,7 @@ const kind=t=>t===0?'write':t%2?'draw':'guess';
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)};
+let curFinish=null;
 let tick=null;const stopTimer=()=>{clearInterval(tick);tick=null};
 function startTimer(secs,onEnd){
   if(!secs)return;let left=secs;const el=$('#timer');if(!el)return;el.hidden=false;
@@ -149,6 +164,7 @@ const V={screen:'home',key:''};
 /* ---------- home ---------- */
 function home(msg){
   stopTimer();if(O){const c=O.code;O=null;stopPoll();api({t:'leave',code:c}).catch(()=>{})}
+  {const b=document.getElementById('hmbtn');if(b)b.remove();const m=document.getElementById('hm');if(m)m.remove()}
   V.screen='home';V.key='';
   const name=ls.get('sr-name','');
   const hashCode=(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'';
@@ -200,12 +216,12 @@ function home(msg){
 }
 
 /* ---------- turn UI (shared by both modes) ---------- */
-function renderTurn({who,turn,n,prev,timer,done}){
-  stopTimer();
+function renderTurn({who,turn,n,prev,timer,done,force}){
+  stopTimer();curFinish=null;
   const k=kind(turn);
-  const top=`<div class="turnbar"><span class="pill">${esc(who)} · turn ${turn+1}/${n}</span><span class="timer" id="timer" hidden></span></div>`;
+  const top=`<div class="turnbar"><span class="pill">${esc(who)} · turn ${turn+1}/${n}</span><span class="row">${force?'<button id="force" class="blue" style="font-size:15px">Force finish ⏩</button>':''}<span class="timer" id="timer" hidden></span></span></div>`;
   let sent=false;
-  const send=e=>{if(sent)return;sent=true;stopTimer();done(e,()=>{sent=false})};
+  const send=e=>{if(sent)return;sent=true;stopTimer();curFinish=null;done(e,()=>{sent=false})};
   const prevHTML=p=>p.type==='img'?`<img class="shown" alt="Drawing to guess" src="${esc(p.v)}">`:`<div class="clue">${esc(p.v)}</div>`;
   if(k==='draw'){
     app.innerHTML=`<section class="card">${top}
@@ -218,7 +234,7 @@ function renderTurn({who,turn,n,prev,timer,done}){
       $('#decoy').hidden=!hidden;$('#fakeclue').hidden=!hidden;$('#realclue').hidden=hidden;$('#tools').style.visibility=hidden?'hidden':''};
     const pad=makePad($('#cv'),$('#tools'));
     const finish=()=>{$('#done').disabled=true;$('#done').textContent='Sending…';send({type:'img',v:pad.data()})};
-    $('#done').onclick=finish;startTimer(timer,finish);
+    $('#done').onclick=finish;startTimer(timer,finish);curFinish=finish;
   }else{
     const w=k==='write';
     app.innerHTML=`<section class="card">${top}
@@ -230,8 +246,9 @@ function renderTurn({who,turn,n,prev,timer,done}){
     if(w)$('#rand').onclick=()=>{t.value=idea();t.focus()};
     const finish=()=>{$('#sub').disabled=true;send({type:'text',v:t.value.trim().slice(0,90)||(w?idea():'(no guess…)')})};
     $('#f').onsubmit=e=>{e.preventDefault();finish()};
-    startTimer(timer,finish);
+    startTimer(timer,finish);curFinish=finish;
   }
+  if(force&&$('#force'))$('#force').onclick=force;
 }
 
 /* ---------- drawing pad ---------- */
@@ -396,7 +413,8 @@ function orender(){
   if(!O||V.screen!=='online'||!O.game)return;
   const g=O.game;
   if(g.next&&g.next!==O.code){const nm=O.name,nx=g.next;api({t:'join',code:nx,name:nm}).then(()=>enter(nx,nm)).catch(()=>home('Could not follow the host to the new lobby.'));O=null;stopPoll();return}
-  if(!g.players[myId]){O=null;stopPoll();home(g.phase==='lobby'?'You were removed from the lobby.':'You are not in that game.');return}
+  if(!g.players[myId]){O=null;stopPoll();home((g.kicked||[]).includes(myId)?'The host removed you from the game.':g.phase==='lobby'?'You were removed from the lobby.':'You are not in that game.');return}
+  syncHostBtn();
   if(g.phase==='lobby')return lobbyView();
   const order=g.order||[],n=order.length;
   const count=t=>{let k=0;for(let c=0;c<n;c++)if(O.entries[ekey(c,t)])k++;return k};
@@ -406,10 +424,11 @@ function orender(){
   const missing=order.map((id,p)=>({id,done:!!O.entries[ekey((p+T)%n,T)]}));
   if(pos<0||O.entries[ekey((pos+T)%n,T)])return waitView(T,n,missing,pos<0);
   const key='turn:'+T;
-  if(V.key===key)return;
+  if(V.key===key){if(g.force&&g.force.T===T&&curFinish){toast('The host ended this turn!');curFinish()}return}
   V.key=key;
   const c=(pos+T)%n;
-  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:TIMES[g.time]||0,done:async(e,retry)=>{
+  const forceFn=isHost()?()=>forceFinish():null;
+  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:TIMES[g.time]||0,force:forceFn,done:async(e,retry)=>{
     for(let i=0;i<3;i++){
       try{await api({t:'submit',e});if(O){V.key='';poll()}return}
       catch(x){if(x==='Drawing was too big.'&&e.type==='img'){try{e={type:'img',v:await shrink(e.v)}}catch(y){}}
@@ -419,6 +438,45 @@ function orender(){
     toast('Could not send. Check your connection and try again.');retry();
     const b=$('#done')||$('#sub');if(b){b.disabled=false;if(b.id==='done')b.textContent='Done drawing ✓'}
   }});
+}
+function syncHostBtn(){
+  let b=$('#hmbtn');const want=!!(O&&O.game&&isHost()&&V.screen==='online');
+  if(want&&!b){b=document.createElement('button');b.id='hmbtn';b.className='go';b.textContent='Host menu';b.onclick=hostMenu;document.body.appendChild(b)}
+  else if(!want){if(b)b.remove();const m=$('#hm');if(m)m.remove()}
+}
+function hostMenu(){
+  if($('#hm'))return;
+  let sel=null,sure=null;
+  const ov=document.createElement('div');ov.className='modal';ov.id='hm';document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  const draw=()=>{
+    if(!O||!O.game){close();return}
+    const g=O.game,kicked=g.kicked||[];
+    const ids=g.phase==='lobby'?plist().map(p=>p.id):[...(g.order||[])];
+    const mine=id=>Object.entries(O.entries).filter(([k,e])=>e.by===id).map(([k,e])=>({t:+k.split('_')[1],e})).sort((a,b)=>a.t-b.t);
+    const label=x=>x.e.skip?'skipped':x.e.type==='img'?'drawing':x.t===0?'prompt':'guess';
+    ov.innerHTML=`<div class="card hm" role="dialog" aria-label="Host menu">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Host menu</h2><button id="hmx">Close</button></div>
+      <p class="muted" style="margin:6px 0 0">Click a player to see their prompts, guesses and drawings.</p>
+      <div class="hmlist">${ids.map(id=>{const gone=kicked.includes(id)||!g.players[id];const items=mine(id);
+        return `<div class="hmp${sel===id?' open':''}"><div class="row hmrow">
+          <button class="hmname" data-sel="${esc(id)}" aria-expanded="${sel===id}">${av(nameOf(id),id,false)}<span>${esc(nameOf(id))}${id===myId?' (you)':''}${gone?' · kicked':''}</span><span class="muted" style="font-family:'Patrick Hand';font-weight:400">${items.length} item${items.length===1?'':'s'}</span></button>
+          ${id!==myId&&!gone?`<button class="kick" data-kick="${esc(id)}">${sure===id?'Sure? Kick':'Kick'}</button>`:''}</div>
+          ${sel===id?`<div class="hmitems">${items.length?items.map(x=>`<div class="hmi"><span class="pill">Turn ${x.t+1} · ${label(x)}</span>${x.e.type==='img'?`<img src="${esc(x.e.v)}" alt="Drawing by ${esc(nameOf(id))}">`:`<div class="bubble">${esc(x.e.v)}</div>`}</div>`).join(''):'<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`:''}
+        </div>`}).join('')}</div></div>`;
+    ov.querySelector('#hmx').onclick=close;
+    ov.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.sel?null:b.dataset.sel;sure=null;draw()});
+    ov.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;if(sure!==id){sure=id;draw();return}
+      sure=null;b.disabled=true;const nm=nameOf(id);
+      api({t:'kick',pid:id}).then(()=>{toast(nm+' was kicked');return poll()}).catch(e=>toast(typeof e==='string'?e:'Could not kick.')).finally(()=>setTimeout(draw,1000))});
+  };
+  ov.onclick=e=>{if(e.target===ov)close()};
+  ov.onkeydown=e=>{if(e.key==='Escape')close()};
+  draw();ov.querySelector('#hmx').focus();
+}
+function forceFinish(){
+  const b=$('#force');if(b){b.disabled=true;b.textContent='Ending turn…'}
+  tryApi({t:'force'}).then(poll);
 }
 function shrink(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=480;c.height=300;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,480,300);x.drawImage(im,0,0,480,300);res(c.toDataURL('image/jpeg',.5))};im.onerror=rej;im.src=src})}
 
@@ -462,11 +520,12 @@ function waitView(T,n,missing,spectator){
     <div class="pill">Turn ${T+1} of ${n} · ${kind(T)==='write'?'writing':kind(T)==='draw'?'drawing':'guessing'}</div>
     <div class="big" style="font-size:clamp(30px,5vw,46px)">${spectator?'Game in progress':'Nice! Waiting for the others'}<span class="dots"></span></div>
     <div class="waitlist" id="wl">${list()}</div>
-    ${isHost()?`<button id="skip">Skip anyone still going</button><p class="muted" style="margin:10px 0 0">Use this if someone left or is stuck.</p>`:''}
+    ${isHost()?`<div class="row" style="justify-content:center"><button id="force" class="blue">Force finish ⏩</button><button id="skip">Skip anyone still going</button></div><p class="muted" style="margin:10px 0 0">Force finish sends whatever everyone has right now. Skip fills in anyone who left.</p>`:''}
     <p style="margin-top:20px"><button id="leave">Leave game</button></p>
   </section>`;
   $('#leave').onclick=()=>home();
   if($('#skip'))$('#skip').onclick=()=>tryApi({t:'skip'}).then(poll);
+  if($('#force'))$('#force').onclick=forceFinish;
 }
 
 function onlineReveal(order){

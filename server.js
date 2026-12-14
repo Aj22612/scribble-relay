@@ -27,7 +27,7 @@ const bump = g => { g.v++; g.touched = Date.now(); };
 const curTurn = g => { const n = g.order.length; let T = 0; while (T < n && g.order.every((_, c) => g.entries[c + '_' + T])) T++; return T; };
 function addEntry(g, key, e) { g.entries[key] = e; g.log.push({ key, e }); bump(g); }
 const pub = g => ({ code: g.code, host: g.host, phase: g.phase, time: g.time, anon: g.anon, unmask: g.unmask, order: g.order,
-  names: g.names, players: g.players, reveal: g.reveal, next: g.next, v: g.v, gen: g.gen || 0 });
+  names: g.names, players: g.players, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
 
 function act(m) {
   const id = clean(m.id, 40);
@@ -42,6 +42,7 @@ function act(m) {
   const g = games.get(clean(m.code, 4).toUpperCase());
   if (!g) return { error: 'No lobby with that code.' };
   if (m.t === 'join') {
+    if ((g.kicked || []).includes(id)) return { error: 'The host removed you from that game.' };
     if (g.phase !== 'lobby' && !g.order.includes(id)) return { error: 'That game already started. Ask the host for a new lobby.' };
     if (!g.players[id] && Object.keys(g.players).length >= MAX_PLAYERS) return { error: 'That lobby is full.' };
     if (!name && !g.players[id]) return { error: 'Type your name first.' };
@@ -65,6 +66,7 @@ function act(m) {
       let v = type === 'img' ? String(m.e.v || '') : clean(m.e && m.e.v, 90);
       if (type === 'img' && (v.length > 1_500_000 || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))) return { error: 'Drawing was too big.' };
       addEntry(g, key, { by: id, name: g.names[id], type, v });
+      fillKicked(g);
       if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
       return {};
     }
@@ -76,9 +78,17 @@ function act(m) {
       if (TIMES.includes(m.time)) g.time = m.time;
       if ('anon' in m) g.anon = !!m.anon;
       bump(g); return {};
-    case 'kick':
-      if (g.phase === 'lobby' && m.pid !== id) { delete g.players[clean(m.pid, 40)]; bump(g); }
+    case 'kick': {
+      const pid = clean(m.pid, 40);
+      if (!pid || pid === id) return {};
+      if (g.phase === 'lobby') { delete g.players[pid]; bump(g); return {}; }
+      if (!g.order.includes(pid)) return {};
+      g.kicked = g.kicked || [];
+      if (!g.kicked.includes(pid)) g.kicked.push(pid);
+      delete g.players[pid];
+      fillKicked(g); bump(g);
       return {};
+    }
     case 'start': {
       if (g.phase !== 'lobby') return {};
       const ids = Object.keys(g.players);
@@ -87,16 +97,13 @@ function act(m) {
       g.names = {}; g.order.forEach(p => g.names[p] = g.players[p].name);
       g.phase = 'play'; g.reveal = { c: 0, step: 1 }; bump(g); return {};
     }
-    case 'skip': {
+    case 'skip': skipMissing(g); return {};
+    case 'force': {
       if (g.phase !== 'play') return {};
       const T = curTurn(g); if (T >= n) return {};
-      g.order.forEach((p, pos) => {
-        const c = (pos + T) % n, key = c + '_' + T; if (g.entries[key]) return;
-        const prev = g.entries[c + '_' + (T - 1)];
-        const v = T === 0 ? IDEAS[Math.floor(Math.random() * IDEAS.length)] : prev && prev.type === 'text' ? prev.v : '(skipped)';
-        addEntry(g, key, { by: p, name: g.names[p], type: 'text', v, skip: true });
-      });
-      if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
+      g.force = { T, at: Date.now() }; bump(g);
+      // Give everyone a few seconds to auto-send what they have, then skip anyone still missing.
+      setTimeout(() => { if (g.phase === 'play' && curTurn(g) === T) skipMissing(g); }, 7000);
       return {};
     }
     case 'reveal':
@@ -112,6 +119,38 @@ function act(m) {
     }
   }
   return { error: 'Unknown action.' };
+}
+
+function skipMissing(g) {
+  if (g.phase !== 'play') return;
+  const n = g.order.length, T = curTurn(g); if (T >= n) return;
+  g.order.forEach((p, pos) => {
+    const c = (pos + T) % n, key = c + '_' + T; if (g.entries[key]) return;
+    const prev = g.entries[c + '_' + (T - 1)];
+    const v = T === 0 ? IDEAS[Math.floor(Math.random() * IDEAS.length)] : prev && prev.type === 'text' ? prev.v : '(skipped)';
+    addEntry(g, key, { by: p, name: g.names[p], type: 'text', v, skip: true });
+  });
+  fillKicked(g);
+  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
+}
+
+// Kicked players keep their seat so chains stay intact; their turns are filled in automatically.
+function fillKicked(g) {
+  if (g.phase !== 'play' || !(g.kicked || []).length) return;
+  const n = g.order.length;
+  for (let guard = 0; guard < n + 1; guard++) {
+    const T = curTurn(g); if (T >= n) break;
+    let added = false;
+    g.order.forEach((p, pos) => {
+      if (!g.kicked.includes(p)) return;
+      const c = (pos + T) % n, key = c + '_' + T; if (g.entries[key]) return;
+      const prev = g.entries[c + '_' + (T - 1)];
+      const v = T === 0 ? IDEAS[Math.floor(Math.random() * IDEAS.length)] : prev && prev.type === 'text' ? prev.v : '(skipped)';
+      addEntry(g, key, { by: p, name: g.names[p], type: 'text', v, skip: true }); added = true;
+    });
+    if (!added || curTurn(g) === T) break;
+  }
+  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
 }
 
 function poll(q) {
