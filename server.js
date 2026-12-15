@@ -19,7 +19,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').tr
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function newCode() { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (games.has(c)); return c; }
 function makeGame(host, time, anon) {
-  const g = { code: newCode(), host, phase: 'lobby', time: TIMES.includes(time) ? time : 'normal', anon: !!anon, unmask: false,
+  const g = { code: newCode(), host, phase: 'lobby', time: TIMES.includes(time) ? time : 'normal', drawT: 90, guessT: 45, noTimer: false, anon: !!anon, unmask: false,
     order: [], names: {}, players: {}, entries: {}, log: [], reveal: { c: 0, step: 1 }, next: null, v: 1, touched: Date.now() };
   games.set(g.code, g); return g;
 }
@@ -27,7 +27,7 @@ const bump = g => { g.v++; g.touched = Date.now(); };
 const curTurn = g => { const n = g.order.length; let T = 0; while (T < n && g.order.every((_, c) => g.entries[c + '_' + T])) T++; return T; };
 function addEntry(g, key, e) { g.entries[key] = e; g.log.push({ key, e }); bump(g); }
 const pub = g => ({ code: g.code, host: g.host, phase: g.phase, time: g.time, anon: g.anon, unmask: g.unmask, order: g.order,
-  names: g.names, players: g.players, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
+  names: g.names, players: g.players, drawT: g.drawT, guessT: g.guessT, noTimer: g.noTimer, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
 
 function act(m) {
   const id = clean(m.id, 40);
@@ -73,11 +73,15 @@ function act(m) {
   }
   if (!host) return { error: 'Only the host can do that.' };
   switch (m.t) {
-    case 'set':
-      if (g.phase !== 'lobby') return {};
-      if (TIMES.includes(m.time)) g.time = m.time;
-      if ('anon' in m) g.anon = !!m.anon;
+    case 'set': {
+      // Timer settings can change any time, even mid-match.
+      const secs = v => Math.max(10, Math.min(300, Math.round(+v / 5) * 5 || 10));
+      if ('drawT' in m) g.drawT = secs(m.drawT);
+      if ('guessT' in m) g.guessT = secs(m.guessT);
+      if ('noTimer' in m) g.noTimer = !!m.noTimer;
+      if (g.phase === 'lobby' && 'anon' in m) g.anon = !!m.anon;
       bump(g); return {};
+    }
     case 'kick': {
       const pid = clean(m.pid, 40);
       if (!pid || pid === id) return {};
@@ -114,6 +118,7 @@ function act(m) {
     case 'again': {
       if (g.phase !== 'reveal') return {};
       const ng = makeGame(id, g.time, g.anon);
+      ng.drawT = g.drawT; ng.guessT = g.guessT; ng.noTimer = g.noTimer;
       for (const p of g.order) if (g.players[p]) ng.players[p] = { ...g.players[p] };
       g.next = ng.code; bump(g); return { code: ng.code };
     }

@@ -83,6 +83,12 @@ main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
 .opt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
 .opt button{box-shadow:0 3px 0 #16182b;font-size:16px}
 .opt button[aria-pressed=true]{background:#1d3dff;color:#fff}
+.tset{display:grid;gap:12px;margin:8px 0 16px}
+.tset label{display:grid;gap:2px;font-size:18px}
+.tset label span{display:flex;justify-content:space-between;gap:10px}
+.tset b{font-family:Sniglet}
+.tset input[type=range]{width:100%;height:32px;accent-color:#1d3dff}
+.tset input[type=range]:disabled{opacity:.4}
 .code{font-family:Sniglet;font-weight:800;font-size:clamp(54px,10vw,88px);letter-spacing:.12em;line-height:1;color:var(--blue);margin:4px 0 10px}
 .turnbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .pill{font-family:Sniglet;font-weight:800;background:#16182b;color:#fff;border-radius:999px;padding:4px 14px;font-size:16px;display:inline-block}
@@ -152,11 +158,17 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)};
 let curFinish=null;
-let tick=null;const stopTimer=()=>{clearInterval(tick);tick=null};
-function startTimer(secs,onEnd){
-  if(!secs)return;let left=secs;const el=$('#timer');if(!el)return;el.hidden=false;
-  const show=()=>{el.textContent=left+'s';el.classList.toggle('low',left<=10)};show();
-  tick=setInterval(()=>{left--;show();if(left<=0){stopTimer();onEnd()}},1000);
+let tick=null,tStart=0,tEnd=0,tOnEnd=null;const stopTimer=()=>{clearInterval(tick);tick=null};
+const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+'s';
+function startTimer(secs,onEnd){tOnEnd=onEnd;tStart=Date.now();setTimer(secs)}
+// Change the running countdown; keeps time already used, always leaves at least 5s.
+function setTimer(secs){
+  stopTimer();const el=$('#timer');if(!el)return;
+  if(!secs){el.hidden=true;return}
+  const left=Math.max(5,Math.round(secs-(Date.now()-tStart)/1000));
+  tEnd=Date.now()+left*1000;el.hidden=false;
+  const show=()=>{const l=Math.max(0,Math.ceil((tEnd-Date.now())/1000));el.textContent=fmt(l);el.classList.toggle('low',l<=10);if(l<=0){stopTimer();tOnEnd&&tOnEnd()}};
+  show();tick=setInterval(show,250);
 }
 
 let online='checking';
@@ -426,11 +438,16 @@ function orender(){
   const missing=order.map((id,p)=>({id,done:!!O.entries[ekey((p+T)%n,T)]}));
   if(pos<0||O.entries[ekey((pos+T)%n,T)])return waitView(T,n,missing,pos<0);
   const key='turn:'+T;
-  if(V.key===key){if(g.force&&g.force.T===T&&curFinish){toast('The host ended this turn!');curFinish()}return}
+  if(V.key===key){
+    if(g.force&&g.force.T===T&&curFinish){toast('The host ended this turn!');curFinish();return}
+    const want=turnSecs(g,T);
+    if(curFinish&&want!==O.curSecs){O.curSecs=want;setTimer(want);toast(want?'The host changed the timer':'The host turned off the timer')}
+    return}
   V.key=key;
   const c=(pos+T)%n;
   const forceFn=isHost()?()=>forceFinish():null;
-  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:TIMES[g.time]||0,force:forceFn,done:async(e,retry)=>{
+  O.curSecs=turnSecs(g,T);
+  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:O.curSecs,force:forceFn,done:async(e,retry)=>{
     for(let i=0;i<3;i++){
       try{await api({t:'submit',e});if(O){V.key='';poll()}return}
       catch(x){if(x==='Drawing was too big.'&&e.type==='img'){try{e={type:'img',v:await shrink(e.v)}}catch(y){}}
@@ -441,6 +458,23 @@ function orender(){
     const b=$('#done')||$('#sub');if(b){b.disabled=false;if(b.id==='done')b.textContent='Done drawing ✓'}
   }});
 }
+function timeControls(g){
+  const off=!!g.noTimer,d=g.drawT||90,q=g.guessT||45;
+  return `<div class="tset">
+    <label><span>Drawing time <b id="tdl">${fmt(d)}</b></span><input type="range" id="tdraw" min="10" max="300" step="5" value="${d}" ${off?'disabled':''} aria-label="Drawing time in seconds"></label>
+    <label><span>Writing &amp; guessing time <b id="tgl">${fmt(q)}</b></span><input type="range" id="tguess" min="10" max="300" step="5" value="${q}" ${off?'disabled':''} aria-label="Writing and guessing time in seconds"></label>
+    <div class="opt" style="margin:0"><button class="toggle" id="tnone" aria-pressed="${off}">${off?'No timer ✓':'No timer'}</button></div>
+  </div>`;
+}
+function bindTimeControls(root){
+  const d=root.querySelector('#tdraw'),q=root.querySelector('#tguess'),n=root.querySelector('#tnone');if(!d)return;
+  d.oninput=()=>root.querySelector('#tdl').textContent=fmt(+d.value);
+  q.oninput=()=>root.querySelector('#tgl').textContent=fmt(+q.value);
+  d.onchange=()=>tryApi({t:'set',drawT:+d.value}).then(poll);
+  q.onchange=()=>tryApi({t:'set',guessT:+q.value}).then(poll);
+  n.onclick=()=>{const on=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',on);n.textContent=on?'No timer ✓':'No timer';d.disabled=q.disabled=on;tryApi({t:'set',noTimer:on}).then(poll)};
+}
+const turnSecs=(g,t)=>g.noTimer?0:kind(t)==='draw'?(g.drawT||90):(g.guessT||45);
 function syncHostBtn(){
   let b=$('#hmbtn');const want=!!(O&&O.game&&isHost()&&V.screen==='online');
   if(want&&!b){b=document.createElement('button');b.id='hmbtn';b.className='go';b.textContent='Host menu';b.onclick=hostMenu;document.body.appendChild(b)}
@@ -459,7 +493,11 @@ function hostMenu(){
     const label=x=>x.e.skip?'skipped':x.e.type==='img'?'drawing':x.t===0?'prompt':'guess';
     ov.innerHTML=`<div class="card hm" role="dialog" aria-label="Host menu">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Host menu</h2><button id="hmx">Close</button></div>
-      <p class="muted" style="margin:6px 0 0">Click a player to see their prompts, guesses and drawings.</p>
+      <h3 style="margin:12px 0 0;font-size:18px">Time settings</h3>
+      <p class="muted" style="margin:0;font-size:16px">Changes apply right away, even mid-turn.</p>
+      ${timeControls(g)}
+      <h3 style="margin:4px 0 0;font-size:18px">Players</h3>
+      <p class="muted" style="margin:0">Click a player to see their prompts, guesses and drawings.</p>
       <div class="hmlist">${ids.map(id=>{const gone=kicked.includes(id)||!g.players[id];const items=mine(id);
         return `<div class="hmp${sel===id?' open':''}"><div class="row hmrow">
           <button class="hmname" data-sel="${esc(id)}" aria-expanded="${sel===id}">${av(nameOf(id),id,false)}<span>${esc(nameOf(id))}${id===myId?' (you)':''}${gone?' · kicked':''}</span><span class="muted" style="font-family:'Patrick Hand';font-weight:400">${items.length} item${items.length===1?'':'s'}</span></button>
@@ -467,6 +505,7 @@ function hostMenu(){
           ${sel===id?`<div class="hmitems">${items.length?items.map(x=>`<div class="hmi"><span class="pill">Turn ${x.t+1} · ${label(x)}</span>${x.e.type==='img'?`<img src="${esc(x.e.v)}" alt="Drawing by ${esc(nameOf(id))}">`:`<div class="bubble">${esc(x.e.v)}</div>`}</div>`).join(''):'<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`:''}
         </div>`}).join('')}</div></div>`;
     ov.querySelector('#hmx').onclick=close;
+    bindTimeControls(ov);
     ov.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.sel?null:b.dataset.sel;sure=null;draw()});
     ov.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;if(sure!==id){sure=id;draw();return}
       sure=null;b.disabled=true;const nm=nameOf(id);
@@ -494,7 +533,7 @@ function lobbyView(){
     <ul class="players">${ps.map(p=>`<li class="${p.id===myId&&!g.anon?'me':''}">${av(p.name,p.id,g.anon)}${g.anon?'Hidden':esc(p.name)+(p.id===g.host?' (host)':'')+(p.id===myId?' · you':'')}${h&&p.id!==myId?`<button data-kick="${esc(p.id)}" aria-label="Remove a player">✕</button>`:''}</li>`).join('')}</ul>
     <p class="muted" style="margin:0 0 6px">${n} of ${MAX} players${n<MIN?' · need at least '+MIN:''}${n>=MIN&&n<4?' · more is funnier':''}</p>
     ${h?`<h3 style="margin:14px 0 0;font-size:18px">Turn timer</h3>
-      <div class="opt">${Object.keys(TIMES).map(k=>`<button data-time="${k}" aria-pressed="${g.time===k}">${k==='off'?'No timer':k[0].toUpperCase()+k.slice(1)+' · '+TIMES[k]+'s'}</button>`).join('')}</div>
+      ${timeControls(g)}
       <h3 style="margin:4px 0 0;font-size:18px">Secret mode</h3>
       <div class="opt"><button class="toggle" id="anon" aria-pressed="${!!g.anon}">${g.anon?'Names hidden ✓':'Hide everyone\'s names'}</button></div>
       <p class="muted" style="margin:-8px 0 14px;font-size:16px">Everyone shows as “Hidden” with the same avatar, so nobody knows who wrote or drew what.</p>
@@ -506,7 +545,7 @@ function lobbyView(){
    </section></div>`;
   $('#leave').onclick=()=>{ls.set('sr-last','');home()};
   if(!h)return;
-  app.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>tryApi({t:'set',time:b.dataset.time}).then(poll));
+  bindTimeControls(app);
   $('#anon').onclick=()=>tryApi({t:'set',anon:!g.anon}).then(poll);
   app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>tryApi({t:'kick',pid:b.dataset.kick}).then(poll));
   $('#start').onclick=()=>{$('#start').disabled=true;api({t:'start'}).then(poll).catch(e=>{toast(typeof e==='string'?e:'Could not start.');$('#start').disabled=false})};
