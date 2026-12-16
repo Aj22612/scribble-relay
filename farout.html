@@ -95,6 +95,9 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 50px}
 form.ans{display:flex;gap:10px;flex-wrap:wrap}
 form.ans input{flex:1 1 240px}
 form.ans button{font-size:22px;padding:10px 26px}
+.nope{margin-top:10px;font:800 18px Sniglet,system-ui,sans-serif;color:#c4161c;background:#ffe1dc;border:3px solid #16182b;border-radius:12px;padding:6px 12px;display:inline-block}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .result{margin-top:16px;border-radius:16px;padding:14px 18px;border:3px solid #16182b;box-shadow:0 4px 0 #16182b;display:grid;gap:6px;animation:pop .3s ease}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .result .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -141,7 +144,7 @@ async function home(){
   const played=me&&status.accounts?status.played:guestDaily;
   const best=me&&status.accounts?(status.best||0):ls.get('fo-best',0);
   const board=(rows,key)=>rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${me&&r.name===me.name?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r[key]}</b></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
-  if(window.FOScene)FOScene.setAlt(0);
+  if(window.FOScene)FOScene.reset();
   app.innerHTML=`<div class="window"></div><div class="home">
     <section class="card mode">
       <h2>Daily</h2>
@@ -151,7 +154,7 @@ async function home(){
     </section>
     <section class="card mode">
       <h2>Unlimited</h2>
-      <p>Prompts keep coming until you miss 3. Chase your high score.</p>
+      <p>Prompts keep coming until you run out of time 3 times. Chase your high score.</p>
       <div class="big">${best} pts</div><p class="muted" style="margin-top:0">Your best${me&&status.accounts?'':' (saved on this browser)'}</p>
       <div class="row"><button class="blue" id="unl" style="font-size:20px">Play Unlimited</button></div>
     </section>
@@ -162,7 +165,7 @@ async function home(){
   </div>`:''}
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> to get on the leaderboards and save your high score to your account.</p>`:''}
   <div class="tiers">${TIERS.map((t,i)=>`<span class="tier t${i}">${t} · ${[10,25,45,65,85,100][i]}</span>`).join('')}</div>
-  <p class="how"><b>How to play:</b> type any right answer before time runs out. Common answers keep you near the launchpad. Rare ones send you to deep space. Small typos are fine.</p>`;
+  <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another. Common answers keep you near the launchpad, rare ones send you to deep space. Small typos are fine.</p>`;
   const d=$('#daily');if(d)d.onclick=()=>start('daily');
   $('#unl').onclick=()=>start('unlimited');
 }
@@ -172,7 +175,7 @@ async function start(mode){
   const r=await api('/api/farout/start',{mode}).catch(()=>({error:'Could not reach the server.'}));
   if(r.error){toast(r.error);return home()}
   G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,busy:false};
-  if(window.FOScene)FOScene.jump(0);
+  if(window.FOScene)FOScene.reset();
   renderPlay();
 }
 function renderPlay(){
@@ -189,20 +192,34 @@ function renderPlay(){
       </div>`;
   const inp=$('#a');inp.focus();
   const end=Date.now()+G.seconds*1000;
-  const tick=()=>{const left=Math.max(0,end-Date.now());const f=$('#fill');if(!f)return stop();f.style.transform=`scaleX(${left/(G.seconds*1000)})`;$('#bar').classList.toggle('low',left<6000);const tm=$('#timer');if(tm){tm.textContent=Math.ceil(left/1000)+'s';tm.classList.toggle('low',left<=10000)}if(left<=0){stop();send(true)}};
+  G.end=end;
+  const tick=()=>{const left=Math.max(0,G.end-Date.now());const f=$('#fill');if(!f)return stop();f.style.transform=`scaleX(${left/(G.seconds*1000)})`;$('#bar').classList.toggle('low',left<6000);const tm=$('#timer');if(tm){tm.textContent=Math.ceil(left/1000)+'s';tm.classList.toggle('low',left<=10000)}if(left<=0){stop();send(true)}};
   tick();timer=setInterval(tick,100);
   $('#f').onsubmit=e=>{e.preventDefault();if(!inp.value.trim()){inp.focus();return}send(false)};
+  inp.oninput=()=>{const n=$('#nope');if(n)n.remove()};
 }
 async function send(timeout){
-  if(G.busy)return;G.busy=true;stop();
-  const inp=$('#a'),btn=$('#s');inp.disabled=true;btn.disabled=true;
-  const answer=timeout?inp.value:inp.value;
+  if(G.busy)return;G.busy=true;
+  if(timeout)stop();
+  if(window.FOScene&&!FOScene.launched())FOScene.launch(); // blast off on the first guess
+  const inp=$('#a'),btn=$('#s');btn.disabled=true;
+  const answer=inp.value;
   let r;
-  for(let k=0;k<3;k++){try{r=await api('/api/farout/answer',{run:G.run,i:G.i,answer});break}catch(e){await new Promise(z=>setTimeout(z,800))}}
-  if(!r||r.error){toast((r&&r.error)||'Lost connection.');G.busy=false;return home()}
+  for(let k=0;k<3;k++){try{r=await api('/api/farout/answer',{run:G.run,i:G.i,answer,timeout:!!timeout});break}catch(e){await new Promise(z=>setTimeout(z,800))}}
+  if(!r||r.error){stop();toast((r&&r.error)||'Lost connection.');G.busy=false;return home()}
+  if(r.retry){ // not on the list: say no, keep the same prompt, timer keeps going
+    G.busy=false;btn.disabled=false;inp.value='';inp.focus();
+    const old=$('#nope');if(old)old.remove();
+    const n=document.createElement('div');n.id='nope';n.className='nope';n.setAttribute('role','status');
+    n.textContent=r.reason==='blank'?'Type an answer first!':'Nope! Not on our list. Try another.';
+    $('#f').after(n);$('#f').classList.remove('shake');void $('#f').offsetWidth;$('#f').classList.add('shake');
+    return;
+  }
+  stop();inp.disabled=true;
   G.score=r.score;G.strikes=r.strikes;
   const hit=r.tier>=0;
-  const why=r.reason==='time'?'Out of time!':r.reason==='blank'?'No answer.':r.reason==='unknown'?'Not on our list. (We saved it so it can be added if it\'s right!)':'Already used that one.';
+  const why='Out of time!';
+  const n0=$('#nope');if(n0)n0.remove();
   $('#res').innerHTML=`<div class="result ${hit?'t'+r.tier:'miss'}">
     <div class="head">${hit?`<span class="tier t${r.tier}">${TIERS[r.tier]}</span><span class="pts">+${r.pts}</span><span>${esc(r.matched)}</span>`:`<span class="pts">+0</span><span>${why}</span>`}</div>
     ${r.rare&&r.rare.length?`<div class="rare">Way out there: <b>${r.rare.map(esc).join('</b>, <b>')}</b></div>`:''}
@@ -241,7 +258,7 @@ function finish(s){
 }
 
 if(window.FOScene){FOScene.init($('#sky'));const ICON={'Earth':'🌍','Low Orbit':'🛰️','Moon':'🌕','Mars':'🔴','Deep Space':'🪐','Far Out':'🕳️','Beyond':'🐙'};let lastZ='';
-  FOScene.onAlt=(a,z)=>{const el=$('#zone');const txt=`${ICON[z]} ${z} · ${Math.round(a/FOScene.ALT_PER_POINT*1000).toLocaleString()} km`;if(el.textContent!==txt)el.textContent=txt;if(z!==lastZ&&lastZ&&G&&G.busy)toast(`${ICON[z]} Entering ${z}!`);lastZ=z}}
+  FOScene.onAlt=(a,z)=>{const el=$('#zone');const txt=`${ICON[z]} ${z} · ${Math.round(Math.max(0,a-70)/FOScene.ALT_PER_POINT*1000).toLocaleString()} km`;if(el.textContent!==txt)el.textContent=txt;if(z!==lastZ&&lastZ&&G&&G.busy)toast(`${ICON[z]} Entering ${z}!`);lastZ=z}}
 if(window.SA)SA.onChange(()=>{if(!G||!G.busy)home()});
 home();
 }

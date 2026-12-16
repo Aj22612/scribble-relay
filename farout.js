@@ -4,12 +4,35 @@ const accounts = require('./accounts');
 const RAW = require('./farout-data');
 let EXTRA = [];
 try { EXTRA = require('./farout-extra'); } catch (e) { console.warn('farout-extra.js not found, using base answers only'); }
+// General answers ("spider", "terrier", "lake") count, but only as Launchpad. Naming a specific kind scores more.
+const GENERAL = {
+  'Name an animal found in Australia': 'spider,snake,lizard,bird,shark,fish,frog,bat,jellyfish,parrot,turtle,whale,dolphin,seal,penguin,octopus,ant,mosquito,fly,rabbit,camel,horse,cow,sheep,fox,mouse,rat,owl,eagle,crab,eel,beetle,butterfly,cricket,scorpion,stingray,squid,starfish,worm,deer,goat,pig',
+  'Name an animal that lives in the ocean': 'fish,crab,whale,coral,snail,worm,ray,turtle,seal,starfish,squid,clam,shell/shellfish,sea creature',
+  'Name a dog breed': 'terrier,retriever,spaniel,hound,shepherd,mutt/mixed breed/mixed,sheepdog,setter,pointer,mastiff,collie,bulldog,doodle',
+  'Name a fruit': 'berry/berries,melon,citrus',
+  'Name a vegetable': 'beans/bean,greens,leafy greens,root vegetable,squash,pepper,onion,lettuce',
+  'Name a bird': 'songbird,bird of prey,parrot,owl,duck,seabird,hawk,eagle',
+  'Name an insect or bug': 'bug,beetle,fly,moth,ant,bee,worm',
+  'Name a tree': 'evergreen,fruit tree,pine,palm,oak,maple',
+  'Name a flower': 'wildflower,rose,lily,daisy',
+  'Name a mammal that is not a pet': 'monkey,bear,deer,whale,ape,primate,rodent,antelope,big cat,cat,dog,mouse,rat,pig,goat,sheep',
+  'Name a musical instrument': 'drum kit/drum set,bell,horn,string instrument,pipe,whistle',
+  'Name a body of water (ocean, sea, lake or river)': 'ocean,lake,river,sea,pond,creek,stream,bay,gulf,lagoon,waterfall,canal',
+  'Name a fish': 'shark,ray,eel,minnow,bass,trout',
+  'Name an insect or bug ': '',
+  'Name a dinosaur': 'raptor,sauropod,long neck,dino',
+  'Name a type of cheese': 'blue cheese,soft cheese,hard cheese,goat cheese',
+  'Name a type of sandwich': 'sub,wrap,melt,burger',
+  'Name a shape': 'triangle,polygon,line',
+  'Name a tree ': '',
+};
 // Merge extra answers into matching prompts; add brand-new prompts at the end.
 for (const x of EXTRA) {
   const base = RAW.find(p => p.q === x.q);
   if (base) x.a.forEach((t, i) => { if (t) base.a[i] = (base.a[i] ? base.a[i] + ',' : '') + t; });
-  else RAW.push({ q: x.q, a: x.a });
+  else RAW.push({ q: x.q, a: x.a.slice() });
 }
+for (const [q, words] of Object.entries(GENERAL)) { const p = RAW.find(p => p.q === q.trim()); if (p && words) p.a[0] = words + (p.a[0] ? ',' + p.a[0] : ''); }
 
 const TIERS = [
   { name: 'Launchpad', pts: 10 }, { name: 'Low Orbit', pts: 25 }, { name: 'Moon', pts: 45 },
@@ -59,8 +82,9 @@ function grade(pi, raw) {
   for (const k of [n, single(n), n.replace(/ /g, '')]) if (p.keys.has(k)) return p.keys.get(k);
   if (n.length < 3) return null;
   // Partial name that only fits one answer.
+  // One word from inside a longer answer ("spider" in "funnel-web spider") counts as a general answer.
   const w = p.wordMap.get(n) || p.wordMap.get(single(n));
-  if (w) return w;
+  if (w) return w.tier <= 1 ? w : { display: n, tier: 1 };
   // Short form at the start of exactly one answer ("lab" -> labrador).
   if (n.length >= 3) {
     const hits = new Set();
@@ -155,17 +179,22 @@ async function handle(route, body, user) {
       if (!run || run.done) return { error: 'That game ended. Start a new one.' };
       if ((body.i | 0) !== run.i) return { error: 'Out of sync. Start a new game.' };
       const late = Date.now() - run.promptAt > (SECONDS + GRACE) * 1000;
+      const timedOut = late || !!body.timeout;
       const typed = String(body.answer || '').slice(0, 60);
       const ans = late ? null : grade(run.cur, typed);
-      const used = ans && run.results.some(r => r.pi === run.cur && r.answer === ans.display);
+      // Not on the list (or blank) and time is left: just say no and let them try again.
+      if (!ans && !timedOut) {
+        if (typed.trim()) logMissed(PROMPTS[run.cur].q, typed);
+        return { retry: true, reason: typed.trim() ? 'unknown' : 'blank', i: run.i, score: run.score };
+      }
+      const used = false;
       const tier = ans && !used ? ans.tier : -1;
       const pts = tier >= 0 ? TIERS[tier].pts : 0;
       run.score += pts;
       if (tier < 0) run.strikes++;
-      if (!ans && !late && typed.trim()) logMissed(PROMPTS[run.cur].q, typed);
       run.results.push({ pi: run.cur, prompt: PROMPTS[run.cur].q, typed, answer: ans ? ans.display : null, tier, pts });
       const res = { tier, tierName: tier >= 0 ? TIERS[tier].name : null, pts, score: run.score, matched: ans ? ans.display : null,
-        reason: late ? 'time' : !typed.trim() ? 'blank' : !ans ? 'unknown' : null, rare: rarePicks(run.cur, ans), strikes: run.strikes };
+        reason: ans ? null : 'time', rare: rarePicks(run.cur, ans), strikes: run.strikes };
       run.i++;
       const over = run.mode === 'daily' ? run.i >= DAILY_COUNT : run.strikes >= STRIKES;
       if (over) { run.done = true; res.done = true; res.summary = await finish(run); }
