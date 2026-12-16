@@ -257,7 +257,7 @@ async function handle(route, body, user) {
       if (tier < 0) run.strikes++;
       run.results.push({ pi: run.cur, prompt: PROMPTS[run.cur].q, typed, answer: ans ? ans.display : null, tier, pts });
       const res = { tier, tierName: tier >= 0 ? TIERS[tier].name : null, pts, score: run.score, matched: ans ? ans.display : null,
-        reason: ans ? null : 'time', rare: rarePicks(run.cur, ans), strikes: run.strikes };
+        reason: ans ? null : 'time', strikes: run.strikes };
       run.i++;
       const over = run.i >= DAILY_COUNT;
       if (over) { run.done = true; res.done = true; res.summary = await finish(run); }

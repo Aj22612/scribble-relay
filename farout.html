@@ -295,7 +295,6 @@ async function send(timeout){
   const n0=$('#nope');if(n0)n0.remove();
   $('#res').innerHTML=`<div class="result ${hit?'t'+r.tier:'miss'}">
     <div class="head">${hit?`<span class="tier t${r.tier}">${TIERS[r.tier]}</span><span class="pts">+${r.pts}</span><span>${esc(r.matched)}</span>`:`<span class="pts">+0</span><span>${why}</span>`}</div>
-    ${r.rare&&r.rare.length?`<div class="rare">Way out there: <b>${r.rare.map(esc).join('</b>, <b>')}</b></div>`:''}
     ${r.done?'':`<div><button class="go" id="nx">Next →</button></div>`}
   </div>`;
   if(window.FOScene)FOScene.setAlt(G.score*FOScene.ALT_PER_POINT);
