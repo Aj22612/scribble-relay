@@ -78,6 +78,10 @@ h1 em{font-style:normal;color:var(--sun)}
 @media(max-width:700px){.games>.game{flex-basis:100%}}
 .game{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 9px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
 .game:hover{transform:translateY(-4px)}
+.game{position:relative}
+.qbtn{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;min-height:0!important;font-size:22px!important;border-radius:50%;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:900 22px/1 inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;padding:0}
+.qbtn:hover{background:#ffc61a}.qbtn:focus-visible{outline:3px solid #1d3dff;outline-offset:2px}
+.modal .about p{margin:0 0 12px;line-height:1.5}.modal .about .chips{margin:0 0 12px}
 .art{display:block;aspect-ratio:16/9;border-bottom:4px solid var(--ink);background:#1d3dff;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .game:hover .art img{transform:scale(1.04)}
@@ -128,19 +132,28 @@ const I={
 /* ---- Add new games here. Each needs a page path the server knows (except coming-soon ones). ---- */
 const GAMES=[
   {name:'Scribble Relay',path:'/scribble-relay',art:'/art-scribble.webp',mode:'multi',players:'2–12 players',tag:'Drawing',tc:'c2',inspired:'Gartic Phone',
-   blurb:'Write a prompt, draw what you get, then guess the drawing. See how far the last guess strays from the original.'},
+   blurb:'Write a prompt, draw what you get, then guess the drawing. See how far the last guess strays from the original.',
+   about:['Everyone writes a secret prompt. The prompts get passed around, and you draw the one you get.','Then the next person guesses your drawing, the next draws that guess, and so on. At the end, watch every chain from start to finish and see how far it drifted.']},
+  {name:'Joke Jam',path:'/joke-jam',art:'/art-jokejam.webp',mode:'multi',players:'3–8 players',tag:'Comedy',tc:'c5',inspired:'Quiplash',
+   blurb:'Write the funniest answer, vote on your friends\' jokes, then bring back the best line for one last laugh.',
+   about:['Everyone writes answers to funny prompts in secret. Two people get each prompt, and everyone else votes on which answer is funnier.','Three sets: Open Mic, Plot Twist (with a twist on every prompt) and Encore, where the night\'s best joke comes back for one more laugh. Most points wins.']},
   {name:'Far Out',path:'/far-out',art:'/art-farout.webp',mode:'solo',players:'Solo',tag:'Trivia',tc:'c3',inspired:'Krillion',
-   blurb:'Give a correct answer nobody else thought of. The rarer your answer, the farther you fly. Play Daily or Unlimited.'},
+   blurb:'Give a correct answer nobody else thought of. The rarer your answer, the farther you fly. Play Daily or Unlimited.',
+   about:['You get a prompt like "Name a fruit." Type any right answer before the 25-second timer runs out.','Common answers barely move your rocket. Rare answers send it flying to deep space. Daily is the same 7 prompts for everyone each day. Unlimited you can play as much as you want.']},
   {name:'Five Letter Fire',art:'/art-fire.webp',mode:'solo',players:'Solo',tag:'Word puzzle',tc:'c4',inspired:'Wordle',soon:true,
-   blurb:'Guess the five-letter word in six tries. Use the clues from each guess to narrow it down.'},
+   blurb:'Guess the five-letter word in six tries. Use the clues from each guess to narrow it down.',
+   about:['Coming soon. Guess a secret five-letter word in six tries.','After each guess, the colors show which letters are in the word and which are in the right spot.']},
   {name:'Odd One Out',art:'/art-oddone.webp',mode:'multi',players:'Multiplayer',tag:'Bluffing',tc:'c5',inspired:'Imposter',soon:true,
-   blurb:'Everyone knows the secret word except one faker. Give a clue and vote for the player who\'s bluffing.'},
+   blurb:'Everyone knows the secret word except one faker. Give a clue and vote for the player who\'s bluffing.',
+   about:['Coming soon. Everyone gets the same secret word except one player, the faker.','Take turns giving one-word clues, then vote on who you think is bluffing. The faker wins by blending in or guessing the word.']},
   {name:'Letter Dash',art:'/art-dash.webp',mode:'multi',players:'Multiplayer',tag:'Word race',tc:'c2',inspired:'StopotS',soon:true,
-   blurb:'One letter, lots of categories. Fill them in before another player hits stop.'},
+   blurb:'One letter, lots of categories. Fill them in before another player hits stop.',
+   about:['Coming soon. Everyone gets the same random letter and a list of categories, like an animal or a food.','Fill in an answer for each one that starts with that letter. First to finish hits stop, and unique answers score the most.']},
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=document.getElementById('games');
-box.innerHTML=GAMES.map(g=>`<article class="game" data-mode="${g.mode}">
+box.innerHTML=GAMES.map((g,gi)=>`<article class="game" data-mode="${g.mode}">
+  <button class="qbtn" data-about="${gi}" aria-label="What is ${esc(g.name)}?" title="What is this game?">?</button>
   ${g.art?`<${g.soon?'div':'a href="'+g.path+'" tabindex="-1" aria-hidden="true"'} class="art"><img src="${g.art}" alt="" loading="lazy"></${g.soon?'div':'a'}>`:`<div class="art ph" aria-hidden="true"><span>?</span></div>`}
   <div class="body">
     <h3>${esc(g.name)}</h3>
@@ -150,17 +163,32 @@ box.innerHTML=GAMES.map(g=>`<article class="game" data-mode="${g.mode}">
     ${g.soon?`<span class="btn locked" aria-disabled="true">${I.lock}Coming soon</span>`:`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}
   </div></article>`).join('');
 
+// "?" on each card: a short description of the game
+function aboutGame(g){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box about" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">${esc(g.name)}</h2>
+    <div class="chips"><span>${g.mode==='multi'?I.users:I.user}${esc(g.players)}</span><span class="${g.tc}">${esc(g.tag)}</span></div>
+    ${(g.about||[g.blurb]).map(p=>`<p>${esc(p)}</p>`).join('')}
+    <p class="insp">Inspired by ${esc(g.inspired)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${g.soon?'':`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}<button class="btn" id="ax">Close</button></div></div>`;
+  document.body.appendChild(m);const x=m.querySelector('#ax');x.focus();
+  const close=()=>m.remove();x.onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+}
+box.querySelectorAll('[data-about]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();aboutGame(GAMES[+b.dataset.about])});
+
 // filters
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   box.querySelectorAll('.game').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.mode!==b.dataset.f);
 });
 
-// Join a lobby: codes belong to Scribble Relay for now.
+// Join a lobby: ask the server which game the code belongs to (Scribble Relay or Joke Jam).
 const f=document.getElementById('qform'),inp=document.getElementById('qcode'),msg=document.getElementById('qmsg');
 f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim().toUpperCase();
   if(!/^[A-Z]{4}$/.test(c)){msg.hidden=false;msg.textContent='Lobby codes are 4 letters.';inp.focus();return}
-  location.href='/scribble-relay#'+c.toLowerCase()};
+  fetch('/api/lookup?code='+c).then(r=>r.json()).catch(()=>({})).then(r=>{
+    if(r.game){location.href='/'+r.game+'#'+c.toLowerCase();return}
+    msg.hidden=false;msg.textContent='No lobby with that code. Check it and try again.';inp.focus()})};
 
 // How to play
 document.getElementById('how').onclick=e=>{e.preventDefault();

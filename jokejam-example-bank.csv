@@ -1,0 +1,23 @@
+﻿id,round,topic,prompt,twist
+C1,Open Mic,Friends,What did {player} do to get kicked out of the group photo?,
+C2,Open Mic,Friends,Why did the group chat go silent?,
+C3,Open Mic,Friends,The one thing we all forgot to bring on the trip,
+C4,Open Mic,Friends,What would {player} do with the last slice?,
+C5,Open Mic,Friends,The unofficial motto of this friend group,
+C6,Open Mic,Friends,What nobody remembers about the first time we met,
+C7,Open Mic,Friends,The one place our group should never go unsupervised,
+C8,Open Mic,Friends,What was in the bag nobody wanted to carry?,
+C9,Open Mic,Friends,The least believable excuse we have all heard,
+C10,Open Mic,Friends,What our group would name a restaurant,
+D1,Plot Twist,Friends,The whole group got detention.,Write a shared excuse.
+D2,Plot Twist,Friends,{player} is now our tour guide.,Give one rule for the bus.
+D3,Plot Twist,Friends,Our group has a theme park.,Name its most dangerous ride.
+D4,Plot Twist,Friends,We have a secret handshake.,Explain step three.
+D5,Plot Twist,Friends,The group chat is now a book.,Write a terrible review.
+D6,Plot Twist,Friends,Our table has a mascot.,Name it and give its catchphrase.
+D7,Plot Twist,Friends,The group is going on a quiz show.,Invent a category we might win.
+D8,Plot Twist,Friends,We have one dollar left.,Explain the budget.
+D9,Plot Twist,Friends,Someone lost the group’s only key.,Suggest a bad plan.
+D10,Plot Twist,Friends,{player} got the last word.,Write the message that ended the debate.
+F1,Encore,Friends,What does the group decide to call this incident?,
+F2,Encore,Friends,Write the new group chat description after this.,
