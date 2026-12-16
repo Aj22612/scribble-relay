@@ -11,6 +11,7 @@ const PAGES = {
   '/scribble-relay': ['scribble.html', 'index.html', 'public/index.html'],
   '/far-out': ['farout.html'],
   '/joke-jam': ['jokejam.html'],
+  '/privacy': ['privacy.html'],
 };
 const accounts = require('./accounts');
 const farout = require('./farout');
