@@ -115,17 +115,13 @@ c.globalAlpha=(.63+.34*sin(t*2+i))*Math.min(1,Math.max(0,(base-y+60)/360))
 dot(x,y,i%14?.6:1,i%3?'#b9dfff':'#ffb6fc')
 if(i%46===0){glow(x,y,11,'#678dffac');dot(x,y,1.45,'#fff');c.fillRect(x|0,y-4|0,1,9);c.fillRect(x-3|0,y|0,7,1)}
 }c.globalAlpha=1
-// Far Out filler: the map is spread out, so scatter extra space stuff through the gaps (same spots every game).
-{const B=230,pool=[['rock',22],['rock',30],['sat',38],['comet',70],['ufo',34],['moon',46],['mars',40],['rock',16],['sat',30],['station',90]]
+// Drift Atlas creatures, ships and worlds placed along the whole map (drift.js). A new lineup of designs each day.
+if(window.FODrift)window.FODrift.map(c,base,t,Math.floor(Date.now()/86400000)%3)
+// Small asteroids drifting through the gaps (same spots every game; they drift one way and spin the way they roll).
+{const B=260
 for(let i=Math.floor((base-H-120)/B);i<=Math.ceil((base+120)/B);i++){let d=i*B;if(d<760)continue
-for(let n=0;n<2;n++){let j=i*13+n*7,[k,w]=pool[Math.floor(rnd(j)*pool.length)]
-if(n&&rnd(j+3)<.25)continue
-if(!sprites[k])continue
-let x=((rnd(j+1)*.86+.07)*W+sin(t*.2+j)*14+(k==='comet'?-t*9%W:0)+W)%W,y=base-d-rnd(j+2)*B+sin(t*.6+j)*5
-w*=.8+rnd(j+4)*.6;c.globalAlpha=k==='moon'||k==='mars'?.8:1
-if(k==='moon'||k==='mars')glow(x,y,w*.9,'#7f6bff44')
-show(k,x,y,w,k==='rock'||k==='sat'?t*.3+j:0,k==='moon'||k==='mars'?Math.floor(rnd(j+5)*6)*60:0)}}
-c.globalAlpha=1}
+let j=i*13,vx=(rnd(j+6)-.5)*10,x=(((rnd(j+1)*.86+.07)*W+vx*t)%W+W)%W,y=base-d-rnd(j+2)*B+sin(t*.6+j)*4,w=(14+rnd(j+4)*16)
+if(sprites.rock)show('rock',x,y,w,t*(.2+rnd(j+8)*.4)*(vx>0?1:-1)+j)}}
 function belt(x,y,rx,ry,tilt,start,end,count,size,seed){
 for(let i=0;i<count;i++){
 let a=start+(end-start)*(i+.6*sin(t*.45+i))/count,u=rx*cos(a),v=ry*sin(a),j=seed+i*7
@@ -165,15 +161,16 @@ show('lander',u-8,v-r-24,79)
 c.fillStyle='white';c.fillRect(u+39,v-r-32,2,42)
 for(let j=0;j<28;j++){c.fillStyle=j<5?'#b4083b':'#ff3844';c.fillRect(u+40+j,v-r-31+sin(j*.25-t*5)*2,1,14)}
 show('sat',u+107,v+132+b,48,.52)
-show('comet',X+L*.78-35*sin(t*.4),v-97+16*sin(t*.4),113)
+{let f=(t*.09)%1;c.globalAlpha=Math.min(1,Math.sin(Math.PI*f)*2.2);show('comet',X+L*.78+130-260*f,v-97-85+170*f,113);c.globalAlpha=1}
 }
 if(base-5520<H&&base>3240){
 let u=X+L+18,v=base-4320,r=133
 belt(u,v,254,68,-.54,2.02,4.52,88,22,317)
 world('mars',u,v,r,'#ff4324c0')
 for(let j=0;j<2;j++){let a=t*.32+j*3.14,dx=cos(a)*177,dy=sin(a)*169;show('rock',u+dx,v+dy,27+14*j,a)}
-let a=.25*sin(t*.5)-.22;c.save();c.translate(u,v);c.rotate(a);show('rover',0,-r-14,80)
-for(let j=-1;j<=1;j++){dot(j*23,-r-6,5,'#31294a');lineWheel(j*23,-r-6,t*3*cos(t*.5))}c.restore()
+// rover drives back and forth over the hill: it turns to face the way it's going, and the wheels roll with the ground
+let a=.25*sin(t*.5)-.22,goingRight=cos(t*.5)>0;c.save();c.translate(u,v);c.rotate(a);c.save();if(goingRight)c.scale(-1,1);show('rover',0,-r-14,80);c.restore()
+for(let j=-1;j<=1;j++){dot(j*23,-r-6,5,'#31294a');lineWheel(j*23,-r-6,a*(r+6)/5)}c.restore()
 }
 if(base-7080<H&&base>4470){
 let x=X-L-27,y=base-5610
@@ -191,7 +188,7 @@ for(let j=-2;j<=2;j++)dot(u+21*j,v+17-1.3*j*j,2,sin(t*6+j*2)>0?'#fff590':'#39fcc
 if(base-9150<H&&base>6120){
 let x=X-L*.82,y=base-6690
 glow(x,y,170,'#00aaff60')
-actor('whale',x+11*sin(t*.5),y+b,235)
+actor('whale',x,y+b*1.4,235)
 for(let j=0;j<2;j++)actor('whale',x+86+j*43,y+57+j*35-b,91-j*25,false,8,j+1)
 let u=X+L*.96,v=base-7350
 glow(u,v,150,'#ffa4dd65')
@@ -207,8 +204,9 @@ let cx=X+L*.83,cy=base-8445
 glow(cx,cy,177,'#ff478e70')
 c.drawImage(disks[tick],cx-127,cy-77,256,154)
 }
-for(let n=Math.max(6,Math.floor((s-Y-300)/500));n<=(s+Y+300)/500;n++){
-let y=base-n*500,side=n%2?1:-1
+// repeating deep-space creatures start after the last hand-placed scene (the map was spread out 3x)
+for(let n=Math.max(6,6+Math.floor((s-Y-300-9800)/800));n<=6+(s+Y+300-9800)/800;n++){
+let y=base-9800-(n-6)*800,side=n%2?1:-1
 if(n===6){
 let u=X-L*.88,v=y+5
 glow(u,v,138,'#a152ff98')

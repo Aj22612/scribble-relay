@@ -104,7 +104,7 @@
     if (draw) { try { draw(cam, time, false); } catch (e) { console.error(e); draw = null; } }
     else { X.fillStyle = '#141a3a'; X.fillRect(0, 0, C.width, C.height); }
     drawRocket(cam, dt);
-    if (FO.onAlt) FO.onAlt(Math.max(0, h - LIFT * 0), zoneOf(Math.max(0, cam)));
+    if (FO.onAlt) FO.onAlt(Math.max(0, h - LIFT * 0), zoneOf(Math.max(0, cam + 400))); // +400: name the zone you can see on screen
   }
 
   const FO = window.FOScene = {

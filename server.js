@@ -17,6 +17,9 @@ const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFile
 // Static files served as-is (scripts and images next to this file).
 const STATIC = { '/farout-scene.js': 'text/javascript', '/farout-sky.js': 'text/javascript', '/farout-actors.js': 'text/javascript', '/farout-atlas.png': 'image/png', '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/fo-rocket.webp': 'image/webp', '/fo-sat.webp': 'image/webp', '/fo-astro.webp': 'image/webp', '/fo-lander.webp': 'image/webp', '/fo-rover.webp': 'image/webp', '/fo-ufo.webp': 'image/webp', '/fo-crystal.webp': 'image/webp', '/fo-octo.webp': 'image/webp', '/fo-whale.webp': 'image/webp', '/fo-launch.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
 const STATIC_CACHE = {};
+// Far Out Drift Atlas: drift.js plus its 48 animated sprite sheets (flat files named drift-<id>.png)
+STATIC['/drift.js'] = 'text/javascript';
+for (const f of fs.readdirSync(__dirname)) if (/^drift-[a-z0-9-]+\.png$/.test(f)) STATIC['/' + f] = 'image/png';
 for (const [route, type] of Object.entries(STATIC)) { const f = path.join(__dirname, route.slice(1)); if (fs.existsSync(f)) STATIC_CACHE[route] = { type, body: fs.readFileSync(f) }; else console.warn('Missing ' + route.slice(1)); }
 const ACCOUNT_JS = fs.existsSync(path.join(__dirname, 'account.js')) ? fs.readFileSync(path.join(__dirname, 'account.js')) : Buffer.from('');
 // After Google sign-in, Supabase sends people here with a token in the address; this page trades it for a Squad Arcade login.
