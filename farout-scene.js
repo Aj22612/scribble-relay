@@ -8,7 +8,7 @@
   const PAD_VIEW = -121;  // camera offset that shows the launch pad near the top of the screen
   const LIFT = 46;        // how far the rocket rises on screen before the camera starts following
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let C, X, art, draw = null, last = 0, time = 0;
+  let C, X, art, rocketImg = null, draw = null, last = 0, time = 0;
   let h = 0, v = 0, target = 0, launched = false, launchAt = 0, smoke = [];
   window.FAR_OUT_ROCKET_Y = 0.24;
 
@@ -20,6 +20,22 @@
   const camFor = hh => PAD_VIEW + Math.max(0, hh - LIFT);
   const zoneOf = s => ZONES[Math.max(0, Math.min(ZONES.length - 1, Math.floor(s / UNITS_PER_ZONE)))];
   const rnd = () => Math.random();
+  // Cut the rocket out of the map image and erase the dark space behind it (flood fill from the edges),
+  // so it doesn't show up as a box.
+  function cutRocket() {
+    const w = 60, hgt = 106, cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
+    const g = cv.getContext('2d'); g.drawImage(art, 330, 1015, w, hgt, 0, 0, w, hgt);
+    const d = g.getImageData(0, 0, w, hgt), p = d.data;
+    const dark = i => { const r = p[i], gg = p[i + 1], b = p[i + 2]; return r + gg + b < 210 && b >= r - 6; };
+    const seen = new Uint8Array(w * hgt), stack = [];
+    for (let x = 0; x < w; x++) { stack.push(x, (hgt - 1) * w + x); }
+    for (let y = 0; y < hgt; y++) { stack.push(y * w, y * w + w - 1); }
+    while (stack.length) { const k = stack.pop(); if (seen[k]) continue; seen[k] = 1; const i = k * 4; if (!dark(i)) continue; p[i + 3] = 0;
+      const x = k % w, y = (k / w) | 0; if (x > 0) stack.push(k - 1); if (x < w - 1) stack.push(k + 1); if (y > 0) stack.push(k - w); if (y < hgt - 1) stack.push(k + w); }
+    // soften the leftover dark halo pixels next to the cut-out
+    for (let k = 0; k < w * hgt; k++) { const i = k * 4; if (p[i + 3] && dark(i)) { const x = k % w, y = (k / w) | 0; const near = [k - 1, k + 1, k - w, k + w].some(n => n >= 0 && n < w * hgt && p[n * 4 + 3] === 0 && Math.abs((n % w) - x) <= 1); if (near) p[i + 3] = 0; } }
+    g.putImageData(d, 0, 0); return cv;
+  }
 
   function drawRocket(cam, dt) {
     const W = C.width, H = C.height, cx = W / 2;
@@ -59,9 +75,9 @@
         if (j > len * 0.6 && rnd() < 0.3) continue;
         X.fillRect(Math.round(cx - w + shake), bottom - 4 + j, w * 2, 1);
       }
-      X.globalAlpha = 0.35; X.fillStyle = '#ff8c1a'; X.beginPath(); X.arc(cx, bottom + 6, 10 + speed * 10, 0, Math.PI * 2); X.fill(); X.globalAlpha = 1;
+      X.globalAlpha = 0.18 + speed * 0.12; X.fillStyle = '#ffc04d'; X.beginPath(); X.arc(cx, bottom + 8, 6 + speed * 9, 0, Math.PI * 2); X.fill(); X.globalAlpha = 1;
     }
-    if (art) X.drawImage(art, 330, 1015, 60, 106, x, y, rw, rh);
+    if (rocketImg) X.drawImage(rocketImg, x, y, rw, rh);
     // speed lines when flying fast
     if (speed > 0.25 && !reduce) {
       X.fillStyle = '#ffffff';
@@ -91,7 +107,7 @@
       C = canvas; X = C.getContext('2d'); size(); addEventListener('resize', size);
       art = new Image();
       art.src = '/farout-atlas.png';
-      art.decode().then(() => { if (typeof farOutSky === 'function') draw = farOutSky(C, art); X.imageSmoothingEnabled = false; })
+      art.decode().then(() => { rocketImg = cutRocket(); if (typeof farOutSky === 'function') draw = farOutSky(C, art); X.imageSmoothingEnabled = false; })
         .catch(() => console.warn('Far Out map image did not load'));
       requestAnimationFrame(frame);
     },

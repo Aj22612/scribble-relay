@@ -21,6 +21,7 @@ Party games for you and your friends. Every game here is an original with its ow
 | `accounts.js` | Login system (Google + username) |
 | `account.js` | The Log in button every page shows |
 | `favicon.svg` | Squad Arcade tab icon |
+| `art-scribble.webp`, `art-farout.webp`, `art-fire.webp`, `art-oddone.webp`, `art-dash.webp` | Game card pictures on the home page |
 | `supabase-setup.sql` | Paste into Supabase once (see SETUP-ACCOUNTS.md) |
 
 ## Updating the site
