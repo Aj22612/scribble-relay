@@ -52,6 +52,11 @@ if(poly){g.beginPath();for(let i=0;i<poly.length;i+=2)g.lineTo(poly[i]-x,poly[i+
 g.drawImage(im,-x,-y)
 let d=g.getImageData(0,0,w,h),p=d.data
 for(let i=0;i<p.length;i+=4)if(p[i]<22&&p[i+1]<24&&p[i+2]<86&&p[i+2]>p[i]+12)p[i+3]=0
+// Far Out fix: also clear the dark space background that touches the edges, so sprites don't show a box.
+{const dark=i=>p[i+3]===0||(p[i]+p[i+1]+p[i+2]<170&&p[i+2]>=p[i]-4&&p[i+2]>=p[i+1]-10),seen=new Uint8Array(w*h),st=[]
+for(let x=0;x<w;x++)st.push(x,(h-1)*w+x);for(let y=0;y<h;y++)st.push(y*w,y*w+w-1)
+while(st.length){const q=st.pop();if(seen[q])continue;seen[q]=1;const i=q*4;if(!dark(i))continue;p[i+3]=0;const x=q%w,y=(q/w)|0
+if(x>0)st.push(q-1);if(x<w-1)st.push(q+1);if(y>0)st.push(q-w);if(y<h-1)st.push(q+w)}}
 g.putImageData(d,0,0);sprites[k]=a}
 function show(k,x,y,w,r=0,hue=0){let a=sprites[k],h=w*a.height/a.width;c.save();c.translate(x|0,y|0);c.rotate(r);if(hue)c.filter='hue-rotate('+hue+'deg)';c.drawImage(a,-w/2,-h/2,w,h);c.restore()}
 function dot(x,y,r,col){c.fillStyle=col;c.fillRect(Math.round(x-r),Math.round(y-r),r*2,r*2)}

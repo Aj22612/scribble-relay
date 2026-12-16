@@ -237,11 +237,14 @@ async function home(){
 }
 
 /* ---------- play ---------- */
+// Remember the last 60 prompts you saw so Unlimited doesn't repeat them right away.
+function seenList(){try{return JSON.parse(localStorage.getItem('fo_seen')||'[]')}catch(e){return[]}}
+function markSeen(q){try{const l=seenList().filter(x=>x!==q);l.push(q);localStorage.setItem('fo_seen',JSON.stringify(l.slice(-60)))}catch(e){}}
 async function start(mode){
-  const r=await api('/api/farout/start',{mode}).catch(()=>({error:'Could not reach the server.'}));
+  const r=await api('/api/farout/start',{mode,recent:seenList()}).catch(()=>({error:'Could not reach the server.'}));
   if(r.error){toast(r.error);return home()}
   document.body.classList.remove('home-mode');
-  G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,busy:false};
+  markSeen(r.prompt);G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,busy:false};
   if(window.FOScene)FOScene.reset();
   renderPlay();
 }
@@ -295,7 +298,7 @@ async function send(timeout){
   if(window.FOScene)FOScene.setAlt(G.score*FOScene.ALT_PER_POINT);
   document.querySelector('.score').textContent=G.score+' pts';
   if(r.done){setTimeout(()=>finish(r.summary),1600);return}
-  G.i=r.next.i;G.prompt=r.next.prompt;
+  G.i=r.next.i;G.prompt=r.next.prompt;markSeen(G.prompt);
   let go=false;const next=()=>{if(go)return;go=true;G.busy=false;renderPlay()};
   $('#nx').onclick=next;$('#nx').focus();
   setTimeout(next,2400);

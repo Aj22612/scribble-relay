@@ -5,6 +5,24 @@ const RAW = require('./farout-data');
 let EXTRA = [];
 try { EXTRA = require('./farout-extra'); } catch (e) { console.warn('farout-extra.js not found, using base answers only'); }
 try { EXTRA = EXTRA.concat(require('./farout-more')); } catch (e) { console.warn('farout-more.js not found'); }
+// Your own prompt file (for example one made with ChatGPT): farout-prompts.json, uploaded next to server.js.
+// Format: [{"prompt":"Name a bird","answers":{"launchpad":["robin"],"low orbit":[],"moon":[],"mars":[],"deep space":[],"far out":["hoatzin"]}}, ...]
+// ("q"/"a" with a list of 6 tiers also works.) Prompts that already exist get the new answers added on.
+try {
+  const fs = require('fs'), path = require('path'), f = path.join(__dirname, 'farout-prompts.json');
+  if (fs.existsSync(f)) {
+    const TN = ['launchpad', 'low orbit', 'moon', 'mars', 'deep space', 'far out'];
+    let list = JSON.parse(fs.readFileSync(f, 'utf8')); if (!Array.isArray(list)) list = list.prompts || [];
+    let n = 0;
+    for (const p of list) {
+      const q = String(p.prompt || p.q || '').trim(); const A = p.answers || p.a; if (!q || !A) continue;
+      const tiers = Array.isArray(A) ? A : TN.map(t => A[t] || A[t.replace(' ', '_')] || A[t.replace(' ', '')] || []);
+      const a = [0, 1, 2, 3, 4, 5].map(i => { const t = tiers[i] || []; return (Array.isArray(t) ? t : String(t).split(',')).map(w => String(w).replace(/,/g, ' ').trim().toLowerCase()).filter(Boolean).join(','); });
+      EXTRA.push({ q, a }); n++;
+    }
+    console.log('farout-prompts.json: loaded ' + n + ' prompts');
+  }
+} catch (e) { console.warn('farout-prompts.json could not be read: ' + e.message); }
 // General answers ("spider", "terrier", "lake") count, but only as Launchpad. Naming a specific kind scores more.
 const GENERAL = {
   'Name an animal found in Australia': 'spider,snake,lizard,bird,shark,fish,frog,bat,jellyfish,parrot,turtle,whale,dolphin,seal,penguin,octopus,ant,mosquito,fly,rabbit,camel,horse,cow,sheep,fox,mouse,rat,owl,eagle,crab,eel,beetle,butterfly,cricket,scorpion,stingray,squid,starfish,worm,deer,goat,pig',
@@ -169,7 +187,15 @@ async function handle(route, body, user) {
       if (mode === 'daily' && user && accounts.enabled && await dailyRow(user, day)) return { error: 'You already played today\'s Daily. Come back tomorrow!' };
       const run = { id: crypto.randomBytes(12).toString('hex'), mode, day, user, started: Date.now(), score: 0, strikes: 0, results: [], bag: [], recent: [] };
       // Unlimited = same as the Daily (7 prompts) but random every time, and you can replay as much as you want.
-      run.order = mode === 'daily' ? dailyOrder(day) : PROMPTS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, DAILY_COUNT);
+      if (mode === 'daily') run.order = dailyOrder(day);
+      else {
+        // Skip prompts this player saw recently; if they've seen almost everything, allow repeats again.
+        const seen = new Set(Array.isArray(body.recent) ? body.recent.slice(-80).map(String) : []);
+        const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const fresh = shuffle(PROMPTS.map((_, i) => i).filter(i => !seen.has(PROMPTS[i].q)));
+        const old = shuffle(PROMPTS.map((_, i) => i).filter(i => seen.has(PROMPTS[i].q)));
+        run.order = fresh.concat(old).slice(0, DAILY_COUNT);
+      }
       run.i = 0;
       run.cur = run.order[0];
       run.promptAt = Date.now();
