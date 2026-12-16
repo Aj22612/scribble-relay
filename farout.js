@@ -174,7 +174,7 @@ if (USE_BANK) {
   // Daily: same 7 for everyone (New York date + bank version), 2 easy, 3 medium, 2 hard, all different categories.
   dailyOrder = day => {
     const idx = PROMPTS.map((_, i) => i);
-    let seed = crypto.createHash('sha256').update('far-out:fo-bank-2:' + day).digest().readUInt32LE(0);
+    let seed = crypto.createHash('sha256').update('far-out:fo-bank-3:' + day).digest().readUInt32LE(0);
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     return pickSpread(idx, ['Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard']).sort((a, b) => ['Easy', 'Medium', 'Hard'].indexOf(PROMPTS[a].diff) - ['Easy', 'Medium', 'Hard'].indexOf(PROMPTS[b].diff));

@@ -1,24 +1,5 @@
 key	url
-baseball	https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/Lahman/People.csv
-books3	https://raw.githubusercontent.com/zygmuntz/goodbooks-10k/master/books.csv
-brands	https://raw.githubusercontent.com/simple-icons/simple-icons/develop/data/simple-icons.json
-brands2	https://www.kaggle.com/api/v1/datasets/download/openfoodfacts/world-food-facts
-cf.zip	https://download.geonames.org/export/dump/cities500.zip
-countries	https://raw.githubusercontent.com/mledoze/countries/master/countries.json
-food1.zip	https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_branded_food_csv_2025-04-24.zip
-g1	https://www.kaggle.com/api/v1/datasets/download/gregorut/videogamesales
-game2	https://www.kaggle.com/api/v1/datasets/download/fronkongames/steam-games-dataset
-india.csv	https://raw.githubusercontent.com/Sachinart/Indian-Recipe-API/master/IndianFoodDataset.csv
-menu	https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2018/2018-09-04/fastfood_calories.csv
-movies.json	https://raw.githubusercontent.com/prust/wikipedia-movie-data/master/movies.json
-names	https://www.ssa.gov/oact/babynames/names.zip
-nba	https://www.kaggle.com/api/v1/datasets/download/justinas/nba-players-data
-nsi.json	https://cdn.jsdelivr.net/npm/name-suggestion-index@latest/dist/json/nsi.min.json
-olympics	https://www.kaggle.com/api/v1/datasets/download/heesoo37/120-years-of-olympic-history-athletes-and-results
-players	https://www.kaggle.com/api/v1/datasets/download/stefanoleone992/fifa-22-complete-player-dataset
-r.csv	https://huggingface.co/datasets/Karo8870/food.com-parsed-dataset/resolve/main/parsed_recipes.csv
-spotify	https://www.kaggle.com/api/v1/datasets/download/maharshipandya/-spotify-tracks-dataset
-subdiv	https://raw.githubusercontent.com/dr5hn/countries-states-cities-database/master/json/states.json
+krillion	https://krillion.io — prompts and answer lists from the unofficial Krillion Answers dataset (krillion-answers on GitHub). Content belongs to the Krillion publisher; see KRILLION-DATA-NOTICE.md. Not affiliated.
 billboard	https://github.com/mhollingshead/billboard-hot-100 (Billboard Hot 100 charts, through 2026-12-19)
 nflverse	https://github.com/nflverse/nflverse-data (players.csv, 2025-2026 rosters)
 pokeapi	https://github.com/PokeAPI/pokeapi (Pokémon species and names)

@@ -231,7 +231,7 @@ async function home(){
     <section class="neon y"><h3>TODAY'S TOP FLIGHTS</h3>${board(status.dailyBoard,'score')}</section>
     <section class="neon c"><h3>UNLIMITED ALL-TIME</h3>${board(status.bestBoard,'best')}</section>
   </div>`:''}
-  <p class="credits">Answer lists built from open data: GeoNames, OpenStreetMap Name Suggestion Index, Open Food Facts, USDA FoodData Central, Food.com, Simple Icons, US Social Security names, Spotify, Goodbooks-10k, Wikipedia movies, Steam, FIFA 22, Billboard Hot 100 charts, nflverse, PokeAPI, Minecraft data, and more. <a href="/farout-credits.tsv" target="_blank" rel="noopener">Full source list</a>.</p>
+  <p class="credits">Most prompts and answer lists come from <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a> (via the unofficial Krillion Answers dataset). Go play the real game! Far Out is a just-for-fun fan project for friends and is not affiliated with Krillion. Extra lists: Billboard Hot 100 charts, nflverse, PokeAPI and Minecraft data. <a href="/farout-credits.tsv" target="_blank" rel="noopener">Full source list</a>.</p>
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((t,i)=>`<span class="tier t${i}">${t} · ${[10,25,45,65,85,100][i]}</span>`).join('')}</div>
   <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another. Common answers keep you near the launchpad, rare ones send you to deep space. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;

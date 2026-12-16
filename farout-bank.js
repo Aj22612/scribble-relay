@@ -1,4 +1,4 @@
-// Far Out question bank loader (farout-bank.bin, made from the Far-Out question bank).
+// Far Out question bank loader (farout-bank.bin). Most answer lists come from the Krillion Answers dataset (credited; see farout-credits.tsv and KRILLION-DATA-NOTICE.md).
 // The file stays compressed in memory; a prompt's answer list is unpacked the first time it's played
 // and kept in a small cache, so the free Render server doesn't run out of memory.
 const fs = require('fs');
@@ -24,6 +24,7 @@ function load() {
   return true;
 }
 
+let cached = 0;
 const cache = new Map(); // prompt index -> { keys: Map(key -> answer), list: [answers] }
 function answers(pi) {
   let c = cache.get(pi);
@@ -41,8 +42,9 @@ function answers(pi) {
     }
   }
   c = { keys, list };
-  cache.set(pi, c);
-  if (cache.size > 40) cache.delete(cache.keys().next().value);
+  cache.set(pi, c); cached += list.length;
+  // Keep at most ~300k answers unpacked (some prompts have 100k+), so the free server stays within memory.
+  while (cached > 300000 && cache.size > 1) { const [k, old] = cache.entries().next().value; cache.delete(k); cached -= old.list.length; }
   return c;
 }
 
