@@ -145,6 +145,8 @@ button.bub{cursor:pointer;line-height:1.2}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Invite code from the link: /game?join=abcd (preferred) or the older /game#abcd
+const inviteCode=()=>(((new URLSearchParams(location.search).get('join')||'').match(/^[a-z]{4}$/i)||[])[0]||(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'');
 const EMOJI=['🐶','🐱','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐷','🐙','🦄','🐧','🦖','🐝','🦉'];
 const app=$('#app');
 let S=null, sess=ls.get('jj-session',null), offset=0, pollT=null, lastKey='', busy=false;
@@ -160,7 +162,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 /* ---------------- home: host / join / watch ---------------- */
 function home(msg){
   stopPoll(); S=null; $('#hlogo').hidden=true; $('#hright').innerHTML='';
-  const hash=(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'';
+  const hash=inviteCode();
   const name=ls.get('jj-name',ls.get('sr-name',''));
   let em=ls.get('jj-emoji',EMOJI[Math.floor(Math.random()*EMOJI.length)]);
   app.innerHTML=`<div class="hero"><div><img class="logo" src="/jj-logo.webp" alt="Joke Jam"><p class="tag">Write two jokes. Win the room. Bring back the best line for one last laugh.</p><p class="tag small">3–8 players • 8–15 minutes</p></div>
@@ -195,7 +197,18 @@ function home(msg){
   $('#watch').onclick=()=>{const c=$('#wc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#werr').textContent='Codes are 4 letters.';return}go({t:'join',code:c,watch:true,vote:$('#wv').checked,name:$('#wv').checked?(name||'Fan'):'TV'},$('#werr'))};
   // invite link: jump straight in with a saved name
   if(hash&&name){history.replaceState(null,'',location.pathname);go({t:'join',code:hash.toUpperCase(),name,emoji:em},$('#jerr'))}
-  else if(hash)$('#jn').focus();
+  else if(hash){ // first time here: ask only for a name, then go straight into the lobby
+    history.replaceState(null,'',location.pathname);
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box" style="max-width:440px;text-align:center" role="dialog" aria-modal="true" aria-labelledby="it">
+      <img src="/jj-berry.webp" alt="" style="width:120px"><h2 id="it" style="margin:4px 0">Joining room <span class="code" style="font-size:30px;padding:0 10px">${esc(hash.toUpperCase())}</span></h2>
+      <p>What should everyone call you?</p><input id="iname" maxlength="18" autocomplete="off" placeholder="Your name">
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="go big" id="igo">Join the show</button><button id="ino">Cancel</button></div><p class="err" id="ierr"></p></div>`;
+    document.body.appendChild(m);const inp=m.querySelector('#iname');inp.focus();
+    const join=()=>{const v=inp.value.trim();if(!v){m.querySelector('#ierr').textContent='Type your name first.';inp.focus();return}
+      ls.set('jj-name',v);m.remove();go({t:'join',code:hash.toUpperCase(),name:v,emoji:em},$('#jerr'))};
+    m.querySelector('#igo').onclick=join;inp.onkeydown=e=>{if(e.key==='Enter')join();if(e.key==='Escape')m.remove()};m.querySelector('#ino').onclick=()=>m.remove();
+  }
 }
 
 /* ---------------- polling ---------------- */
@@ -250,7 +263,7 @@ const wire={};
 /* lobby */
 function lobby(){
   const me=S.me, seats=S.players.filter(p=>p.seated), n=seats.filter(p=>p.online).length, set=S.settings;
-  const link=location.origin+'/joke-jam#'+S.code.toLowerCase();
+  const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();
   let why='';
   if(seats.length<S.min)why=`Need at least ${S.min} players (${seats.length} here).`;
   else if(n<S.min)why=`Waiting for players to reconnect.`;
@@ -277,7 +290,7 @@ function lobby(){
   </div></section>`:''}`;
 }
 wire.lobby=()=>{
-  const c=$('#copy');if(c)c.onclick=async()=>{const link=location.origin+'/joke-jam#'+S.code.toLowerCase();try{await navigator.clipboard.writeText(link);toast('Invite link copied!')}catch(e){prompt('Copy this link:',link)}};
+  const c=$('#copy');if(c)c.onclick=async()=>{const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();try{await navigator.clipboard.writeText(link);toast('Invite link copied!')}catch(e){prompt('Copy this link:',link)}};
   $$('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))act({t:'kick',pid:b.dataset.kick})});
   $$('[data-consent]').forEach(b=>b.onclick=()=>act({t:'profile',consent:b.dataset.consent==='1'}).then(poll));
   const s=(o)=>act({t:'settings',...o}).then(poll);
@@ -580,8 +593,14 @@ function bankManager(){
 
 /* ---------------- start ---------------- */
 window.addEventListener('beforeunload',()=>{});
+// A new invite link pasted into this same tab doesn't reload the page, so watch for it.
+const onInvite=()=>{const c=inviteCode();if(!c)return;
+  if(!sess){home();return}
+  if(sess.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
+  if(confirm('Leave this room and join '+c.toUpperCase()+'?')){act({t:'leave'});ls.del('jj-session');sess=null;lastKey='';home()}else history.replaceState(null,'',location.pathname)};
+addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
 if(sess&&sess.code){
-  const hash=(location.hash.match(/^#([a-z]{4})$/i)||[])[1];
+  const hash=inviteCode();
   if(hash&&hash.toUpperCase()!==sess.code){ls.del('jj-session');sess=null;home()}
   else{history.replaceState(null,'',location.pathname);startPoll()}
 }else home();

@@ -48,6 +48,14 @@ input[type=text]{font:20px "Patrick Hand",sans-serif;padding:10px 14px;border-ra
 .cprow2{display:flex;gap:8px;margin:12px 14px 0}.cprow2 button{flex:1;font-size:14px!important}
 .cpwheel,.cpbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
 .cphint{margin:6px 14px 0;font-size:12px;opacity:.7}
+.invov{position:fixed;inset:0;background:rgba(10,14,40,.5);display:grid;place-items:center;z-index:9998;padding:16px}
+.invcard{max-width:420px;width:100%;text-align:center}.invcard input{width:100%}
+.toolrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.toolrow .tbtn{width:100%}
+.sizeslide{display:flex;align-items:center;gap:10px;margin:8px 0 10px;width:100%}
+.sizeslide input{flex:1;min-width:0;accent-color:#1d3dff;height:28px;cursor:pointer}
+.sizeslide .szdot{width:36px;height:36px;flex:none;display:grid;place-items:center;border:2px solid #16205e;border-radius:10px;background:#fff}
+.sizeslide .szdot i{display:block;border-radius:50%;box-shadow:0 0 0 1px #16205e55}
+.sizeslide b{width:24px;text-align:right;font-size:15px}
 </style>
 </head>
 <body>
@@ -268,7 +276,15 @@ function setTimer(secs){
   show();tick=setInterval(show,250);
 }
 
-let online='checking';
+// Invite code from the link: /game?join=abcd (preferred) or the older /game#abcd
+const inviteCode=()=>(((new URLSearchParams(location.search).get('join')||'').match(/^[a-z]{4}$/i)||[])[0]||(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'');
+let online='checking',inviteTried=false;
+// A new invite link pasted into this same tab doesn't reload the page, so watch for it.
+const onInvite=()=>{const c=inviteCode();if(!c)return;
+  if(V.screen==='home'){inviteTried=false;home();return}
+  if(O&&O.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
+  if(confirm('Leave this lobby and join '+c.toUpperCase()+'?')){inviteTried=false;home()}else history.replaceState(null,'',location.pathname)};
+addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
 /* ---------- shared view state ---------- */
 const V={screen:'home',key:''};
 
@@ -278,7 +294,7 @@ function home(msg){
   {const b=document.getElementById('hmbtn');if(b)b.remove();const m=document.getElementById('hm');if(m)m.remove()}
   V.screen='home';V.key='';
   const name=ls.get('sr-name','');
-  const hashCode=(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'';
+  const hashCode=inviteCode();
   const last=ls.get('sr-last','');
   const offMsg=online==='checking'?'<p class="note">Connecting<span class="dots"></span></p>'
     :online==='off'?'<p class="note">Can\'t reach the game server right now. If it was asleep, wait 30 seconds and refresh.</p>':'';
@@ -325,6 +341,19 @@ function home(msg){
   $('#jcode').onkeydown=e=>{if(e.key==='Enter')doJoin($('#jcode').value)};
   $('#jname').onkeydown=e=>{if(e.key==='Enter')doJoin($('#jcode').value)};
   if(hashCode){const jn=$('#jname');jn.focus();if(jn.value)$('#join').focus()}
+  // Invite link: go straight into the lobby (once the server is awake). If we don't know your name yet, just ask for it.
+  if(hashCode&&online==='ok'&&!inviteTried){
+    inviteTried=true;history.replaceState(null,'',location.pathname);
+    const code=hashCode.toUpperCase();
+    if(name){doJoin(code)}
+    else{
+      const ov=document.createElement('div');ov.className='invov';
+      ov.innerHTML=`<div class="card invcard"><h2>Joining lobby <span style="background:#ffe48a;padding:2px 10px;border-radius:8px;letter-spacing:.12em;display:inline-block;transform:rotate(-2deg)">${esc(code)}</span></h2><p>What should everyone call you?</p><input id="invname" type="text" maxlength="18" placeholder="Your name" autocomplete="off"><div class="row" style="gap:8px;margin-top:10px"><button class="go" id="invgo">Join lobby</button><button id="invno">Cancel</button></div><p class="muted" id="inverr"></p></div>`;
+      document.body.appendChild(ov);const inp=ov.querySelector('#invname');inp.focus();
+      const go=()=>{const v=inp.value.trim();if(!v){ov.querySelector('#inverr').textContent='Type your name first.';inp.focus();return}$('#jname').value=v;ov.remove();doJoin(code)};
+      ov.querySelector('#invgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};ov.querySelector('#invno').onclick=()=>ov.remove();
+    }
+  }
   if($('#rejoin'))$('#rejoin').onclick=()=>doJoin(last);
 }
 
@@ -417,28 +446,57 @@ function openPicker(start,slot,onUse,onPin,onReset){
   paint();
 }
 
+/* ---------- paint bucket ---------- */
+// Fills the area you click (with some tolerance so soft pen edges don't leave gaps), then grows the fill 1px under the outline.
+function floodFill(ctx,x0,y0,hex){
+  const W=ctx.canvas.width,H=ctx.canvas.height;if(x0<0||y0<0||x0>=W||y0>=H)return;
+  const img=ctx.getImageData(0,0,W,H),d=img.data,[fr,fg,fb]=hex2rgb(hex);
+  const i0=(y0*W+x0)*4,sr=d[i0],sg=d[i0+1],sb=d[i0+2];
+  if(Math.abs(sr-fr)+Math.abs(sg-fg)+Math.abs(sb-fb)<6)return;
+  const TOL=110,near=i=>Math.abs(d[i]-sr)+Math.abs(d[i+1]-sg)+Math.abs(d[i+2]-sb)<=TOL;
+  const mark=new Uint8Array(W*H),stack=[x0,y0];
+  while(stack.length){
+    let y=stack.pop(),x=stack.pop();
+    while(x>=0&&!mark[y*W+x]&&near((y*W+x)*4))x--;x++;
+    let up=false,dn=false;
+    for(;x<W;x++){const k=y*W+x;if(mark[k]||!near(k*4))break;mark[k]=1;
+      if(y>0){const u=k-W;if(!mark[u]&&near(u*4)){if(!up){stack.push(x,y-1);up=true}}else up=false}
+      if(y<H-1){const v=k+W;if(!mark[v]&&near(v*4)){if(!dn){stack.push(x,y+1);dn=true}}else dn=false}}
+  }
+  const paint=k=>{const i=k*4;d[i]=fr;d[i+1]=fg;d[i+2]=fb;d[i+3]=255};
+  for(let k=0;k<W*H;k++)if(mark[k]){paint(k);const x=k%W;
+    if(x>0&&!mark[k-1])paint(k-1);if(x<W-1&&!mark[k+1])paint(k+1);if(k>=W&&!mark[k-W])paint(k-W);if(k<W*H-W&&!mark[k+W])paint(k+W)}
+  ctx.putImageData(img,0,0);
+}
+
 /* ---------- drawing pad ---------- */
 function makePad(cv,tools){
   const ctx=cv.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
-  let color=COLORS[0],slot=0,size=SIZES[1],erase=false,drawing=false,last=null;
+  let color=COLORS[0],slot=0,size=SIZES[1],erase=false,fill=false,drawing=false,last=null;
   const hist=[];
   const snap=()=>{hist.push(ctx.getImageData(0,0,cv.width,cv.height));if(hist.length>30)hist.shift()};
   const undo=()=>{const h=hist.pop();if(h)ctx.putImageData(h,0,0)};
   const render=()=>{
     tools.innerHTML=`<div class="tlabel">Colors</div><div class="swatches">${COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${!erase&&i===slot&&c===color}"></button>`).join('')}<button class="wheelbtn" id="wheel" aria-label="Pick any color" title="Pick any color" aria-pressed="${!erase&&!COLORS.includes(color)}" style="${COLORS.includes(color)?'':`--cur:${color}`}"></button></div>
      <div class="tlabel">Pen size</div><div class="sizes">${SIZES.map(s=>`<button data-s="${s}" aria-label="Brush size ${s}" aria-pressed="${s===size}"><i style="width:${Math.min(s,24)}px;height:${Math.min(s,24)}px"></i></button>`).join('')}</div>
-     <div class="row" style="gap:6px"><button class="tbtn" id="er" aria-pressed="${erase}">Eraser</button><button class="tbtn" id="un">Undo</button><button class="tbtn" id="cl">Clear</button></div>`;
+     <div class="sizeslide"><input type="range" id="sz" min="1" max="60" step="1" value="${size}" aria-label="Pen size slider"><span class="szdot"><i style="width:${Math.min(size,34)}px;height:${Math.min(size,34)}px;background:${erase?'#fff':color}"></i></span><b id="szn">${size}</b></div>
+     <div class="toolrow"><button class="tbtn" id="fl" aria-pressed="${fill}" title="Fill an area with the color">🪣 Fill</button><button class="tbtn" id="er" aria-pressed="${erase}">Eraser</button><button class="tbtn" id="un">Undo</button><button class="tbtn" id="cl">Clear</button></div>`;
     tools.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;slot=+b.dataset.i;erase=false;render()});
     tools.querySelector('#wheel').onclick=()=>openPicker(color,slot,c=>{color=c;erase=false;render()},(c,i)=>{COLORS[i]=c;savePalette();color=c;slot=i;erase=false;render()},()=>{COLORS=DEFAULT_COLORS.slice();savePalette();color=COLORS[slot];render()});
     tools.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{size=+b.dataset.s;render()});
-    tools.querySelector('#er').onclick=()=>{erase=!erase;render()};
+    tools.querySelector('#er').onclick=()=>{erase=!erase;if(erase)fill=false;render()};
+    tools.querySelector('#fl').onclick=()=>{fill=!fill;if(fill)erase=false;render()};
     tools.querySelector('#un').onclick=undo;
+    { const sz=tools.querySelector('#sz'),dot=tools.querySelector('.szdot i'),num=tools.querySelector('#szn');
+      sz.oninput=()=>{size=+sz.value;num.textContent=size;dot.style.width=dot.style.height=Math.min(size,34)+'px';
+        tools.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===size)))}; }
+    cv.style.cursor=fill?'cell':'crosshair';
     tools.querySelector('#cl').onclick=()=>{snap();ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height)};
   };
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
   const scale=()=>cv.width/cv.getBoundingClientRect().width;
-  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
+  cv.onpointerdown=e=>{e.preventDefault();if(fill){snap();const p=pos(e);floodFill(ctx,p.x|0,p.y|0,color);return}cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
     ctx.fillStyle=erase?'#fff':color;ctx.beginPath();ctx.arc(last.x,last.y,size*scale()/2,0,Math.PI*2);ctx.fill()};
   cv.onpointermove=e=>{if(!drawing)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':color;ctx.lineWidth=size*scale();
     ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
@@ -699,7 +757,7 @@ function lobbyView(){
    </section></div>`;
   $('#leave').onclick=()=>{ls.set('sr-last','');home()};
   $('#invite').onclick=()=>{
-    const link=location.origin+'/scribble-relay#'+O.code.toLowerCase();
+    const link=location.origin+'/scribble-relay?join='+O.code.toLowerCase();
     const done=ok=>{$('#invmsg').textContent=ok?'Copied! Paste it to your friends.':link};
     try{navigator.clipboard.writeText(link).then(()=>done(true),()=>done(false))}catch(e){done(false)}
   };

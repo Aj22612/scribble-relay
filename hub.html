@@ -187,7 +187,7 @@ const f=document.getElementById('qform'),inp=document.getElementById('qcode'),ms
 f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim().toUpperCase();
   if(!/^[A-Z]{4}$/.test(c)){msg.hidden=false;msg.textContent='Lobby codes are 4 letters.';inp.focus();return}
   fetch('/api/lookup?code='+c).then(r=>r.json()).catch(()=>({})).then(r=>{
-    if(r.game){location.href='/'+r.game+'#'+c.toLowerCase();return}
+    if(r.game){location.href='/'+r.game+'?join='+c.toLowerCase();return}
     msg.hidden=false;msg.textContent='No lobby with that code. Check it and try again.';inp.focus()})};
 
 // How to play
