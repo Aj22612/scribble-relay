@@ -17,11 +17,13 @@ Party games for you and your friends. Every game here is an original with its ow
 | `farout.js` | Far Out game logic (scoring, typo matching) |
 | `farout-scene.js` | Connects the map to the game (camera follows your score) |
 | `farout-sky.js`, `farout-actors.js`, `farout-atlas.png` | Ayden's living-sky map: the art and animated creatures |
-| `farout-data.js`, `farout-extra.js` | Far Out prompts and answers (edit these to add answers) |
+| `farout-data.js`, `farout-extra.js`, `farout-more.js` | Far Out prompts and answers (edit these to add answers) |
 | `accounts.js` | Login system (Google + username) |
 | `account.js` | The Log in button every page shows |
 | `favicon.svg` | Squad Arcade tab icon |
-| `art-scribble.webp`, `art-farout.webp`, `art-fire.webp`, `art-oddone.webp`, `art-dash.webp` | Game card pictures on the home page |
+| `art-scribble.webp`, `art-farout.webp`, `art-fire.webp`, `art-oddone.webp`, `art-dash.webp` |
+| `fo-*.webp` | Far Out menu banner and sprites (rocket, satellite, lander, rover, UFO, octopus, whale…) |
+| `sr-mascot.webp` | Scribble Relay mascot (cat on a pencil) | Game card pictures on the home page |
 | `supabase-setup.sql` | Paste into Supabase once (see SETUP-ACCOUNTS.md) |
 
 ## Updating the site

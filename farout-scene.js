@@ -43,8 +43,9 @@
     const groundY = anchor + cam + GROUND;
     const speed = Math.min(1, Math.abs(v) / 260);
     const shake = launched && !reduce ? (Math.sin(time * 47) * 0.6 + Math.sin(time * 31) * 0.4) * (0.4 + speed * 1.4) : 0;
-    const rw = 32, rh = Math.round(rw * 106 / 60);
-    const bottom = Math.round(groundY - h), x = Math.round(cx - rw / 2 + shake), y = bottom - rh;
+    const rw = 34, rh = rocketImg && rocketImg.naturalHeight ? Math.round(rw * rocketImg.naturalHeight / rocketImg.naturalWidth) : Math.round(rw * 106 / 60);
+    const flameInSprite = rocketImg && rocketImg.naturalHeight ? Math.round(rh * 0.12) : 0;
+    const bottom = Math.round(groundY - h), x = Math.round(cx - rw / 2 + shake), y = bottom - rh + flameInSprite;
     // launch pad under the rocket
     if (groundY - 4 < H + 10) {
       X.fillStyle = '#16182b'; X.fillRect(cx - 26, groundY - 3, 52, 5);
@@ -107,7 +108,8 @@
       C = canvas; X = C.getContext('2d'); size(); addEventListener('resize', size);
       art = new Image();
       art.src = '/farout-atlas.png';
-      art.decode().then(() => { rocketImg = cutRocket(); if (typeof farOutSky === 'function') draw = farOutSky(C, art); X.imageSmoothingEnabled = false; })
+      const rs = new Image(); rs.src = '/fo-rocket.webp'; rs.decode().then(() => { rocketImg = rs; }).catch(() => {});
+      art.decode().then(() => { if (!rocketImg) rocketImg = cutRocket(); if (typeof farOutSky === 'function') draw = farOutSky(C, art); X.imageSmoothingEnabled = false; })
         .catch(() => console.warn('Far Out map image did not load'));
       requestAnimationFrame(frame);
     },

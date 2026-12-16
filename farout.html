@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#141a3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Patrick+Hand&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Patrick+Hand&family=Pixelify+Sans:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#141a3a;--paper:#fffdf7;--ink:#16182b;--blue:#1d3dff;--sun:#ffd23f;--coral:#ff5a3c;--muted:#5b5f78;--soft:#fff4d6}
 *{box-sizing:border-box;min-width:0}
@@ -44,17 +44,76 @@ h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0;color:#fff;font-weig
 header .tag{color:#fff;margin:0;flex-basis:100%;font-size:20px;text-shadow:2px 2px 0 #16182b}
 #sa-account{margin-left:auto}
 main{max-width:1100px;margin:0 auto;padding:0 16px 50px}
+/* ===== Far Out neon pixel theme (from Ayden's Menu design) ===== */
+:root{--night:#0b0d2a;--panel:#0f1238;--cyan:#2ff3e0;--cream:#fff3d6}
+body{background:var(--night);color:var(--cream);font:700 18px/1.45 Nunito,system-ui,sans-serif}
+html{background:#0b0d2a}
+body.home-mode{background-color:#0b0d2a;background-image:radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70px 80px,#cfe0ff 50%,transparent 51%);background-size:120px 110px,170px 150px}
+body.home-mode #sky{display:none}
+h1,h2,h3,button,.btn,.pix{font-family:"Pixelify Sans",Sniglet,system-ui,sans-serif}
+header{position:relative;z-index:6;padding:14px 16px 0;display:flex;align-items:center;gap:12px}
+.back{flex-basis:auto;font:600 20px "Pixelify Sans",Sniglet,sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
+#zone{top:16px;left:auto;right:18px;transform:none;font:700 20px "Pixelify Sans",Sniglet,sans-serif;letter-spacing:1px;color:var(--cream);background:rgba(11,13,42,.55);border:0;border-radius:6px;box-shadow:none;padding:2px 10px;text-shadow:2px 2px 0 #000}
+#sa-account{margin-left:auto;margin-right:clamp(150px,18vw,230px)}
+@media(max-width:700px){#zone{top:auto;bottom:12px;right:auto;left:50%;transform:translateX(-50%);font-size:16px}#sa-account{margin-right:0}}
+.card{background:rgba(15,18,56,.94);color:var(--cream);border:4px solid var(--sun);border-radius:6px;box-shadow:0 0 0 4px var(--night),0 0 0 7px var(--sun),0 0 26px rgba(255,210,63,.45);padding:clamp(16px,3vw,28px)}
+.muted{color:#b9bde0}
+input[type=text]{font:700 24px Nunito,system-ui,sans-serif;border:3px solid var(--sun);border-radius:6px;background:#fff8e6;color:#16182b}
+.pbtn{font:700 clamp(20px,2.4vw,28px)/1 "Pixelify Sans",Sniglet,sans-serif;letter-spacing:1px;text-transform:uppercase;min-height:58px;padding:10px 34px;border:3px solid #16182b;border-radius:8px;color:#16182b;background:linear-gradient(#ffe56b,#ffc21a);box-shadow:inset 0 4px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.18),0 5px 0 #7a5600}
+.pbtn.c{background:linear-gradient(#7dfff0,#1fd9c6);box-shadow:inset 0 4px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.18),0 5px 0 #0b6f68}
+.pbtn:active{transform:translateY(4px);box-shadow:inset 0 4px 0 rgba(255,255,255,.55),0 1px 0 #7a5600}
+button.go,.go{background:linear-gradient(#ffe56b,#ffc21a);border-radius:8px;font-family:"Pixelify Sans",Sniglet,sans-serif}
+#toast{background:var(--panel);color:var(--cream);border:3px solid var(--cyan);border-radius:6px;font:600 18px "Pixelify Sans",Sniglet,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 0 18px rgba(47,243,224,.45)}
+#toast img{width:46px;height:auto;image-rendering:auto}
+.prompt{background:rgba(255,255,255,.07)!important;border:2px solid rgba(255,210,63,.55);color:var(--cream);font-family:"Pixelify Sans",Sniglet,sans-serif!important;font-weight:700!important;border-radius:6px!important;text-shadow:2px 2px 0 #000}
+.result{color:#16182b}.result .rare{color:#16182b}.nope{border-radius:6px}
+.end table td{color:var(--cream)}.end td{border-bottom-color:rgba(255,255,255,.14)!important}
+.pill{background:var(--sun);color:#16182b;font-family:"Pixelify Sans",Sniglet,sans-serif}
+.score{font-family:"Pixelify Sans",Sniglet,sans-serif;color:var(--cream)}
+.timer{border-radius:6px!important;font-family:"Pixelify Sans",Sniglet,sans-serif!important}
+.note{background:rgba(255,210,63,.16);color:var(--cream);border:2px solid rgba(255,210,63,.5);border-radius:6px}
 .how,.tiers{text-shadow:0 2px 0 #16182b}
+
+.hero{position:relative;margin:-58px calc(50% - 50vw) 0;height:clamp(300px,52vh,520px);overflow:hidden;border-bottom:4px solid #000}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;image-rendering:pixelated}
+.hero .logo{position:absolute;left:50%;top:clamp(36px,7vh,70px);transform:translateX(-50%) skewX(-8deg);margin:0;white-space:nowrap;font:700 clamp(56px,10vw,128px)/1 "Pixelify Sans",Sniglet,sans-serif;letter-spacing:2px;color:#ffd23f;text-shadow:0 -4px 0 #fff1a8,4px 0 0 #1a0f2e,-4px 0 0 #1a0f2e,0 4px 0 #1a0f2e,0 -6px 0 #1a0f2e,4px 4px 0 #1a0f2e,-4px 4px 0 #1a0f2e,4px -4px 0 #1a0f2e,-4px -4px 0 #1a0f2e,0 10px 0 #e07a10,0 14px 0 #1a0f2e}
+.hero .sp{position:absolute;color:#fff3b0;text-shadow:0 0 8px #fff3b0;font-size:.32em;animation:tw 1.8s ease-in-out infinite}
+.hero .s1{left:-.35em;top:.6em}.hero .s2{right:-.4em;top:.15em;animation-delay:.6s}.hero .s3{left:45%;top:-.55em;animation-delay:1.1s}
+@keyframes tw{50%{transform:scale(.55);opacity:.6}}
+.pad{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:clamp(70px,8vw,110px)}
+.pad .rk{width:100%;display:block;animation:idle 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+@keyframes idle{50%{transform:translateY(-3px)}}
+.puff{position:absolute;bottom:2%;width:18px;height:18px;border-radius:50%;background:#e9e6f5;opacity:0;animation:puff 2.4s ease-out infinite}
+.p1{left:-10%}.p2{right:-12%;animation-delay:.8s}.p3{left:40%;animation-delay:1.6s}
+@keyframes puff{0%{opacity:.75;transform:scale(.5)}100%{opacity:0;transform:translate(var(--dx,-20px),-14px) scale(1.8)}}
+.p2{--dx:22px}.p3{--dx:0px}
+.intro{text-align:center;max-width:720px;margin:22px auto 6px;color:#e6e8ff;font-size:19px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin:28px auto 10px;max-width:1000px}
+@media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
+.neon{position:relative;background:var(--panel);border:4px solid var(--c,#ffd23f);border-radius:4px;box-shadow:0 0 0 5px var(--night),0 0 0 8px var(--c,#ffd23f),0 0 28px var(--g,rgba(255,210,63,.5)),inset 0 0 18px var(--g,rgba(255,210,63,.25));padding:26px 22px 28px;text-align:center;color:var(--cream)}
+.neon.c{--c:#2ff3e0;--g:rgba(47,243,224,.45)}
+.neon h2{margin:0 0 6px;display:flex;align-items:center;justify-content:center;gap:14px;font:700 clamp(34px,4.4vw,52px)/1 "Pixelify Sans",Sniglet,sans-serif;letter-spacing:2px;color:var(--cream);text-shadow:3px 3px 0 #000}
+.neon h2 svg{width:auto;height:.95em}
+.neon h3{margin:0 0 12px;font:700 22px "Pixelify Sans",Sniglet,sans-serif;letter-spacing:1px;color:var(--c,#ffd23f)}
+.neon .sub{margin:0 0 18px;font:600 clamp(18px,2vw,24px) "Pixelify Sans",Sniglet,sans-serif;color:var(--cream)}
+.neon .sub.small{font-size:17px;color:#c9cdf0;margin-top:-8px}
+.neon .big{font:700 46px/1 "Pixelify Sans",Sniglet,sans-serif;color:var(--sun);margin:4px 0 10px;text-shadow:3px 3px 0 #000}
+.neon .pbtn{width:min(100%,420px)}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin:40px auto 0;max-width:1000px}
+@media(max-width:760px){.boards{grid-template-columns:minmax(0,1fr)}}
+.boards ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;text-align:left}
+.boards li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:4px;padding:6px 12px;font-family:"Pixelify Sans",Sniglet,sans-serif;font-size:19px;color:var(--cream)}
+.boards li.me{background:rgba(255,210,63,.22);border-color:var(--sun)}
+.tiers{justify-content:center;margin-top:34px}
+.how{text-align:center;color:#c9cdf0;max-width:760px;margin:18px auto 0;text-shadow:none}
+.how b{color:#fff}
 </style>
 <header>
   <a class="back" href="/">← Squad Arcade</a>
-  <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="4" y="8" width="44" height="40" rx="8" fill="#141a3a" stroke="#16182b" stroke-width="3"/><circle cx="14" cy="18" r="1.6" fill="#fff"/><circle cx="38" cy="16" r="1.2" fill="#fff"/><circle cx="34" cy="38" r="1.6" fill="#ffd23f"/><circle cx="16" cy="38" r="7" fill="#ff5a3c" stroke="#16182b" stroke-width="2.5"/><g transform="rotate(35 42 24)"><path d="M42 4c6 5 8 13 7 22H35c-1-9 1-17 7-22z" fill="#fff" stroke="#16182b" stroke-width="3"/><circle cx="42" cy="14" r="3" fill="#1d3dff" stroke="#16182b" stroke-width="2"/><path d="M38 27l4 10 4-10z" fill="#ffd23f" stroke="#16182b" stroke-width="2.5"/></g></svg>
-  <h1>Far Out</h1>
   <div id="sa-account"></div>
-  <p class="tag">Name a right answer nobody else would think of. The rarer it is, the farther your rocket flies.</p>
 </header>
 <canvas id="sky" aria-hidden="true"></canvas>
-<div id="zone" aria-live="polite">Earth · 0 km</div>
+<div id="zone" aria-live="polite">EARTH • 0 KM</div>
 <main id="app"><section class="card"><h2>Loading…</h2></section></main>
 <div id="toast" hidden></div>
 
@@ -145,27 +204,34 @@ async function home(){
   const best=me&&status.accounts?(status.best||0):ls.get('fo-best',0);
   const board=(rows,key)=>rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${me&&r.name===me.name?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r[key]}</b></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
   if(window.FOScene)FOScene.reset();
-  app.innerHTML=`<div class="window"></div><div class="home">
-    <section class="card mode">
-      <h2>Daily</h2>
-      <p>Same ${status.count||7} prompts for everyone today. One try. ${status.seconds||25} seconds each.</p>
-      ${played?`<div class="big">${played.score} pts</div><p class="muted">You flew ${km(played.score)} today. New prompts at midnight (New York time).</p>`
-        :`<div class="row"><button class="go" id="daily" style="font-size:22px;padding:12px 28px">Launch today's Daily 🚀</button></div>`}
+  document.body.classList.add('home-mode');
+  app.innerHTML=`<section class="hero">
+    <img class="bg" src="/fo-launch.webp" alt="">
+    <h1 class="logo">FAR OUT<span class="sp s1">✦</span><span class="sp s2">✦</span><span class="sp s3">✦</span></h1>
+    <div class="pad"><img class="rk" src="/fo-rocket.webp" alt="Your rocket on the launch pad"><i class="puff p1"></i><i class="puff p2"></i><i class="puff p3"></i></div>
+  </section>
+  <p class="intro">Name a right answer nobody else would think of. The rarer it is, the farther your rocket flies.</p>
+  <div class="modes">
+    <section class="neon y">
+      <h2><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="3" width="14" height="12" fill="#fff3d6"/><rect x="1" y="3" width="14" height="4" fill="#ff4d4d"/><rect x="4" y="1" width="2" height="4" fill="#9aa0b8"/><rect x="10" y="1" width="2" height="4" fill="#9aa0b8"/><rect x="3" y="9" width="2" height="2" fill="#3b5bd6"/><rect x="7" y="9" width="2" height="2" fill="#3b5bd6"/><rect x="11" y="9" width="2" height="2" fill="#ff9a1f"/><rect x="3" y="12" width="2" height="2" fill="#3b5bd6"/><rect x="7" y="12" width="2" height="2" fill="#3b5bd6"/></svg>DAILY</h2>
+      <p class="sub">${status.count||7} questions • ${status.seconds||25}s each</p>
+      ${played?`<div class="big">${played.score} PTS</div><p class="sub small">You flew ${km(played.score)} today. New prompts at midnight (NY time).</p>`
+        :`<button class="pbtn" id="daily">Play Daily</button>`}
     </section>
-    <section class="card mode">
-      <h2>Unlimited</h2>
-      <p>Prompts keep coming until you run out of time 3 times. Chase your high score.</p>
-      <div class="big">${best} pts</div><p class="muted" style="margin-top:0">Your best${me&&status.accounts?'':' (saved on this browser)'}</p>
-      <div class="row"><button class="blue" id="unl" style="font-size:20px">Play Unlimited</button></div>
+    <section class="neon c">
+      <h2><svg viewBox="0 0 32 16" aria-hidden="true"><path d="M16 8c-3-4-5-6-8-6a6 6 0 0 0 0 12c3 0 5-2 8-6zm0 0c3 4 5 6 8 6a6 6 0 0 0 0-12c-3 0-5 2-8 6z" fill="none" stroke="#2ff3e0" stroke-width="3.2"/></svg>UNLIMITED</h2>
+      <p class="sub">7 random questions • Play again anytime</p>
+      <p class="sub small">Best: <b>${best} pts</b>${me&&status.accounts?'':' (this browser)'}</p>
+      <button class="pbtn c" id="unl">Play Unlimited</button>
     </section>
   </div>
   ${status.accounts?`<div class="boards">
-    <section class="card"><h3>Today's top flights</h3>${board(status.dailyBoard,'score')}</section>
-    <section class="card"><h3>Unlimited all-time</h3>${board(status.bestBoard,'best')}</section>
+    <section class="neon y"><h3>TODAY'S TOP FLIGHTS</h3>${board(status.dailyBoard,'score')}</section>
+    <section class="neon c"><h3>UNLIMITED ALL-TIME</h3>${board(status.bestBoard,'best')}</section>
   </div>`:''}
-  ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> to get on the leaderboards and save your high score to your account.</p>`:''}
+  ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((t,i)=>`<span class="tier t${i}">${t} · ${[10,25,45,65,85,100][i]}</span>`).join('')}</div>
-  <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another. Common answers keep you near the launchpad, rare ones send you to deep space. Small typos are fine.</p>`;
+  <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another. Common answers keep you near the launchpad, rare ones send you to deep space. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
   const d=$('#daily');if(d)d.onclick=()=>start('daily');
   $('#unl').onclick=()=>start('unlimited');
 }
@@ -174,16 +240,17 @@ async function home(){
 async function start(mode){
   const r=await api('/api/farout/start',{mode}).catch(()=>({error:'Could not reach the server.'}));
   if(r.error){toast(r.error);return home()}
+  document.body.classList.remove('home-mode');
   G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,busy:false};
   if(window.FOScene)FOScene.reset();
   renderPlay();
 }
 function renderPlay(){
   stop();
-  const lives=G.mode==='unlimited'?`<span class="lives" aria-label="${G.max-G.strikes} lives left">${'🚀'.repeat(Math.max(0,G.max-G.strikes))}${'✖️'.repeat(Math.min(G.max,G.strikes))}</span>`:'';
+  const lives='';
   app.innerHTML=`<div class="window small"></div><div class="play">
     <section class="card">
-      <div class="top"><span class="pill">${G.mode==='daily'?`Daily · ${G.i+1} of ${G.total}`:`Unlimited · #${G.i+1}`}</span>${lives}<span class="right"><span class="score">${G.score} pts</span><span class="timer" id="timer">${G.seconds}s</span></span></div>
+      <div class="top"><span class="pill">${G.mode==='daily'?'Daily':'Unlimited'} · ${G.i+1} of ${G.total}</span>${lives}<span class="right"><span class="score">${G.score} pts</span><span class="timer" id="timer">${G.seconds}s</span></span></div>
       <div class="prompt">${esc(G.prompt)}</div>
       <div class="bar" id="bar"><i id="fill"></i></div>
       <form class="ans" id="f" autocomplete="off"><input type="text" id="a" maxlength="60" placeholder="Your rarest right answer…" aria-label="Your answer"><button class="go" id="s">Send it</button></form>
@@ -245,12 +312,12 @@ function finish(s){
   const share=`Far Out ${s.mode==='daily'?'Daily '+(status&&status.day||''):'Unlimited'}: ${s.score} pts 🚀 ${s.results.map(r=>['⬜','🟦','🟨','🟧','🟪','⭐'][r.tier]||'✖️').join('')}`;
   const saveNote=!status.accounts?'':s.saved?(s.mode==='daily'?'Saved to today\'s leaderboard!':'New high score saved to your account!'):s.already?'You already have a Daily score today.':me?'':'Log in to save scores and get on the leaderboard.';
   app.innerHTML=`<div class="window small"></div><section class="card end">
-    <h2>${s.mode==='daily'?'Daily complete!':'Out of rockets!'}${isBest?' New best! 🎉':''}</h2>
+    <h2>${s.mode==='daily'?'Daily complete!':'Run complete!'}${isBest?' New best! 🎉':''}</h2>
     <div class="total">${s.score} pts</div>
     <p style="margin:0">Your rocket flew <b>${km(s.score)}</b>.</p>
     <table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span class="muted">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span class="tier t${r.tier}">${TIERS[r.tier]}</span> +${r.pts}`:'+0'}</td></tr>`).join('')}</tbody></table>
     ${saveNote?`<p class="note">${saveNote}</p>`:''}
-    <div class="row"><button class="go" id="cp">Copy my score</button><button class="blue" id="again">Play Unlimited</button><button id="hm">Back</button></div>
+    <div class="row"><button class="go" id="cp">Copy my score</button><button class="pbtn c" id="again">${s.mode==='daily'?'Play Unlimited':'Play again'}</button><button id="hm">Back</button></div>
   </section>`;
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied! Paste it to your friends.'),()=>toast(share))}catch(e){toast(share)}};
   $('#again').onclick=()=>start('unlimited');
@@ -258,7 +325,8 @@ function finish(s){
 }
 
 if(window.FOScene){FOScene.init($('#sky'));const ICON={'Earth':'🌍','Low Orbit':'🛰️','Moon':'🌕','Mars':'🔴','Deep Space':'🪐','Far Out':'🕳️','Beyond':'🐙'};let lastZ='';
-  FOScene.onAlt=(a,z)=>{const el=$('#zone');const txt=`${ICON[z]} ${z} · ${Math.round(Math.max(0,a-70)/FOScene.ALT_PER_POINT*1000).toLocaleString()} km`;if(el.textContent!==txt)el.textContent=txt;if(z!==lastZ&&lastZ&&G&&G.busy)toast(`${ICON[z]} Entering ${z}!`);lastZ=z}}
+  FOScene.onAlt=(a,z)=>{const el=$('#zone');const txt=`${z.toUpperCase()} • ${Math.round(Math.max(0,a-70)/FOScene.ALT_PER_POINT*1000).toLocaleString()} KM`;if(el.textContent!==txt)el.textContent=txt;if(z!==lastZ&&lastZ&&G){const SP={'Low Orbit':'sat','Moon':'lander','Mars':'rover','Deep Space':'ufo','Far Out':'octo','Beyond':'whale'};zoneToast(SP[z],`Entering ${z}!`)}lastZ=z}}
+function zoneToast(sp,msg){const t=$('#toast');t.innerHTML=(sp?`<img src="/fo-${sp}.webp" alt="">`:'')+`<span>${esc(msg)}</span>`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
 if(window.SA)SA.onChange(()=>{if(!G||!G.busy)home()});
 home();
 }

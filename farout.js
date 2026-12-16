@@ -4,6 +4,7 @@ const accounts = require('./accounts');
 const RAW = require('./farout-data');
 let EXTRA = [];
 try { EXTRA = require('./farout-extra'); } catch (e) { console.warn('farout-extra.js not found, using base answers only'); }
+try { EXTRA = EXTRA.concat(require('./farout-more')); } catch (e) { console.warn('farout-more.js not found'); }
 // General answers ("spider", "terrier", "lake") count, but only as Launchpad. Naming a specific kind scores more.
 const GENERAL = {
   'Name an animal found in Australia': 'spider,snake,lizard,bird,shark,fish,frog,bat,jellyfish,parrot,turtle,whale,dolphin,seal,penguin,octopus,ant,mosquito,fly,rabbit,camel,horse,cow,sheep,fox,mouse,rat,owl,eagle,crab,eel,beetle,butterfly,cricket,scorpion,stingray,squid,starfish,worm,deer,goat,pig',
@@ -167,12 +168,13 @@ async function handle(route, body, user) {
       const mode = body.mode === 'unlimited' ? 'unlimited' : 'daily', day = today();
       if (mode === 'daily' && user && accounts.enabled && await dailyRow(user, day)) return { error: 'You already played today\'s Daily. Come back tomorrow!' };
       const run = { id: crypto.randomBytes(12).toString('hex'), mode, day, user, started: Date.now(), score: 0, strikes: 0, results: [], bag: [], recent: [] };
-      run.order = mode === 'daily' ? dailyOrder(day) : [];
+      // Unlimited = same as the Daily (7 prompts) but random every time, and you can replay as much as you want.
+      run.order = mode === 'daily' ? dailyOrder(day) : PROMPTS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, DAILY_COUNT);
       run.i = 0;
-      run.cur = mode === 'daily' ? run.order[0] : nextUnlimited(run);
+      run.cur = run.order[0];
       run.promptAt = Date.now();
       runs.set(run.id, run);
-      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, i: 0, total: mode === 'daily' ? DAILY_COUNT : null, seconds: SECONDS, strikes: STRIKES };
+      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, i: 0, total: DAILY_COUNT, seconds: SECONDS, strikes: STRIKES };
     }
     case 'answer': {
       const run = runs.get(String(body.run || ''));
@@ -196,10 +198,10 @@ async function handle(route, body, user) {
       const res = { tier, tierName: tier >= 0 ? TIERS[tier].name : null, pts, score: run.score, matched: ans ? ans.display : null,
         reason: ans ? null : 'time', rare: rarePicks(run.cur, ans), strikes: run.strikes };
       run.i++;
-      const over = run.mode === 'daily' ? run.i >= DAILY_COUNT : run.strikes >= STRIKES;
+      const over = run.i >= DAILY_COUNT;
       if (over) { run.done = true; res.done = true; res.summary = await finish(run); }
       else {
-        run.cur = run.mode === 'daily' ? run.order[run.i] : nextUnlimited(run);
+        run.cur = run.order[run.i];
         run.promptAt = Date.now();
         res.next = { prompt: PROMPTS[run.cur].q, i: run.i };
       }
