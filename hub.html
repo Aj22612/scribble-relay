@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad Arcade</title>
+<meta name="description" content="Party games for you and your friends. Pick a game, make a lobby, share the code.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#ff5a3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff5a3c,#3a1410);--paper:light-dark(#fffdf7,#1c1c22);--ink:light-dark(#16182b,#f3f1ea);--blue:light-dark(#1d3dff,#8fa2ff);--sun:#ffd23f;--muted:light-dark(#5b5f78,#a9abbd);--soft:light-dark(#fff4d6,#2a2a33)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:19px/1.45 "Patrick Hand",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.18) 1.5px,transparent 0);background-size:26px 26px}
+h1,h2,h3,button,.btn{font-family:Sniglet,system-ui,sans-serif}
+a{color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:18px;min-height:44px;padding:8px 18px;border-radius:14px;border:3px solid #16182b;background:#fff;color:#16182b;cursor:pointer;font-weight:800;box-shadow:0 4px 0 #16182b;transition:transform .08s;text-decoration:none}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #16182b}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.go{background:var(--sun)}
+input[type=text]{font:20px "Patrick Hand",sans-serif;padding:10px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-height:48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sa-account{position:absolute;top:14px;right:16px}
+@media(max-width:760px){#sa-account{position:static;display:flex;justify-content:flex-end;padding:10px 16px 0}}
+header{max-width:1100px;margin:0 auto;padding:34px 16px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{width:78px;height:78px;flex:none}
+h1{font-size:clamp(40px,7vw,64px);line-height:1;margin:0;color:#fff;font-weight:800;text-shadow:4px 4px 0 #16182b}
+.tag{margin:10px 0 0;color:#fff;font-size:22px}
+.quick{background:var(--paper);border:3px solid #16182b;border-radius:20px;box-shadow:0 6px 0 #16182b;padding:14px;display:grid;gap:8px;width:min(340px,100%)}
+.quick h2{margin:0;font-size:20px}
+.quick form{display:flex;gap:8px}
+.quick input{text-transform:uppercase;letter-spacing:.18em}
+.quick p{margin:0;font-size:16px;color:var(--muted)}
+</style>
+<div id="sa-account"></div>
+<header>
+  <div>
+    <div class="brand">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="20" width="68" height="42" rx="21" fill="#fff" stroke="#16182b" stroke-width="4"/><path d="M22 41h14M29 34v14" stroke="#16182b" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="36" r="5" fill="#1d3dff" stroke="#16182b" stroke-width="2"/><circle cx="60" cy="45" r="5" fill="#ffd23f" stroke="#16182b" stroke-width="2"/><path d="M30 20c2-8 8-12 14-10" fill="none" stroke="#16182b" stroke-width="4" stroke-linecap="round"/></svg>
+      <h1>Squad Arcade</h1>
+    </div>
+    <p class="tag">Party games for you and your friends. Pick a game, make a lobby, share the code.</p>
+  </div>
+  <section class="quick" aria-labelledby="qj">
+    <h2 id="qj">Got a code?</h2>
+    <form id="qform"><input id="qcode" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" aria-label="Lobby code"><button class="go">Join</button></form>
+    <p id="qmsg">Jump straight into a friend's lobby.</p>
+  </section>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:20px 16px 50px}
+.sect{color:#fff;font-size:26px;margin:10px 0 16px;text-shadow:2px 2px 0 #16182b}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.game{background:var(--paper);border:3px solid #16182b;border-radius:22px;box-shadow:0 8px 0 #16182b;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.game:hover{transform:translateY(-4px) rotate(-.4deg)}
+.art{aspect-ratio:16/9;border-bottom:3px solid #16182b;display:block}
+.art svg{width:100%;height:100%;display:block}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h3{margin:0;font-size:28px;line-height:1.05}
+.insp{margin:-6px 0 0;font-size:16px;color:var(--muted)}
+.soon .insp{color:#fff;opacity:.85;margin:4px 0 0}
+.body p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--soft);border-radius:999px;padding:2px 12px;font-size:16px}
+.body .btn{margin-top:auto;align-self:flex-start;font-size:20px;padding:10px 24px}
+.soon{background:transparent;border:3px dashed rgba(255,255,255,.75);box-shadow:none;color:#fff;align-items:center;justify-content:center;text-align:center;min-height:300px;padding:24px}
+.soon:hover{transform:none}
+.soon .q{font-family:Sniglet,system-ui,sans-serif;font-weight:800;font-size:64px;line-height:1;opacity:.8}
+.soon h3{margin:6px 0 4px;font-size:24px}
+.soon p{margin:0;opacity:.9}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:#fff;opacity:.85;font-size:17px}
+</style>
+<main>
+  <h2 class="sect">Games</h2>
+  <div class="games" id="games"></div>
+</main>
+<footer>Made for the squad. More games coming soon.<br><span style="font-size:15px;opacity:.85">Squad Arcade games are original remixes. "Inspired by" names other games for reference only. We're not affiliated with them.</span></footer>
+<script src="/account.js"></script>
+
+<script>
+{
+/* ---- Add new games here. Each one needs a page path the server knows about. ---- */
+const GAMES=[
+  {name:'Scribble Relay',inspired:'Gartic Phone',path:'/scribble-relay',blurb:'Write a prompt, draw what you get, guess what you see. Watch every idea get gloriously mangled.',chips:['2–12 players','Drawing','Guessing'],
+   art:`<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#1d3dff"/><g opacity=".18" fill="#fff"><circle cx="30" cy="30" r="3"/><circle cx="290" cy="40" r="3"/><circle cx="260" cy="150" r="3"/><circle cx="50" cy="150" r="3"/></g><g transform="rotate(-6 100 92)"><rect x="40" y="40" width="120" height="96" rx="12" fill="#fff" stroke="#16182b" stroke-width="4"/><path d="M60 110c14-26 26 6 40-12s18-8 22-4" fill="none" stroke="#e63946" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="68" r="10" fill="#ffd23f" stroke="#16182b" stroke-width="3"/></g><g transform="rotate(5 220 90)"><rect x="168" y="48" width="120" height="70" rx="14" fill="#ffd23f" stroke="#16182b" stroke-width="4"/><path d="M190 128l-6 18 22-18" fill="#ffd23f" stroke="#16182b" stroke-width="4" stroke-linejoin="round"/><path d="M186 74h84M186 92h56" stroke="#16182b" stroke-width="5" stroke-linecap="round"/></g><g transform="rotate(38 150 120)"><rect x="140" y="96" width="14" height="56" rx="3" fill="#ff5a3c" stroke="#16182b" stroke-width="4"/><path d="M140 152l7 14 7-14z" fill="#16182b"/></g></svg>`},
+,
+  {name:'Far Out',inspired:'Krillion',path:'/far-out',blurb:'Name a right answer nobody else would think of. The rarer it is, the farther your rocket flies. New Daily every day, plus Unlimited.',chips:['Solo','Daily + Unlimited','Trivia'],
+   art:`<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#141a3a"/><g fill="#fff"><circle cx="30" cy="28" r="2"/><circle cx="90" cy="60" r="1.5"/><circle cx="280" cy="30" r="2"/><circle cx="250" cy="120" r="1.5"/><circle cx="40" cy="140" r="1.5"/><circle cx="160" cy="20" r="1.5"/></g><circle cx="262" cy="56" r="26" fill="#ff5a3c" stroke="#16182b" stroke-width="4"/><path d="M240 50c10-4 30-2 44 6" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="190" r="70" fill="#2bb24c" stroke="#16182b" stroke-width="4"/><path d="M60 150c40-40 90-70 150-80" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(200 70) rotate(55)"><path d="M0-34c11 10 14 26 12 44H-12C-14-8-11-24 0-34z" fill="#fff" stroke="#16182b" stroke-width="4"/><circle cx="0" cy="-12" r="6" fill="#1d3dff" stroke="#16182b" stroke-width="3"/><path d="M-12 10l-9 12h11zM12 10l9 12H10z" fill="#ff5a3c" stroke="#16182b" stroke-width="3"/><path d="M-6 12L0 34 6 12z" fill="#ffd23f" stroke="#16182b" stroke-width="3"/></g></svg>`},
+];
+const SOON=[
+  {name:'Five Letter Fire',inspired:'Wordle',blurb:'Guess the 5-letter word in 6 tries. Daily + Unlimited.'},
+  {name:'Odd One Out',inspired:'Imposter',blurb:'Everyone knows the secret word… except one faker.'},
+  {name:'Letter Dash',inspired:'StopotS',blurb:'One letter, a bunch of categories. Fill them in before someone hits stop.'},
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('games').innerHTML=GAMES.map(g=>`<article class="game">
+  <a class="art" href="${g.path}" tabindex="-1" aria-hidden="true">${g.art}</a>
+  <div class="body"><h3>${esc(g.name)}</h3><p class="insp">Inspired by ${esc(g.inspired)}</p><p>${esc(g.blurb)}</p><div class="chips">${g.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+  <a class="btn go" href="${g.path}">Play ${esc(g.name)} →</a></div></article>`).join('')
+ +SOON.map(g=>`<article class="game soon" aria-label="${esc(g.name)}, coming soon"><div class="q">?</div><h3>${esc(g.name)}</h3><p class="insp">Inspired by ${esc(g.inspired)} · Coming soon</p><p>${esc(g.blurb)}</p></article>`).join('');
+
+// Quick join: lobby codes currently belong to Scribble Relay.
+const f=document.getElementById('qform'),inp=document.getElementById('qcode'),msg=document.getElementById('qmsg');
+f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){msg.textContent='Codes are 4 letters.';inp.focus();return}
+  location.href='/scribble-relay#'+c.toLowerCase()};
+}
+</script>
+</body>
+</html>

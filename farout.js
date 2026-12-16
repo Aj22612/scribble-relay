@@ -1,0 +1,216 @@
+// Far Out: rare-answer trivia (original Squad Arcade game).
+const crypto = require('crypto');
+const accounts = require('./accounts');
+const RAW = require('./farout-data');
+let EXTRA = [];
+try { EXTRA = require('./farout-extra'); } catch (e) { console.warn('farout-extra.js not found, using base answers only'); }
+// Merge extra answers into matching prompts; add brand-new prompts at the end.
+for (const x of EXTRA) {
+  const base = RAW.find(p => p.q === x.q);
+  if (base) x.a.forEach((t, i) => { if (t) base.a[i] = (base.a[i] ? base.a[i] + ',' : '') + t; });
+  else RAW.push({ q: x.q, a: x.a });
+}
+
+const TIERS = [
+  { name: 'Launchpad', pts: 10 }, { name: 'Low Orbit', pts: 25 }, { name: 'Moon', pts: 45 },
+  { name: 'Mars', pts: 65 }, { name: 'Deep Space', pts: 85 }, { name: 'Far Out', pts: 100 },
+];
+const DAILY_COUNT = 7, SECONDS = 25, GRACE = 4, STRIKES = 3;
+
+// ---- answer matching ----
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+  .replace(/^(the|a|an) /, '');
+const single = s => s.length > 3 && s.endsWith('s') && !s.endsWith('ss') ? s.slice(0, -1) : s;
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// Build lookup tables once. The first tier an answer appears in wins.
+const PROMPTS = RAW.map(p => {
+  const keys = new Map(), list = [];
+  p.a.forEach((tierStr, tier) => tierStr.split(',').forEach(entry => {
+    const names = entry.split('/').map(x => x.trim()).filter(Boolean);
+    if (!names.length) return;
+    if (names.some(n => keys.has(norm(n)))) return; // already listed in an earlier (more common) tier
+    const ans = { display: names[0], tier, words: [] };
+    for (const n of names) {
+      for (const k of [norm(n), single(norm(n)), norm(n).replace(/ /g, '')]) if (k && !keys.has(k)) keys.set(k, ans);
+      for (const w of norm(n).split(' ')) if (w.length >= 3) ans.words.push(w);
+    }
+    list.push(ans);
+  }));
+  // Words that point to exactly one answer, for partial names ("golden" -> golden retriever).
+  const wordMap = new Map();
+  for (const ans of list) for (const w of new Set(ans.words)) wordMap.set(w, wordMap.has(w) && wordMap.get(w) !== ans ? null : ans);
+  return { q: p.q, keys, list, wordMap };
+});
+
+function grade(pi, raw) {
+  const p = PROMPTS[pi], n = norm(raw);
+  if (!n) return null;
+  for (const k of [n, single(n), n.replace(/ /g, '')]) if (p.keys.has(k)) return p.keys.get(k);
+  if (n.length < 3) return null;
+  // Partial name that only fits one answer.
+  const w = p.wordMap.get(n) || p.wordMap.get(single(n));
+  if (w) return w;
+  // Short form at the start of exactly one answer ("lab" -> labrador).
+  if (n.length >= 3) {
+    const hits = new Set();
+    for (const [k, ans] of p.keys) if (k.startsWith(n) && n.length >= Math.min(4, k.length - 1)) hits.add(ans);
+    if (hits.size === 1) return [...hits][0];
+  }
+  if (n.length < 4) return null;
+  // Forgive small typos: 1 letter for short words, 2 for long ones.
+  let best = null, bestD = 9;
+  for (const [k, ans] of p.keys) {
+    const d = lev(n, k), limit = k.length >= 8 ? 2 : 1;
+    if (d <= limit && d < bestD) { best = ans; bestD = d; }
+  }
+  if (best) return best;
+  // Multi-word answers: allow a small typo in each word ("germen shepard").
+  const nw = n.split(' ');
+  if (nw.length > 1) {
+    for (const [k, ans] of p.keys) {
+      const kw = k.split(' ');
+      if (kw.length !== nw.length) continue;
+      let total = 0, ok = true;
+      for (let i = 0; i < kw.length && ok; i++) { const d = lev(nw[i], kw[i]); if (d > (kw[i].length >= 6 ? 2 : kw[i].length >= 4 ? 1 : 0)) ok = false; total += d; }
+      if (ok && total < bestD + 3) { best = ans; bestD = total - 3; }
+    }
+  }
+  return best;
+}
+function rarePicks(pi, exclude) {
+  const p = PROMPTS[pi];
+  const pool = p.list.filter(a => a.tier >= 4 && a !== exclude);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, 3).map(a => a.display);
+}
+
+// ---- daily prompts (same for everyone; day changes at midnight New York time) ----
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+function dailyOrder(day) {
+  const idx = PROMPTS.map((_, i) => i);
+  let seed = crypto.createHash('sha256').update('far-out:' + day).digest().readUInt32LE(0);
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx.slice(0, DAILY_COUNT);
+}
+
+// ---- runs (kept in memory while you play) ----
+const runs = new Map();
+setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, r] of runs) if (r.started < cut) runs.delete(k); }, 600e3);
+function nextUnlimited(run) {
+  if (!run.bag.length) { run.bag = PROMPTS.map((_, i) => i).filter(i => !run.recent.includes(i)); }
+  const j = Math.floor(Math.random() * run.bag.length);
+  const pi = run.bag.splice(j, 1)[0];
+  run.recent.push(pi); if (run.recent.length > 10) run.recent.shift();
+  return pi;
+}
+
+async function dailyRow(user, day) {
+  const [row] = await accounts.db('far_out_daily?select=score,answers&day=eq.' + day + '&user_id=eq.' + accounts.q(user.id));
+  return row || null;
+}
+
+async function handle(route, body, user) {
+  switch (route) {
+    case 'status': {
+      const day = today(), out = { day, accounts: accounts.enabled, count: DAILY_COUNT, seconds: SECONDS };
+      if (accounts.enabled) {
+        const [daily, best] = await Promise.all([
+          accounts.db('far_out_daily?select=name,score&day=eq.' + day + '&order=score.desc&limit=10'),
+          accounts.db('far_out_best?select=name,best&order=best.desc&limit=10'),
+        ]);
+        out.dailyBoard = daily; out.bestBoard = best;
+        if (user) {
+          const [mine, myBest] = await Promise.all([dailyRow(user, day), accounts.db('far_out_best?select=best&user_id=eq.' + accounts.q(user.id))]);
+          out.played = mine ? { score: mine.score, answers: mine.answers } : null;
+          out.best = myBest[0] ? myBest[0].best : 0;
+        }
+      }
+      return out;
+    }
+    case 'start': {
+      const mode = body.mode === 'unlimited' ? 'unlimited' : 'daily', day = today();
+      if (mode === 'daily' && user && accounts.enabled && await dailyRow(user, day)) return { error: 'You already played today\'s Daily. Come back tomorrow!' };
+      const run = { id: crypto.randomBytes(12).toString('hex'), mode, day, user, started: Date.now(), score: 0, strikes: 0, results: [], bag: [], recent: [] };
+      run.order = mode === 'daily' ? dailyOrder(day) : [];
+      run.i = 0;
+      run.cur = mode === 'daily' ? run.order[0] : nextUnlimited(run);
+      run.promptAt = Date.now();
+      runs.set(run.id, run);
+      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, i: 0, total: mode === 'daily' ? DAILY_COUNT : null, seconds: SECONDS, strikes: STRIKES };
+    }
+    case 'answer': {
+      const run = runs.get(String(body.run || ''));
+      if (!run || run.done) return { error: 'That game ended. Start a new one.' };
+      if ((body.i | 0) !== run.i) return { error: 'Out of sync. Start a new game.' };
+      const late = Date.now() - run.promptAt > (SECONDS + GRACE) * 1000;
+      const typed = String(body.answer || '').slice(0, 60);
+      const ans = late ? null : grade(run.cur, typed);
+      const used = ans && run.results.some(r => r.pi === run.cur && r.answer === ans.display);
+      const tier = ans && !used ? ans.tier : -1;
+      const pts = tier >= 0 ? TIERS[tier].pts : 0;
+      run.score += pts;
+      if (tier < 0) run.strikes++;
+      if (!ans && !late && typed.trim()) logMissed(PROMPTS[run.cur].q, typed);
+      run.results.push({ pi: run.cur, prompt: PROMPTS[run.cur].q, typed, answer: ans ? ans.display : null, tier, pts });
+      const res = { tier, tierName: tier >= 0 ? TIERS[tier].name : null, pts, score: run.score, matched: ans ? ans.display : null,
+        reason: late ? 'time' : !typed.trim() ? 'blank' : !ans ? 'unknown' : null, rare: rarePicks(run.cur, ans), strikes: run.strikes };
+      run.i++;
+      const over = run.mode === 'daily' ? run.i >= DAILY_COUNT : run.strikes >= STRIKES;
+      if (over) { run.done = true; res.done = true; res.summary = await finish(run); }
+      else {
+        run.cur = run.mode === 'daily' ? run.order[run.i] : nextUnlimited(run);
+        run.promptAt = Date.now();
+        res.next = { prompt: PROMPTS[run.cur].q, i: run.i };
+      }
+      return res;
+    }
+  }
+  return { error: 'Unknown request.' };
+}
+
+// Answers we didn't recognize get saved so they can be reviewed and added to the lists.
+const missedSeen = new Set();
+function logMissed(prompt, typed) {
+  const t = norm(typed).slice(0, 60), key = prompt + '|' + t;
+  if (!t || missedSeen.has(key)) return;
+  missedSeen.add(key); if (missedSeen.size > 5000) missedSeen.clear();
+  if (!accounts.enabled) { console.log('[Far Out] not on list:', prompt, '->', t); return; }
+  accounts.db('far_out_missed', { method: 'POST', prefer: 'return=minimal', body: { prompt, answer: t } }).catch(() => {});
+}
+
+async function finish(run) {
+  const out = { score: run.score, mode: run.mode, results: run.results.map(r => ({ prompt: r.prompt, typed: r.typed, answer: r.answer, tier: r.tier, pts: r.pts })), saved: false };
+  if (!run.user || !accounts.enabled) return out;
+  const name = run.user.name || 'Player';
+  try {
+    if (run.mode === 'daily') {
+      await accounts.db('far_out_daily', { method: 'POST', prefer: 'return=minimal',
+        body: { day: run.day, user_id: run.user.id, name, score: run.score, answers: out.results.map(r => [r.answer, r.tier]) } });
+      out.saved = true;
+    }
+    const [cur] = await accounts.db('far_out_best?select=best&user_id=eq.' + accounts.q(run.user.id));
+    if (run.mode === 'unlimited' && (!cur || run.score > cur.best)) {
+      await accounts.db('far_out_best?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+        body: { user_id: run.user.id, name, best: run.score, updated_at: new Date().toISOString() } });
+      out.newBest = true; out.saved = true;
+    }
+    out.best = Math.max(cur ? cur.best : 0, run.mode === 'unlimited' ? run.score : 0);
+  } catch (e) {
+    if (e.status === 409) out.already = true; else { console.error('Far Out save failed', e.message); out.saveError = true; }
+  }
+  return out;
+}
+
+module.exports = { handle, TIERS, PROMPTS, grade, today };

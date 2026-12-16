@@ -1,14 +1,55 @@
-// Scribble Relay game server: plain Node.js, no packages needed.
+// Squad Arcade game server: plain Node.js, no packages needed.
 // Uses ordinary HTTP requests (no WebSockets) so it works on strict networks.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-// The game page can be at public/index.html or right next to this file as index.html.
-const PAGE_PATH = [path.join(__dirname, 'public', 'index.html'), path.join(__dirname, 'index.html')].find(p => fs.existsSync(p));
-if (!PAGE_PATH) { console.error('Could not find index.html. Upload it next to server.js.'); process.exit(1); }
-const PAGE = fs.readFileSync(PAGE_PATH);
+// Pages live right next to this file. To add a game: put its .html file here and add a line below.
+const PAGES = {
+  '/': ['hub.html'],
+  '/scribble-relay': ['scribble.html', 'index.html', 'public/index.html'],
+  '/far-out': ['farout.html'],
+};
+const accounts = require('./accounts');
+const farout = require('./farout');
+const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFileSync(path.join(__dirname, 'favicon.svg')) : null;
+// Static files served as-is (scripts and images next to this file).
+const STATIC = { '/farout-scene.js': 'text/javascript', '/farout-sky.js': 'text/javascript', '/farout-actors.js': 'text/javascript', '/farout-atlas.png': 'image/png' };
+const STATIC_CACHE = {};
+for (const [route, type] of Object.entries(STATIC)) { const f = path.join(__dirname, route.slice(1)); if (fs.existsSync(f)) STATIC_CACHE[route] = { type, body: fs.readFileSync(f) }; else console.warn('Missing ' + route.slice(1)); }
+const ACCOUNT_JS = fs.existsSync(path.join(__dirname, 'account.js')) ? fs.readFileSync(path.join(__dirname, 'account.js')) : Buffer.from('');
+// After Google sign-in, Supabase sends people here with a token in the address; this page trades it for a Squad Arcade login.
+const CALLBACK_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><p id="m">Signing you in…</p>
+<script>
+(async()=>{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+const back=(()=>{try{return localStorage.getItem('sa-return')||'/'}catch(e){return '/'}})();
+const tok=h.get('access_token');
+if(!tok){document.getElementById('m').textContent='Google sign-in did not finish ('+(h.get('error_description')||q.get('error_description')||'no token')+'). Taking you back…';setTimeout(()=>location.replace(back),3000);return}
+try{const r=await fetch('/api/auth/google',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({access_token:tok})});const d=await r.json();
+if(d.error)throw d.error;localStorage.setItem('sa-session',d.token);localStorage.setItem('sa-user',JSON.stringify(d.user));location.replace(back)}
+catch(e){document.getElementById('m').textContent=(typeof e==='string'?e:'Sign-in failed.')+' Taking you back…';setTimeout(()=>location.replace(back),3000)}})();
+</script></body></html>`;
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let body = '', size = 0;
+    req.on('data', c => { size += c.length; if (size > limit) { req.destroy(); reject(new Error('too big')); return; } body += c; });
+    req.on('end', () => { try { resolve(body ? JSON.parse(body) : {}); } catch (e) { reject(e); } });
+    req.on('error', reject);
+  });
+}
+function loadPage(names) {
+  const found = names.map(n => path.join(__dirname, n)).find(p => fs.existsSync(p));
+  return found ? fs.readFileSync(found) : null;
+}
+const PAGE_CACHE = {};
+for (const [route, names] of Object.entries(PAGES)) {
+  PAGE_CACHE[route] = loadPage(names);
+  if (!PAGE_CACHE[route]) console.warn('Missing page for ' + route + ' (looked for ' + names.join(', ') + ')');
+}
+if (!PAGE_CACHE['/'] && PAGE_CACHE['/scribble-relay']) PAGE_CACHE['/'] = PAGE_CACHE['/scribble-relay'];
+if (!PAGE_CACHE['/']) { console.error('No pages found. Upload hub.html and scribble.html next to server.js.'); process.exit(1); }
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const TIMES = ['off', 'short', 'normal', 'long'];
 const IDEAS = ['a cat running for mayor', 'a shark at the dentist', 'a robot learning to swim', 'a cow on a trampoline', 'a pizza with a jetpack', 'a ghost who is bad at hiding'];
@@ -181,9 +222,36 @@ http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
+  if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
+  if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
+  if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
+  if (url.pathname === '/auth/callback') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(CALLBACK_PAGE); return; }
+  if (url.pathname === '/api/config') return json(res, 200, { accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null });
+  const am = url.pathname.match(/^\/api\/(auth|farout)\/([a-z]+)$/);
+  if (am) {
+    (async () => {
+      const user = accounts.userFromReq(req);
+      const body = req.method === 'POST' ? await readBody(req, 20000) : {};
+      if (am[1] === 'farout') return json(res, 200, await farout.handle(am[2], body, user));
+      if (!accounts.enabled) return json(res, 200, { error: 'Accounts aren\'t set up on this site yet.' });
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0];
+      switch (am[2]) {
+        case 'signup': return json(res, 200, await accounts.signup(body));
+        case 'login': return json(res, 200, await accounts.login(body, ip));
+        case 'google': return json(res, 200, await accounts.google(body));
+        case 'me': return json(res, 200, user ? await accounts.me(user) : { error: 'Not logged in.' });
+        case 'rename': return json(res, 200, user ? await accounts.rename(user, body) : { error: 'Not logged in.' });
+      }
+      json(res, 404, { error: 'Unknown request.' });
+    })().catch(e => { console.error(e); json(res, 500, { error: 'Something went wrong on the server. Try again.' }); });
+    return;
+  }
+  const route = url.pathname.replace(/\/+$/, '') || '/';
+  const page = PAGE_CACHE[route];
+  if (!page) { res.writeHead(302, { location: '/' }); res.end(); return; }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
-  res.end(PAGE);
-}).listen(PORT, () => console.log('Scribble Relay running on port ' + PORT));
+  res.end(page);
+}).listen(PORT, () => console.log('Squad Arcade running on port ' + PORT));
 
 // Forget games nobody has touched for 6 hours.
 setInterval(() => { const cut = Date.now() - 6 * 3600e3; for (const [c, g] of games) if (g.touched < cut) games.delete(c); }, 600e3);

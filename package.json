@@ -1,7 +1,7 @@
 {
-  "name": "scribble-relay",
+  "name": "squad-arcade",
   "version": "1.0.0",
-  "description": "A draw-and-guess telephone party game for friends.",
+  "description": "Squad Arcade: party games for you and your friends.",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
