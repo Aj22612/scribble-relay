@@ -31,6 +31,8 @@ input[type=text]{font:24px "Patrick Hand",sans-serif;padding:12px 16px;border-ra
 .muted{color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16182b;color:#fff;padding:10px 18px;border-radius:14px;font-size:18px;z-index:60;max-width:90vw;border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hint{margin:-6px 0 12px;font:700 15px/1.35 Nunito,system-ui,sans-serif;color:#cfd8ff;opacity:.9}
+.credits{font:600 12px/1.4 Nunito,system-ui,sans-serif;color:#aab3de;max-width:760px;margin:18px auto 0;text-align:center}.credits a{color:#ffd23f}
 </style>
 </head>
 <body>
@@ -229,6 +231,7 @@ async function home(){
     <section class="neon y"><h3>TODAY'S TOP FLIGHTS</h3>${board(status.dailyBoard,'score')}</section>
     <section class="neon c"><h3>UNLIMITED ALL-TIME</h3>${board(status.bestBoard,'best')}</section>
   </div>`:''}
+  <p class="credits">Answer lists built from open data: GeoNames, OpenStreetMap Name Suggestion Index, Open Food Facts, USDA FoodData Central, Food.com, Simple Icons, US Social Security names, Spotify, Goodbooks-10k, Wikipedia movies, Steam, FIFA 22, Billboard Hot 100 charts, nflverse, PokeAPI, Minecraft data, and more. <a href="/farout-credits.tsv" target="_blank" rel="noopener">Full source list</a>.</p>
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((t,i)=>`<span class="tier t${i}">${t} · ${[10,25,45,65,85,100][i]}</span>`).join('')}</div>
   <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another. Common answers keep you near the launchpad, rare ones send you to deep space. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
@@ -244,7 +247,7 @@ async function start(mode){
   const r=await api('/api/farout/start',{mode,recent:seenList()}).catch(()=>({error:'Could not reach the server.'}));
   if(r.error){toast(r.error);return home()}
   document.body.classList.remove('home-mode');
-  markSeen(r.prompt);G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,busy:false};
+  markSeen(r.prompt);G={run:r.run,mode,i:0,score:0,strikes:0,max:r.strikes,total:r.total,seconds:r.seconds,prompt:r.prompt,hint:r.hint||'',busy:false};
   if(window.FOScene)FOScene.reset();
   renderPlay();
 }
@@ -254,7 +257,7 @@ function renderPlay(){
   app.innerHTML=`<div class="window small"></div><div class="play">
     <section class="card">
       <div class="top"><span class="pill">${G.mode==='daily'?'Daily':'Unlimited'} · ${G.i+1} of ${G.total}</span>${lives}<span class="right"><span class="score">${G.score} pts</span><span class="timer" id="timer">${G.seconds}s</span></span></div>
-      <div class="prompt">${esc(G.prompt)}</div>
+      <div class="prompt">${esc(G.prompt)}</div>${G.hint?`<div class="hint">💡 ${esc(G.hint)}</div>`:''}
       <div class="bar" id="bar"><i id="fill"></i></div>
       <form class="ans" id="f" autocomplete="off"><input type="text" id="a" maxlength="60" placeholder="Your rarest right answer…" aria-label="Your answer"><button class="go" id="s">Send it</button></form>
       <div id="res"></div>
@@ -298,7 +301,7 @@ async function send(timeout){
   if(window.FOScene)FOScene.setAlt(G.score*FOScene.ALT_PER_POINT);
   document.querySelector('.score').textContent=G.score+' pts';
   if(r.done){setTimeout(()=>finish(r.summary),1600);return}
-  G.i=r.next.i;G.prompt=r.next.prompt;markSeen(G.prompt);
+  G.i=r.next.i;G.prompt=r.next.prompt;G.hint=r.next.hint||'';markSeen(G.prompt);
   let go=false;const next=()=>{if(go)return;go=true;G.busy=false;renderPlay()};
   $('#nx').onclick=next;$('#nx').focus();
   setTimeout(next,2400);

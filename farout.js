@@ -76,7 +76,7 @@ function lev(a, b) {
 }
 
 // Build lookup tables once. The first tier an answer appears in wins.
-const PROMPTS = RAW.map(p => {
+let PROMPTS = RAW.map(p => {
   const keys = new Map(), list = [];
   p.a.forEach((tierStr, tier) => tierStr.split(',').forEach(entry => {
     const names = entry.split('/').map(x => x.trim()).filter(Boolean);
@@ -148,6 +148,41 @@ function dailyOrder(day) {
   return idx.slice(0, DAILY_COUNT);
 }
 
+// ---- Big question bank (farout-bank.bin). If it's there, it replaces the older built-in prompts. ----
+const BANK = require('./farout-bank');
+let USE_BANK = false;
+try { USE_BANK = BANK.load(); } catch (e) { console.warn('farout-bank.bin could not be read: ' + e.message); }
+const isGrocery = c => /grocery/i.test(c);
+// Pick 7 from different categories (no two grocery rounds). want = list of difficulties to try for, in order.
+function pickSpread(order, want) {
+  const out = [], cats = new Set();
+  const ok = i => !cats.has(PROMPTS[i].cat) && !(isGrocery(PROMPTS[i].cat) && [...cats].some(isGrocery));
+  for (const d of want) { const i = order.find(i => !out.includes(i) && PROMPTS[i].diff === d && ok(i)); if (i !== undefined) { out.push(i); cats.add(PROMPTS[i].cat); } }
+  for (const i of order) { if (out.length >= DAILY_COUNT) break; if (!out.includes(i) && ok(i)) { out.push(i); cats.add(PROMPTS[i].cat); } }
+  for (const i of order) { if (out.length >= DAILY_COUNT) break; if (!out.includes(i)) out.push(i); }
+  return out;
+}
+let unlimitedOrder = null;
+if (USE_BANK) {
+  PROMPTS = BANK.info().map(p => ({ q: p.q, hint: p.hint, cat: p.cat, diff: p.diff, id: p.id }));
+  grade = (pi, raw) => BANK.grade(pi, raw);
+  rarePicks = (pi, exclude) => {
+    const pool = BANK.answers(pi).list.filter(a => a.tier >= 4 && a !== exclude);
+    const out = []; while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].display);
+    return out;
+  };
+  // Daily: same 7 for everyone (New York date + bank version), 2 easy, 3 medium, 2 hard, all different categories.
+  dailyOrder = day => {
+    const idx = PROMPTS.map((_, i) => i);
+    let seed = crypto.createHash('sha256').update('far-out:fo-bank-2:' + day).digest().readUInt32LE(0);
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return pickSpread(idx, ['Easy', 'Easy', 'Medium', 'Medium', 'Medium', 'Hard', 'Hard']).sort((a, b) => ['Easy', 'Medium', 'Hard'].indexOf(PROMPTS[a].diff) - ['Easy', 'Medium', 'Hard'].indexOf(PROMPTS[b].diff));
+  };
+  unlimitedOrder = (fresh, old) => pickSpread(fresh.concat(old), []);
+  console.log('Far Out: using question bank with ' + PROMPTS.length + ' prompts');
+}
+
 // ---- runs (kept in memory while you play) ----
 const runs = new Map();
 setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, r] of runs) if (r.started < cut) runs.delete(k); }, 600e3);
@@ -194,13 +229,13 @@ async function handle(route, body, user) {
         const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
         const fresh = shuffle(PROMPTS.map((_, i) => i).filter(i => !seen.has(PROMPTS[i].q)));
         const old = shuffle(PROMPTS.map((_, i) => i).filter(i => seen.has(PROMPTS[i].q)));
-        run.order = fresh.concat(old).slice(0, DAILY_COUNT);
+        run.order = unlimitedOrder ? unlimitedOrder(fresh, old) : fresh.concat(old).slice(0, DAILY_COUNT);
       }
       run.i = 0;
       run.cur = run.order[0];
       run.promptAt = Date.now();
       runs.set(run.id, run);
-      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, i: 0, total: DAILY_COUNT, seconds: SECONDS, strikes: STRIKES };
+      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', i: 0, total: DAILY_COUNT, seconds: SECONDS, strikes: STRIKES };
     }
     case 'answer': {
       const run = runs.get(String(body.run || ''));
@@ -229,7 +264,7 @@ async function handle(route, body, user) {
       else {
         run.cur = run.order[run.i];
         run.promptAt = Date.now();
-        res.next = { prompt: PROMPTS[run.cur].q, i: run.i };
+        res.next = { prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', i: run.i };
       }
       return res;
     }
