@@ -26,6 +26,28 @@ button.go{background:var(--sun)}button.blue{background:#1d3dff;color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
 input[type=text]{font:20px "Patrick Hand",sans-serif;padding:10px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-height:48px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* color wheel */
+.wheelbtn{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #16205e33!important;background:radial-gradient(circle,var(--cur,#fff) 0 28%,transparent 30%),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)!important;cursor:pointer}
+.wheelbtn[aria-pressed=true]{outline:3px solid var(--sr-navy,#16205e);outline-offset:2px}
+@media(max-width:700px){.wheelbtn{width:40px!important;height:40px!important;min-height:40px!important}}
+.cpov{position:fixed;inset:0;background:rgba(10,14,40,.45);display:grid;place-items:center;z-index:9999}
+.cp{background:#1e2030;color:#fff;border-radius:14px;padding:0 0 14px;width:min(340px,94vw);box-shadow:0 18px 50px #0008;font-family:inherit}
+.cphead{background:#15161f;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:800;font-size:20px}
+.cpbody{display:flex;gap:18px;justify-content:center;align-items:center;padding:14px}
+.cpwheel{width:220px;height:220px;max-width:62vw;max-height:62vw;touch-action:none;cursor:crosshair}
+.cpbar{width:24px;height:200px;touch-action:none;cursor:ns-resize}
+.cprow{display:flex;align-items:center;gap:10px;padding:0 14px}
+.cpprev{width:38px;height:38px;border-radius:10px;flex:none;border:2px solid #fff3}
+.cp button{background:#2a2d40!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:36px!important;padding:4px 12px!important;font:800 18px/1 inherit!important;box-shadow:none!important;cursor:pointer}
+.cp button:hover{background:#3a3e58!important}
+.cphex{flex:1;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:8px;padding:8px 10px;font:700 15px ui-monospace,monospace;text-align:center}
+.cpnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin:12px 14px 0;padding:10px;background:#15161f;border-radius:10px}
+.cpnums label{display:flex;align-items:center;gap:6px;font-weight:800}
+.cpnums input{width:100%;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:7px;padding:6px;text-align:center;font:700 14px inherit}
+.cprow2{display:flex;gap:8px;margin:12px 14px 0}.cprow2 button{flex:1;font-size:14px!important}
+.cpwheel,.cpbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
+.cphint{margin:6px 14px 0;font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -221,7 +243,10 @@ const DECOYS=[
  {clue:'a house on a sunny day',svg:'<svg viewBox="0 0 800 500" fill="none" stroke="#16182b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="650" cy="100" r="50" fill="#ffd23f"/><path d="M650 20v-10M730 100h12M708 42l9-9M708 158l9 9M592 42l-9-9" /><path d="M260 250l140-110 140 110" fill="#e63946"/><path d="M285 240v190h230V240" fill="#fff4d6"/><path d="M370 430v-90h60v90" fill="#7a4a2a"/><path d="M310 280h45v45h-45zM445 280h45v45h-45z" fill="#9fd8ff"/><path d="M40 440c200-10 520-10 720 0" stroke="#2bb24c"/></svg>'},
  {clue:'a happy cat',svg:'<svg viewBox="0 0 800 500" fill="none" stroke="#16182b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M300 200l-20-110 80 60M500 200l20-110-80 60" fill="#ff8c1a"/><ellipse cx="400" cy="250" rx="140" ry="120" fill="#ff8c1a"/><circle cx="350" cy="230" r="12" fill="#16182b"/><circle cx="450" cy="230" r="12" fill="#16182b"/><path d="M385 270l15 12 15-12M370 300c20 18 40 18 60 0M330 280h-80M330 295l-75 20M470 280h80M470 295l75 20"/></svg>'}
 ];
-const COLORS=['#16205e','#ff5c5c','#ff8a1f','#ffc61a','#6fcf3a','#2ec987','#36c9e8','#4a8cff','#8f4ae8','#c39cff','#ff5fb0','#8a5230'];
+const DEFAULT_COLORS=['#16205e','#ff5c5c','#ff8a1f','#ffc61a','#6fcf3a','#2ec987','#36c9e8','#4a8cff','#8f4ae8','#c39cff','#ff5fb0','#8a5230'];
+// Quick colors: your own if you've pinned any (saved on this computer), otherwise the defaults.
+let COLORS=(()=>{try{const l=JSON.parse(localStorage.getItem('sr_palette')||'null');if(Array.isArray(l)&&l.length===DEFAULT_COLORS.length&&l.every(c=>/^#[0-9a-f]{6}$/i.test(c)))return l}catch(e){}return DEFAULT_COLORS.slice()})();
+const savePalette=()=>{try{localStorage.setItem('sr_palette',JSON.stringify(COLORS))}catch(e){}};
 const SIZES=[3,7,14,26];
 const TIMES={off:0,short:45,normal:75,long:110};
 const MIN=2,MAX=12;
@@ -339,19 +364,73 @@ function renderTurn({who,turn,n,prev,timer,done,force}){
   if(force&&$('#force'))$('#force').onclick=force;
 }
 
+/* ---------- color wheel picker ---------- */
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+const hex2rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
+const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+function openPicker(start,slot,onUse,onPin,onReset){
+  let [H,S,V]=rgb2hsv(...hex2rgb(start)),touched=false; // first click on the wheel brightens a dark starting color
+  const ov=document.createElement('div');ov.className='cpov';
+  ov.innerHTML=`<div class="cp" role="dialog" aria-label="Pick a color">
+    <div class="cphead">Color</div>
+    <div class="cpbody"><canvas class="cpwheel" width="220" height="220"></canvas><canvas class="cpbar" width="24" height="200"></canvas></div>
+    <div class="cprow"><span class="cpprev"></span><button class="cpok" title="Use this color" aria-label="Use this color">✓</button><button class="cpx" title="Cancel" aria-label="Cancel">✕</button><input class="cphex" maxlength="7" aria-label="Hex color"></div>
+    <div class="cpnums">${['R','G','B','H','S','V'].map(k=>`<label>${k}<input data-k="${k}" inputmode="decimal"></label>`).join('')}</div>
+    <div class="cprow2"><button class="cppin">📌 Save to quick colors</button><button class="cpreset">Reset quick colors</button></div>
+    <div class="cphint">📌 replaces the quick color you had selected.</div></div>`;
+  document.body.appendChild(ov);
+  const $q=q=>ov.querySelector(q),wh=$q('.cpwheel'),bar=$q('.cpbar'),wx=wh.getContext('2d'),bx=bar.getContext('2d');
+  // draw the hue/saturation disc once
+  const R=106,img=wx.createImageData(220,220);
+  for(let y=0;y<220;y++)for(let x=0;x<220;x++){const dx=x-110,dy=y-110,d=Math.hypot(dx,dy),k=4*(y*220+x);if(d>R+1)continue;
+    const h=(Math.atan2(-dy,-dx)*180/Math.PI+360)%360,[r,g,b]=hsv2rgb(h,Math.min(1,d/R),1);img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=d>R?Math.round(255*(R+1-d)):255}
+  const disc=document.createElement('canvas');disc.width=disc.height=220;disc.getContext('2d').putImageData(img,0,0);
+  const cur=()=>rgb2hex(hsv2rgb(H,S,V));
+  function paint(skip){
+    wx.clearRect(0,0,220,220);wx.drawImage(disc,0,0);
+    if(V<1){wx.fillStyle=`rgba(0,0,0,${1-V})`;wx.beginPath();wx.arc(110,110,R+1,0,7);wx.fill()}
+    const a=H*Math.PI/180,px=110-Math.cos(a)*S*R,py=110-Math.sin(a)*S*R;
+    wx.lineWidth=2;wx.strokeStyle=V>.5?'#111':'#fff';wx.beginPath();wx.arc(px,py,7,0,7);wx.stroke();
+    const g=bx.createLinearGradient(0,0,0,200);g.addColorStop(0,rgb2hex(hsv2rgb(H,S,1)));g.addColorStop(1,'#000');bx.clearRect(0,0,24,200);bx.fillStyle=g;bx.fillRect(4,0,16,200);
+    const by=Math.round((1-V)*196)+2;bx.fillStyle='#fff';bx.strokeStyle='#111';bx.lineWidth=2;bx.beginPath();bx.roundRect?bx.roundRect(1,by-4,22,8,4):bx.rect(1,by-4,22,8);bx.fill();bx.stroke();
+    const hex=cur(),[r,gg,b]=hex2rgb(hex);$q('.cpprev').style.background=hex;
+    if(skip!=='hex')$q('.cphex').value=hex;
+    const vals={R:r,G:gg,B:b,H:Math.round(H),S:+S.toFixed(2),V:+V.toFixed(2)};
+    ov.querySelectorAll('[data-k]').forEach(i=>{if(i!==skip)i.value=vals[i.dataset.k]});
+  }
+  const drag=(el,fn)=>{el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(e);el.onpointermove=fn};el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null}};
+  drag(wh,e=>{const r=wh.getBoundingClientRect(),x=(e.clientX-r.left)*220/r.width-110,y=(e.clientY-r.top)*220/r.height-110;H=(Math.atan2(-y,-x)*180/Math.PI+360)%360;S=Math.min(1,Math.hypot(x,y)/R);if(!touched&&V<.6)V=1;touched=true;paint()});
+  drag(bar,e=>{const r=bar.getBoundingClientRect();V=Math.max(0,Math.min(1,1-((e.clientY-r.top)*200/r.height-2)/196));paint()});
+  $q('.cphex').oninput=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){[H,S,V]=rgb2hsv(...hex2rgb(v.toLowerCase()));paint('hex')}};
+  ov.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const n=+i.value;if(i.value===''||isNaN(n))return;const k=i.dataset.k;
+    if('RGB'.includes(k)){const c=hex2rgb(cur());c['RGB'.indexOf(k)]=Math.max(0,Math.min(255,n));[H,S,V]=rgb2hsv(...c)}
+    else if(k==='H')H=((n%360)+360)%360;else if(k==='S')S=Math.max(0,Math.min(1,n));else V=Math.max(0,Math.min(1,n));paint(i)});
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!e.target.closest?.('button')){onUse(cur());close()}};
+  document.addEventListener('keydown',esc);
+  ov.onpointerdown=e=>{if(e.target===ov)close()};
+  $q('.cpx').onclick=close;
+  $q('.cpok').onclick=()=>{onUse(cur());close()};
+  $q('.cppin').onclick=()=>{onPin(cur(),slot);close()};
+  $q('.cpreset').onclick=()=>{onReset();close()};
+  paint();
+}
+
 /* ---------- drawing pad ---------- */
 function makePad(cv,tools){
   const ctx=cv.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
-  let color=COLORS[0],size=SIZES[1],erase=false,drawing=false,last=null;
+  let color=COLORS[0],slot=0,size=SIZES[1],erase=false,drawing=false,last=null;
   const hist=[];
   const snap=()=>{hist.push(ctx.getImageData(0,0,cv.width,cv.height));if(hist.length>30)hist.shift()};
   const undo=()=>{const h=hist.pop();if(h)ctx.putImageData(h,0,0)};
   const render=()=>{
-    tools.innerHTML=`<div class="tlabel">Colors</div><div class="swatches">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${!erase&&c===color}"></button>`).join('')}</div>
+    tools.innerHTML=`<div class="tlabel">Colors</div><div class="swatches">${COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${!erase&&i===slot&&c===color}"></button>`).join('')}<button class="wheelbtn" id="wheel" aria-label="Pick any color" title="Pick any color" aria-pressed="${!erase&&!COLORS.includes(color)}" style="${COLORS.includes(color)?'':`--cur:${color}`}"></button></div>
      <div class="tlabel">Pen size</div><div class="sizes">${SIZES.map(s=>`<button data-s="${s}" aria-label="Brush size ${s}" aria-pressed="${s===size}"><i style="width:${Math.min(s,24)}px;height:${Math.min(s,24)}px"></i></button>`).join('')}</div>
      <div class="row" style="gap:6px"><button class="tbtn" id="er" aria-pressed="${erase}">Eraser</button><button class="tbtn" id="un">Undo</button><button class="tbtn" id="cl">Clear</button></div>`;
-    tools.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;erase=false;render()});
+    tools.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;slot=+b.dataset.i;erase=false;render()});
+    tools.querySelector('#wheel').onclick=()=>openPicker(color,slot,c=>{color=c;erase=false;render()},(c,i)=>{COLORS[i]=c;savePalette();color=c;slot=i;erase=false;render()},()=>{COLORS=DEFAULT_COLORS.slice();savePalette();color=COLORS[slot];render()});
     tools.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{size=+b.dataset.s;render()});
     tools.querySelector('#er').onclick=()=>{erase=!erase;render()};
     tools.querySelector('#un').onclick=undo;

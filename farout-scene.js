@@ -3,10 +3,10 @@
 // then really flies (speeds up, slows down, flame, smoke trail) as your score climbs.
 (function () {
   const ZONES = ['Earth', 'Low Orbit', 'Moon', 'Mars', 'Deep Space', 'Far Out', 'Beyond'];
-  const UNITS_PER_ZONE = 500;
+  const UNITS_PER_ZONE = 1500; // zones are spread far apart
   const GROUND = 149;     // ground line in the map, below the camera anchor
-  const PAD_VIEW = -121;  // camera offset that shows the launch pad near the top of the screen
-  const LIFT = 46;        // how far the rocket rises on screen before the camera starts following
+  let PAD_VIEW = -121;  // camera offset that shows the launch pad near the top of the screen
+  let LIFT = 46;        // how far the rocket rises on screen before the camera starts following
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let C, X, art, rocketImg = null, draw = null, last = 0, time = 0;
   let h = 0, v = 0, target = 0, launched = false, launchAt = 0, smoke = [];
@@ -16,6 +16,11 @@
     if (!C) return;
     C.width = Math.max(480, Math.round(700 * innerWidth / innerHeight));
     C.height = Math.round(C.width * innerHeight / innerWidth);
+    // At launch, push the city down so it reaches the bottom of the screen (no empty space under it).
+    // The rocket then flies up the screen until it reaches its normal spot near the top, and the camera follows.
+    const Y = Math.round(C.height * window.FAR_OUT_ROCKET_Y);
+    PAD_VIEW = Math.max(-121, C.height - Y - 305);
+    LIFT = PAD_VIEW + 167;
   }
   const camFor = hh => PAD_VIEW + Math.max(0, hh - LIFT);
   const zoneOf = s => ZONES[Math.max(0, Math.min(ZONES.length - 1, Math.floor(s / UNITS_PER_ZONE)))];
@@ -93,7 +98,7 @@
     const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
     time += dt;
     // rocket physics: a spring toward the target height, so it accelerates and slows down like a real flight
-    { const a = (target - h) * 5.5 - v * 4.2; v += a * dt; h += v * dt; if (Math.abs(target - h) < 0.4 && Math.abs(v) < 2) { h = target; v = 0; } }
+    { const a = (target - h) * 7 - v * 5.2; v += a * dt; h += v * dt; if (Math.abs(target - h) < 0.4 && Math.abs(v) < 2) { h = target; v = 0; } }
     if (h < 0) { h = 0; v = 0; }
     const cam = camFor(h);
     if (draw) { try { draw(cam, time, false); } catch (e) { console.error(e); draw = null; } }
@@ -103,7 +108,7 @@
   }
 
   const FO = window.FOScene = {
-    ALT_PER_POINT: 3.8, // a strong 700-point Daily reaches the Far Out zone
+    ALT_PER_POINT: 16, // every answer is a big jump: 25 pts ≈ half a screen, 45+ pts = a whole new part of the map
     init(canvas) {
       C = canvas; X = C.getContext('2d'); size(); addEventListener('resize', size);
       art = new Image();
