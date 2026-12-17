@@ -305,7 +305,8 @@ function home(msg){
   const last=ls.get('sr-last','');
   const offMsg=online==='checking'?'<p class="note">Connecting<span class="dots"></span></p>'
     :online==='off'?'<p class="note">Can\'t reach the game server right now. If it was asleep, wait 30 seconds and refresh.</p>':'';
-  const dis=online==='ok'?'':'disabled';
+  // Never lock the buttons: if the server check failed (slow wake-up, school network hiccup), clicking still tries.
+  const dis='';
   app.innerHTML=`<div class="subtitle">A fun party drawing game!</div><div class="home">
    <section class="card">
     <h2>Host a game</h2><div class="ill"><svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="16" width="92" height="74" rx="10" fill="#fff" stroke="#16205e" stroke-width="4"/><rect x="14" y="16" width="92" height="18" rx="8" fill="#4a8cff" stroke="#16205e" stroke-width="4"/><path d="M36 8v16M84 8v16" stroke="#16205e" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="54" r="9" fill="#4a8cff" stroke="#16205e" stroke-width="3"/><circle cx="60" cy="50" r="10" fill="#ff5fb0" stroke="#16205e" stroke-width="3"/><circle cx="80" cy="54" r="9" fill="#6fcf3a" stroke="#16205e" stroke-width="3"/><path d="M26 84c2-12 26-14 28 0M46 84c2-14 26-14 28 0M66 84c2-12 26-14 28 0" fill="#c39cff" stroke="#16205e" stroke-width="3"/><path d="M4 44l-6-4M4 60h-8M116 44l6-4M116 60h8" stroke="#ffc61a" stroke-width="4" stroke-linecap="round"/></svg></div>
@@ -609,7 +610,13 @@ async function api(m){
   if(d.error)throw d.error;return d;
 }
 const tryApi=(m,msg)=>api(m).catch(e=>toast(typeof e==='string'?e:(msg||'Could not reach the server.')));
-(async()=>{try{const r=await fetch('/healthz',{cache:'no-store'});online=r.ok?'ok':'off'}catch(e){online='off'}if(V.screen==='home')home()})();
+// Check the server is up, and keep re-checking until it is (a sleeping server takes up to a minute to wake).
+(async function check(){
+  const was=online;
+  try{const r=await fetch('/healthz?t='+Date.now(),{cache:'no-store'});online=r.ok?'ok':'off'}catch(e){online='off'}
+  if(V.screen==='home'&&online!==was){const n=$('#hname'),j=$('#jname'),c=$('#jcode'),keep=[n&&n.value,j&&j.value,c&&c.value];home();if(n&&$('#hname'))$('#hname').value=keep[0]||'';if(j&&$('#jname'))$('#jname').value=keep[1]||'';if(c&&$('#jcode'))$('#jcode').value=keep[2]||''}
+  if(online!=='ok')setTimeout(check,4000);
+})();
 
 async function hostGame(name){const d=await api({t:'create',name});await enter(d.code,name)}
 async function joinGame(code,name){const d=await api({t:'join',code,name});await enter(d.code,name)}
