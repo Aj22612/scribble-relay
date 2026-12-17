@@ -63,9 +63,9 @@ const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').t
 // avatar_v > 0 means there is a picture; it goes up on every upload (so browsers fetch the new one) and turns negative on removal.
 const avatarUrl = u => u.avatar_v > 0 ? '/api/avatar/' + u.id + '?v=' + u.avatar_v : null;
 const publicUser = u => ({ id: u.id, name: u.display_name, username: u.username || null, google: !!u.google_id,
-  emoji: u.avatar_emoji || null, avatar: avatarUrl(u), needsUsername: !u.username });
+  emoji: u.avatar_emoji || null, avatar: avatarUrl(u), needsUsername: !u.username, admin: !!u.is_admin });
 // Columns to read for profiles, without pulling the picture itself.
-const PCOLS = 'id,username,display_name,google_id,avatar_emoji,avatar_v,created_at';
+const PCOLS = 'id,username,display_name,google_id,avatar_emoji,avatar_v,created_at,is_admin,banned';
 const err = msg => ({ error: msg });
 
 // Simple brute-force guard for logins.
@@ -98,6 +98,7 @@ async function login({ username, password }, ip) {
   if (tooMany(ip + '|' + u)) return err('Too many tries. Wait a few minutes and try again.');
   const [row] = await db('profiles?select=*&username=eq.' + q(u));
   if (!row || !row.pass_hash || !checkPassword(String(password || ''), row.pass_hash)) return err('Wrong username or password.');
+  if (row.banned) return err('This account has been banned.');
   return { token: makeToken(row), user: publicUser(row) };
 }
 
@@ -116,12 +117,14 @@ async function google({ access_token }) {
     try { [row] = await db('profiles', { method: 'POST', body: { google_id: g.id, display_name: first || 'Player' } }); }
     catch (e) { if (e.status === 409) [row] = await db('profiles?select=*&google_id=eq.' + q(g.id)); else throw e; }
   }
+  if (row.banned) return err('This account has been banned.');
   return { token: makeToken(row), user: publicUser(row) };
 }
 
 async function me(user) {
   const [row] = await db('profiles?select=' + PCOLS + '&id=eq.' + q(user.id));
   if (!row) return err('Account not found.');
+  if (row.banned) return err('This account has been banned.');
   return { user: publicUser(row) };
 }
 
@@ -354,7 +357,7 @@ async function profile(viewer, { username }) {
   let row;
   if (username) [row] = await db('profiles?select=' + PCOLS + '&username=ilike.' + q(String(username).toLowerCase().replace(/[^a-z0-9_]/g, '')));
   else if (viewer) [row] = await db('profiles?select=' + PCOLS + '&id=eq.' + q(viewer.id));
-  if (!row) return err(username ? 'No one has that username.' : 'Log in to see your profile.');
+  if (!row || (row.banned && !(viewer && viewer.id === row.id))) return err(username ? 'No one has that username.' : 'Log in to see your profile.');
   const id = row.id;
   const [hist, ach, best, daily] = await Promise.all([
     db('game_results?select=game,place,players,score,won,at&user_id=eq.' + q(id) + '&order=at.desc&limit=5000'),
@@ -385,5 +388,12 @@ async function profile(viewer, { username }) {
   };
 }
 
-module.exports = { enabled, SB_URL, db, q, userFromReq, signup, login, google, me, rename,
+// Is this session's account still allowed (exists, not banned)? Checked before anything that saves.
+async function active(user) {
+  if (!user || !enabled) return false;
+  const [row] = await db('profiles?select=banned&id=eq.' + q(user.id));
+  return !!(row && !row.banned);
+}
+
+module.exports = { enabled, SB_URL, db, q, userFromReq, active, signup, login, google, me, rename,
   setUsername, setEmoji, uploadAvatar, removeAvatar, avatarImage, picturesOn, cards, recordResults, friendIds, friendsAction, profile, EMOJIS, GAMES };

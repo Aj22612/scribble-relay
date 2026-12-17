@@ -14,11 +14,13 @@ const PAGES = {
   '/scam-hammer': ['scamhammer.html'],
   '/privacy': ['privacy.html'],
   '/profile': ['profile.html'],
+  '/admin': ['admin.html'],
 };
 const accounts = require('./accounts');
 const farout = require('./farout');
 const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
+const admin = require('./admin');
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
 jokejam.setResultHook && jokejam.setResultHook(rows => accounts.recordResults('jokejam', rows));
@@ -286,12 +288,16 @@ http.createServer((req, res) => {
     }).catch(() => { res.writeHead(500); res.end(); });
     return;
   }
-  const am = url.pathname.match(/^\/api\/(auth|farout)\/([a-z]+)$/);
+  const am = url.pathname.match(/^\/api\/(auth|farout|admin)\/([a-zA-Z]+)$/);
   if (am) {
     (async () => {
-      const user = accounts.userFromReq(req);
+      let user = accounts.userFromReq(req);
+      // Banned or deleted accounts act like guests (checked where something gets saved).
+      const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile'].includes(am[2]));
+      if (user && saving && !(await accounts.active(user))) user = null;
       const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
       if (am[1] === 'farout') return json(res, 200, await farout.handle(am[2], body, user));
+      if (am[1] === 'admin') return json(res, 200, await admin.handle(am[2], body, user, { scribble: games, jokejam: jokejam._rooms, scamhammer: scamhammer._rooms }));
       if (!accounts.enabled) return json(res, 200, { error: 'Accounts aren\'t set up on this site yet.' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0];
       switch (am[2]) {

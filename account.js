@@ -68,7 +68,7 @@
       const open = el.querySelector('.sa-menu');
       if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
       const m = document.createElement('div'); m.className = 'sa-menu';
-      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a><button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
+      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
       el.querySelector('.sa-wrap').appendChild(m); b.setAttribute('aria-expanded', 'true');
       m.querySelector('#sa-out').onclick = () => setSession(null);
       m.querySelector('#sa-rn').onclick = () => { m.remove(); openRename(); };
