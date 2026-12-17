@@ -264,6 +264,11 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ping(n){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}
 $('#sound').onclick=()=>{sound=!sound;ls.set('fo-sound',sound);if(sound&&!ac)try{ac=new AudioContext()}catch(e){}setSoundIcon();ping(640)};
 function setSoundIcon(){$('#waves').setAttribute('d',sound?'M13 6q4 4 0 8M16 3q6 7 0 14':'M12 7l6 6m0-6-6 6');$('#sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on')}
+// Points -> map height. Measured in zones, not raw distance: 350 points is exactly halfway through the 13 zones and
+// 700 reaches the top of Last Light. Lower scores get an extra push so normal answers still cover real ground.
+const ZH=stops.map(s=>s[0]),ZN=ZH.length-1;
+function toH(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x,p=y*ZN,i=Math.floor(p);return i>=ZN?ZH[ZN]:ZH[i]+(p-i)*(ZH[i+1]-ZH[i])}
+function toPts(hh){let lo=0,hi=700;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(toH(m)<hh)lo=m;else hi=m}return(lo+hi)/2}
 const ruler=Array.from({length:23},()=>{const b=document.createElement('b');$('#scale').append(b);return b});
 function frame(ms){
   const dt=last?Math.min(.1,(ms-last)/1000):0;last=ms;t+=dt;
@@ -274,7 +279,7 @@ function frame(ms){
   requestAnimationFrame(frame);
 }
 function hud(){
-  const kmv=h*125;
+  const kmv=toPts(h)*1000;
   $('#alt').textContent=num(kmv)+' KM';$('#dist').textContent=fmt(kmv)+' km';
   let i=0;while(i+1<stops.length&&h>=(stops[i][0]+stops[i+1][0])/2)i++;
   if(sector!==i){const first=sector<0;sector=i;$('#sector').textContent='SECTOR '+String(i+1).padStart(2,'0');$('#secname').textContent=stops[i][1].toUpperCase();
@@ -328,7 +333,7 @@ async function home(){
   <p class="credits">Most prompts and answer lists come from <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a> (via the unofficial Krillion Answers dataset). Go play the real game! Far Out is a just-for-fun fan project for friends and is not affiliated with Krillion. Extra lists: Billboard Hot 100 charts, nflverse, PokeAPI and Minecraft data. <a href="/farout-credits.tsv" target="_blank" rel="noopener">Full source list</a>.</p>
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((n,i)=>`<span class="tier t${i}">${n} · ${PTS[i]}</span>`).join('')}</div>
-  <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another, or pass. Every point flies you 1,000 km. Common answers nudge you up, rare ones blast you past whole sectors of the Long Signal. 700 points reaches Last Light. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
+  <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another, or pass. Every point flies you 1,000 km. Common answers nudge you up, rare ones blast you past whole sectors of the Long Signal. 350 points gets you halfway through the 13 zones, and a perfect 700 takes you to the top of Last Light. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
   $('.hero').prepend(sky);
   const d=$('#daily');if(d)d.onclick=()=>start('daily');
   $('#unl').onclick=()=>start('unlimited');
@@ -403,7 +408,7 @@ async function send(timeout,passed){
   if(pts){
     $('#lift').hidden=false;$('#lift').textContent='+'+pts+' PTS   ↑   '+num(pts*1000)+' KM';
     ping(490);
-    flight={from:h,to:G.score*8,at:t,duration:reduce?.3:1.2+pts*.025,done:after};
+    flight={from:h,to:toH(G.score),at:t,duration:reduce?.3:1.2+pts*.025,done:after};
   }else{ping(190);after()}
   $('#points').textContent=num(G.score);
 }
