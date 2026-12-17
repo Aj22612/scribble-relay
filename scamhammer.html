@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scam &amp; Hammer · Squad Arcade</title>
+<meta name="description" content="Scam & Hammer: draw two secret paintings, then bid on your friends' art in a live auction. Richest player wins.">
+<meta name="theme-color" content="#16172f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16172f;--cream:#fff9e8;--paper:#fff5df;--gold:#ffda46;--mint:#93f8b3;--coral:#ff715d;--teal:#93ece6;--muted:#55586f;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#16172f}
+body{margin:0;min-height:100vh;color:var(--ink);font:700 17px/1.45 Nunito,system-ui,sans-serif;background:#16172f url(/sh-hall.webp) center/cover fixed}
+body:before{content:"";position:fixed;inset:0;background:#16172fb8;z-index:-1}
+h1,h2,h3,button,.disp{font-family:Poppins,Nunito,system-ui,sans-serif;letter-spacing:-.02em}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:#fffdf5;color:var(--ink);cursor:pointer;box-shadow:0 3px var(--ink);transition:transform .06s}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 3px var(--ink)}
+button:focus-visible,input:focus-visible{outline:4px solid #148184;outline-offset:3px}
+.gold{background:var(--gold)}.mint{background:var(--mint)}.coral{background:var(--coral);color:#fff}.dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.big{font-size:19px;min-height:54px;padding:10px 24px}
+input[type=text],input:not([type]){font:800 19px Nunito,system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);width:100%;min-height:50px}
+label{font-weight:900;font-size:15px}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:18px}
+.small{font-size:14px}.muted{color:var(--muted)}.err{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--cream);border:2px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:90;max-width:92vw;font-size:16px}
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:10px clamp(10px,3vw,22px);flex-wrap:wrap}
+.bar .back{color:var(--cream);text-decoration:none;font:800 15px Poppins,sans-serif}
+.bar .logo{height:40px}
+.bar .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--gold);border:2px solid var(--gold);border-radius:99px;padding:3px 12px;font:800 15px Poppins,sans-serif;white-space:nowrap}
+.chip.cash{color:var(--mint);border-color:var(--mint)}.chip img{height:20px}
+.chip.low{color:var(--coral);border-color:var(--coral)}
+.bar button{min-height:34px;font-size:14px;padding:2px 12px;box-shadow:0 2px var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(8px,2.5vw,20px) 40px}
+/* home */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:10px;margin:6px 0 16px}
+.hero .lg{width:min(520px,100%);filter:drop-shadow(0 6px 0 #0006)}
+.hero .tag{color:var(--cream);font-size:19px;margin:6px 0 0;max-width:520px}
+.hero .rz{width:min(320px,80%);justify-self:center;filter:drop-shadow(0 8px 0 #0005)}
+@media(max-width:720px){.hero{grid-template-columns:1fr;text-align:center}.hero .lg{margin:0 auto}.hero .tag{margin:6px auto 0}.hero .rz{display:none}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.grid3 h2{margin:0 0 10px;font-size:23px}
+.avatars{display:flex;flex-wrap:wrap;gap:6px}
+.avatars button{min-height:40px;width:42px;padding:0;font-size:22px;box-shadow:none;border-width:2px}
+.avatars button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 3px var(--ink) inset}
+.how{color:var(--cream);margin:20px 4px 0;font-size:16px}.how b{color:var(--gold)}
+/* stage: a 16:9 auction hall, laid out like Watch-Mode.png. Sizes use container width (cqw). */
+.stagewrap{container-type:inline-size;width:100%}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#16172f url(/sh-hall.webp) center/cover;border:3px solid var(--ink);border-radius:16px;overflow:hidden;color:var(--cream);font-family:Poppins,sans-serif;box-shadow:0 6px 0 #000a}
+.stage>*{position:absolute}
+.st-logo{width:11.4%;top:2%;left:5.7%;z-index:3}
+.st-tit,.st-badge,.st-ribbon,.st-label{display:flex;align-items:center;justify-content:center;background:var(--ink);border:.25cqw solid var(--gold);border-radius:20cqw;white-space:nowrap}
+.st-tit{left:39.3%;width:21.4%;height:6.95%;top:6.53%;color:var(--gold);font-size:1.88cqw;letter-spacing:.06em}
+.st-badge{left:78.44%;top:5%;width:16.41%;height:6.53%;border-color:var(--cream);font-size:1.4cqw;gap:.9cqw}
+.st-badge:before{content:"";width:1.1cqw;height:1.1cqw;border-radius:50%;background:var(--coral)}
+.st-host{left:57.58%;top:9.31%;width:29.22%;z-index:1;transition:transform .2s}
+.st-host.bump{animation:bump .5s}
+@keyframes bump{30%{transform:translateY(-2%) rotate(-2deg)}}
+.st-pic{width:50.78%;left:6.72%;top:16.39%;aspect-ratio:1448/1086}
+.st-pic>*{position:absolute}
+.st-paper{inset:18.6% 12.71% 18.78%;background:var(--paper)}
+.st-art{width:72.93%;height:61.14%;left:13.54%;top:19.34%;object-fit:contain}
+.st-frame{inset:0;width:100%;height:100%}
+.st-stamp{left:31.95%;width:22.66%;top:51.11%;z-index:4;animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
+.st-card{width:32.03%;left:58.75%;height:23.61%;top:56.95%;display:flex;align-items:center;flex-direction:column;border-radius:2cqw;border:.38cqw solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:.2cqw .55cqw 0 var(--ink);z-index:2}
+.st-label{position:absolute;top:-2cqw;min-width:18.28cqw;padding:0 1.4cqw;height:3.52cqw;font-size:1.72cqw;border-color:var(--ink);background:var(--gold);color:var(--ink)}
+.st-card.sold .st-label{background:var(--coral)}.st-card.rev .st-label{background:var(--mint)}
+.st-price{font-size:6.2cqw;line-height:1;margin-top:2.6cqw;letter-spacing:-.04em;font-weight:800}
+.st-price.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.12)}}
+.st-sub{font:800 1.9cqw/1.2 Nunito,sans-serif;color:#44465d;margin-top:.4cqw;text-align:center;padding:0 1cqw}
+.st-ribbon{max-width:92%;padding:0 3.2cqw;left:50%;transform:translateX(-50%);height:10.7%;top:84.45%;font-size:2.5cqw;gap:3cqw;border-width:.34cqw;font-weight:800;z-index:3}
+.st-ribbon span.q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-ribbon .gain{color:var(--mint);padding-left:3cqw;border-left:.2cqw solid var(--cream)}.st-ribbon .loss{color:var(--coral);padding-left:3cqw;border-left:.2cqw solid var(--cream)}
+.steps{display:flex;gap:1.6cqw}.steps i{width:2.5cqw;height:2.5cqw;background:var(--cream);border-radius:100%}
+.steps i.on{border:.68cqw solid var(--gold);background:var(--ink)}
+.st-panel{left:6.7%;top:16.4%;width:50.8%;height:64%;background:var(--cream);color:var(--ink);border:.38cqw solid var(--ink);border-radius:2cqw;box-shadow:.2cqw .55cqw 0 var(--ink);padding:2.2cqw 2.6cqw;display:flex;flex-direction:column;gap:1cqw;z-index:2;overflow:hidden}
+.st-panel h3{margin:0;font-size:2.6cqw;line-height:1.1}
+.st-panel .k{font:800 1.5cqw Poppins,sans-serif;color:#8a6d00;letter-spacing:.08em}
+.st-join{font:800 1.9cqw Nunito,sans-serif}
+.st-code{font:800 7cqw/1 Poppins,sans-serif;letter-spacing:.12em;color:var(--ink)}
+.st-people{display:flex;flex-wrap:wrap;gap:.8cqw}
+.st-people span{background:#fff;border:.2cqw solid var(--ink);border-radius:99px;padding:.3cqw 1.2cqw;font:800 1.7cqw Nunito,sans-serif}
+.st-people span.done{background:var(--mint)}
+.st-rows{display:grid;gap:.6cqw}
+.st-rows div{display:flex;justify-content:space-between;gap:1cqw;background:#fff;border:.2cqw solid var(--ink);border-radius:1cqw;padding:.4cqw 1.2cqw;font:800 1.9cqw Nunito,sans-serif}
+.st-rows div.first{background:var(--gold)}
+.st-aw{left:58.75%;top:16.4%;width:35%;height:64%;display:grid;gap:1cqw;align-content:start;z-index:2}
+.st-aw div{background:var(--cream);color:var(--ink);border:.3cqw solid var(--ink);border-radius:1.4cqw;padding:.8cqw 1.4cqw;box-shadow:.15cqw .4cqw 0 var(--ink)}
+.st-aw b{display:block;font:800 1.5cqw Poppins,sans-serif;color:#a23a2b;letter-spacing:.05em}
+.st-aw span{font:800 1.65cqw/1.25 Nunito,sans-serif}
+.st-big{font:800 6cqw/1 Poppins,sans-serif;color:var(--ink)}
+.st-pause{inset:0;background:#16172fcc;display:grid;place-items:center;font-size:3cqw;z-index:9;text-align:center}
+/* TV (watch mode) */
+body.tv{overflow:hidden;background:#000}
+body.tv:before{display:none}
+body.tv .bar,body.tv #panel{display:none}
+body.tv main{max-width:none;padding:0;height:100vh;display:grid;place-items:center}
+body.tv .stagewrap{width:min(100vw,177.78vh)}
+body.tv .stage{border:0;border-radius:0;box-shadow:none}
+/* phone panel */
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--teal);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px}
+.phone.y{background:#ffe27a}.phone.g{background:#a9f5c2}.phone.c{background:var(--cream)}
+.phone .who{font:800 13px Poppins,sans-serif;letter-spacing:.06em;text-align:center;text-transform:uppercase;margin:0 0 4px}
+.phone h2{margin:0 0 10px;text-align:center;font-size:22px;line-height:1.2}
+.tipcard{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;margin:8px 0}
+.tipcard img{width:52px}.tipcard b{font:800 14px Poppins,sans-serif;letter-spacing:.04em}
+.tipcard p{margin:2px 0 0;font-size:16px}
+.cashline{display:flex;justify-content:center;gap:16px;font:800 19px Poppins,sans-serif;margin:8px 0}
+.bids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.bids button{flex-direction:column;gap:0;min-height:62px;padding:6px;line-height:1.1}
+.bids button small{font:800 12px Nunito,sans-serif;opacity:.75}
+.need{color:var(--red);text-align:center;margin:4px 0;font-size:15px}
+.notes{margin-top:12px}.notes summary{cursor:pointer;font:800 15px Poppins,sans-serif}
+.notes ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:17px;margin:8px 0}.kv b{text-align:right}.kv .red{color:var(--red)}
+.plist{display:grid;gap:6px;margin:10px 0}
+.plist div{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px}
+.plist .em{font-size:22px}.plist .nm{flex:1;font-weight:900}.plist .tag{font-size:12px;background:var(--gold);border-radius:6px;padding:1px 6px;border:1px solid var(--ink)}
+.plist .off{opacity:.5}
+.plist button{min-height:30px;font-size:13px;padding:0 10px;box-shadow:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:38px;font-size:14px;box-shadow:none;padding:4px 12px}.seg button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 2px var(--ink) inset}
+.copy{display:flex;gap:6px}.copy input{font-size:14px;min-height:40px}.copy button{min-height:40px;box-shadow:none}
+/* drawing pad */
+.pad{position:relative;width:100%;aspect-ratio:960/604;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}
+.pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;box-shadow:none;border:2px solid var(--ink)}
+.pal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.1)}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.tools button{min-height:40px;font-size:14px;padding:4px;box-shadow:0 2px var(--ink)}
+.tools button[aria-pressed=true]{background:var(--gold)}
+.sizes{display:flex;align-items:center;gap:8px;margin:6px 0}
+.sizes button{width:40px;min-height:38px;padding:0;box-shadow:none}
+.sizes button[aria-pressed=true]{background:var(--gold)}
+.sizes i{display:block;background:var(--ink);border-radius:50%}
+.sizes input{flex:1;accent-color:var(--ink)}
+.draw-wrap{max-width:700px;margin:0 auto}
+.final-me{font:800 34px Poppins,sans-serif;text-align:center;margin:4px 0}
+.awards{display:grid;gap:8px;margin-top:10px}
+.awards div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
+.awards b{display:block;font:800 13px Poppins,sans-serif;color:#a23a2b;letter-spacing:.05em}
+.rev-list{display:grid;gap:8px;margin-top:8px;max-height:420px;overflow:auto}
+.rev-list div{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:14px}
+.rev-list img{width:64px;aspect-ratio:1.59;object-fit:contain;background:var(--paper);border-radius:6px;border:1px solid #0003}
+.up{color:#14803c}.down{color:var(--red)}
+.modal{position:fixed;inset:0;background:#16172fcc;display:grid;place-items:center;padding:14px;z-index:80}
+.modal .box{background:#a9f5c2;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px;width:min(400px,100%);text-align:center}
+.modal img{width:150px}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><a class="back" href="/">← Squad Arcade</a><img class="logo" src="/sh-logo.webp" alt="Scam &amp; Hammer" id="hlogo" hidden><span class="sp"></span><span id="hright" class="row"></span></div>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const inviteCode=()=>(((new URLSearchParams(location.search).get('join')||'').match(/^[a-z]{4}$/i)||[])[0]||(location.hash.match(/^#([a-z]{4})$/i)||[])[1]||'');
+const EMOJI=['🐶','🐱','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐷','🐙','🦄','🐧','🦖','🐝','🦉'];
+const app=$('#app');
+const $m=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+let S=null, sess=ls.get('sh-session',null), offset=0, pollT=null, busy=false, lastStage='', lastPanel='';
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+async function act(body){
+  try{const r=await fetch('/api/sh/act',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...body,code:sess&&sess.code,token:sess&&sess.token})});return await r.json()}
+  catch(e){return{error:'Can’t reach the server. Check your connection.'}}
+}
+const clock=()=>Date.now()+offset;
+const left=end=>Math.max(0,Math.ceil((end-clock())/1000));
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* ---------------- home ---------------- */
+function home(msg){
+  stopPoll();S=null;lastStage='';lastPanel='';document.body.classList.remove('tv');$('#hlogo').hidden=true;$('#hright').innerHTML='';
+  const hash=inviteCode();
+  const name=ls.get('sh-name',ls.get('jj-name',ls.get('sr-name','')));
+  let em=ls.get('sh-emoji',ls.get('jj-emoji',EMOJI[Math.floor(Math.random()*EMOJI.length)]));
+  app.innerHTML=`<div class="hero"><div><img class="lg" src="/sh-logo.webp" alt="Scam &amp; Hammer"><p class="tag">Draw two secret paintings. Bid on everyone else’s. Buy low, sell high, and leave the auction richest.</p><p class="tag small">3–8 players • about 15 minutes • put the auction on a TV with Watch mode</p></div>
+    <img class="rz" src="/sh-ritz-host.webp" alt="Ritz the raccoon auctioneer"></div>
+    ${msg?`<div class="card" style="margin-bottom:14px;background:var(--gold)">${esc(msg)}</div>`:''}
+    <div class="grid3">
+      <section class="card"><h2>Host a game</h2>
+        <label for="hn">Your name</label><input id="hn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
+        <p class="small" style="margin:10px 0 6px">Pick your avatar</p><div class="avatars" id="avs">${EMOJI.map(e=>`<button data-e="${e}" aria-pressed="${e===em}" aria-label="Avatar ${e}">${e}</button>`).join('')}</div>
+        <p style="margin:14px 0 0"><button class="gold big" id="host" style="width:100%">Host a game</button></p><p class="err" id="herr"></p></section>
+      <section class="card"><h2>${hash?'You’re invited!':'Join a game'}</h2>
+        <label for="jc">Room code</label><input id="jc" maxlength="4" autocomplete="off" placeholder="e.g. GAVL" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
+        <label for="jn" style="display:block;margin-top:10px">Your name</label><input id="jn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
+        <p style="margin:14px 0 0"><button class="mint big" id="join" style="width:100%">Join a game</button></p><p class="err" id="jerr"></p>
+        <p class="small muted">Uses the avatar picked on the left.</p></section>
+      <section class="card"><h2>Watch mode</h2><p class="small">Put the auction on a TV or shared screen. Secret titles, tips and loans stay on phones.</p>
+        <label for="wc">Room code</label><input id="wc" maxlength="4" autocomplete="off" placeholder="e.g. GAVL" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
+        <p style="margin:12px 0 0"><button class="dark big" id="watch" style="width:100%">Watch on this screen</button></p><p class="err" id="werr"></p></section>
+    </div>
+    <p class="how"><b>How it works:</b> everyone draws two secret titles, and each title has a hidden value from $0 to about $5,000. Ritz auctions the paintings one at a time. Some players get a private tip before each sale. Bid on your phone (never on your own art), or borrow $1,000 and repay $1,500 at the end. <b>Score = cash + true value of art you own − loans.</b></p>`;
+  $$('#avs button').forEach(b=>b.onclick=()=>{em=b.dataset.e;ls.set('sh-emoji',em);$$('#avs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const go=async(body,errEl)=>{
+    errEl.textContent='';
+    const r=await fetch('/api/sh/act',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server.'}));
+    if(r.error){errEl.textContent=r.error;return}
+    sess={code:r.code,token:r.token,id:r.id};ls.set('sh-session',sess);
+    history.replaceState(null,'',location.pathname);startPoll();
+  };
+  $('#host').onclick=()=>{const n=$('#hn').value.trim();if(!n){$('#herr').textContent='Type your name first.';$('#hn').focus();return}ls.set('sh-name',n);go({t:'create',name:n,emoji:em},$('#herr'))};
+  const join=()=>{const c=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim();if(!/^[A-Z]{4}$/.test(c)){$('#jerr').textContent='Codes are 4 letters.';return}if(!n){$('#jerr').textContent='Type your name first.';$('#jn').focus();return}ls.set('sh-name',n);go({t:'join',code:c,name:n,emoji:em},$('#jerr'))};
+  $('#join').onclick=join;$('#jn').onkeydown=e=>{if(e.key==='Enter')join()};$('#jc').onkeydown=e=>{if(e.key==='Enter')join()};
+  $('#watch').onclick=()=>{const c=$('#wc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#werr').textContent='Codes are 4 letters.';return}go({t:'join',code:c,watch:true,name:'TV'},$('#werr'))};
+  if(hash&&name){history.replaceState(null,'',location.pathname);go({t:'join',code:hash.toUpperCase(),name,emoji:em},$('#jerr'))}
+  else if(hash){
+    history.replaceState(null,'',location.pathname);
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="it">
+      <img src="/sh-ritz-host.webp" alt=""><h2 id="it" style="margin:4px 0">Joining room <span class="chip" style="font-size:24px">${esc(hash.toUpperCase())}</span></h2>
+      <p>What should everyone call you?</p><input id="iname" maxlength="18" autocomplete="off" placeholder="Your name">
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="gold big" id="igo">Join the auction</button><button id="ino">Cancel</button></div><p class="err" id="ierr"></p></div>`;
+    document.body.appendChild(m);const inp=m.querySelector('#iname');inp.focus();
+    const j=()=>{const v=inp.value.trim();if(!v){m.querySelector('#ierr').textContent='Type your name first.';inp.focus();return}
+      ls.set('sh-name',v);m.remove();go({t:'join',code:hash.toUpperCase(),name:v,emoji:em},$('#jerr'))};
+    m.querySelector('#igo').onclick=j;inp.onkeydown=e=>{if(e.key==='Enter')j();if(e.key==='Escape')m.remove()};m.querySelector('#ino').onclick=()=>m.remove();
+  }
+}
+
+/* ---------------- polling ---------------- */
+function startPoll(){stopPoll();poll();pollT=setInterval(poll,700)}
+function stopPoll(){clearInterval(pollT);pollT=null}
+async function poll(){
+  if(!sess||busy)return;busy=true;
+  let r;try{r=await fetch(`/api/sh/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;return}
+  busy=false;
+  if(r.gone||r.kicked){ls.del('sh-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
+  offset=r.now-Date.now();S=r;render();
+}
+setInterval(()=>{const t=$('#tm');if(t&&t.dataset.end){const s=left(+t.dataset.end);t.textContent='⏱ '+fmt(s);t.classList.toggle('low',s<=10)}},250);
+
+/* ---------------- render ---------------- */
+function render(){
+  document.body.classList.toggle('tv',!!S.me.watcher);
+  header();
+  if(!$('#stagewrap')){app.innerHTML=`<div class="play" id="play"><div class="stagewrap" id="stagewrap"></div><div id="panel"></div></div>`;lastStage='';lastPanel=''}
+  $('#play').style.gridTemplateColumns=S.phase==='draw'&&!S.me.watcher?'minmax(0,1fr)':'';
+  $('#stagewrap').hidden=S.phase==='draw'&&!S.me.watcher&&S.me.inMatch;
+  stageView();panelView();
+}
+let lastHead='';
+function header(){
+  $('#hlogo').hidden=false;
+  const w=S.wallet,end=S.paused?null:(S.phase==='draw'?S.end:null);
+  const k=JSON.stringify([S.code,w&&w.cash,end,S.phase]);if(k===lastHead&&$('#leave'))return;lastHead=k;
+  $('#hright').innerHTML=`<span class="chip">Room ${esc(S.code)}</span>${w?`<span class="chip cash ${w.cash<500?'low':''}"><img src="/sh-coin.webp" alt="">${$m(w.cash)}</span>`:''}${end?`<span class="chip" id="tm" data-end="${end}">⏱ ${fmt(left(end))}</span>`:''}<button id="leave">Leave</button>`;
+  $('#leave').onclick=async()=>{if(S.phase!=='lobby'&&S.phase!=='final'&&S.me.inMatch&&!confirm('Leave the auction? Your paintings stay in the game.'))return;await act({t:'leave'});ls.del('sh-session');sess=null;home()};
+}
+const P=id=>S.players.find(p=>p.id===id)||{name:'?',emoji:'❔'};
+const ritz=pose=>`<img class="st-host" src="/sh-ritz-${pose}.webp" alt="Ritz the raccoon">`;
+function frame(art){return `<div class="st-pic"><div class="st-paper"></div>${art?`<img class="st-art" src="${esc(art)}&tok=${esc(sess.token)}" alt="The painting up for auction">`:''}<img class="st-frame" src="/sh-frame.webp" alt=""></div>`}
+function stageKey(){
+  const L=S.lot,R=S.reveal;
+  return JSON.stringify([S.phase,S.v,!!S.paused,L&&[L.n,L.stage,L.step,L.high],R&&R.n,S.ready]);
+}
+function stageView(){
+  const k=stageKey();if(k===lastStage)return;lastStage=k;
+  const ph=S.phase,L=S.lot,host=location.host;
+  let h=`<img class="st-logo" src="/sh-logo.webp" alt="Scam &amp; Hammer"><div class="st-badge">${S.me.watcher?'WATCH MODE':'LIVE AUCTION'}</div>`;
+  if(ph==='lobby'){
+    const seated=S.players.filter(p=>p.seated);
+    h+=`<div class="st-tit">LOBBY</div>${ritz('host')}
+      <div class="st-panel"><span class="k">JOIN THE AUCTION</span><div class="st-join">Go to <b>${esc(host)}/scam-hammer</b> and enter</div><div class="st-code">${esc(S.code)}</div>
+        <span class="k">${seated.length} / ${S.max} BIDDERS${seated.length<S.min?` · NEED ${S.min}`:''}</span><div class="st-people">${seated.map(p=>`<span>${p.emoji} ${esc(p.name)}</span>`).join('')}</div></div>
+      <div class="st-ribbon"><span class="q">“Welcome, welcome! Wallets out, standards down.”</span></div>`;
+  }else if(ph==='draw'){
+    const ppl=S.players.filter(p=>p.done!==undefined);
+    h+=`<div class="st-tit">ARTISTS AT WORK</div>${ritz('host')}
+      <div class="st-panel"><span class="k">EVERYONE IS DRAWING TWO SECRET TITLES</span><div class="st-big">${S.ready||0} / ${S.total||ppl.length}</div><span class="k">FINISHED</span>
+        <div class="st-people">${ppl.map(p=>`<span class="${p.done?'done':''}">${p.done?'✓ ':''}${p.emoji} ${esc(p.name)}</span>`).join('')}</div></div>
+      <div class="st-ribbon"><span class="q">${S.early?'Everyone’s done! Opening the doors…':'“Take your time. Actually, don’t. ⏱ '+fmt(left(S.end))+'”'}</span></div>`;
+  }else if(ph==='auction'&&L){
+    const sold=L.stage==='sold',nos=L.stage==='nosale';
+    h+=`<div class="st-tit">LOT &nbsp;${String(L.n).padStart(2,'0')} / ${String(L.of).padStart(2,'0')}</div>${frame(L.art)}`;
+    if(sold)h+=`<img class="st-stamp" src="/sh-sold.webp" alt="SOLD!">`;
+    h+=ritz(sold?'hammer-down':'host');
+    let label='HIGH BID',price=$m(L.high),sub=L.leader?`${esc(L.leader)} is leading`:`No bids yet · by ${esc(L.artist)}`;
+    if(L.stage==='intro'){label='UP NEXT';price=$m(0);sub=`A new painting by ${esc(L.artist)}`}
+    if(sold){label='SOLD TO '+esc(String(L.owner).toUpperCase());price=$m(L.price);sub=`${esc(L.artist)} earns ${$m(L.price)}`}
+    if(nos){label='NO SALE';price='$0';sub=`${esc(L.artist)} keeps it`}
+    h+=`<div class="st-card ${sold||nos?'sold':''}"><div class="st-label">${label}</div><div class="st-price ${L.bids?'pop':''}">${price}</div><div class="st-sub">${sub}</div></div>`;
+    let rib;
+    if(L.stage==='bid'&&L.step>=1)rib=`<span>${L.step===1?'Going once…':'Going twice…'}</span><span class="steps"><i class="on"></i><i class="${L.step>=2?'on':''}"></i><i></i></span>`;
+    else if(L.stage==='bid')rib=`<span class="q">${L.bids?'“'+esc(S.line)+'”':'Bidding is open! Raise your paddle.'}</span>`;
+    else rib=`<span class="q">“${esc(S.line)}”</span>`;
+    h+=`<div class="st-ribbon">${rib}</div>`;
+  }else if(ph==='reveal'&&S.reveal){
+    const c=S.reveal.cur,d=c.unsold?0:c.value-c.price;
+    h+=`<div class="st-tit">FINAL REVEAL · ${S.reveal.n}/${S.reveal.of}</div>${frame(c.art)}${ritz(Math.abs(d)>=1500?'shocked':'host')}
+      <div class="st-card rev"><div class="st-label">TRUE VALUE</div><div class="st-price pop">${$m(c.value)}</div><div class="st-sub">${c.unsold?`Unsold · ${esc(c.artist)} kept it`:`${esc(c.owner)} paid ${$m(c.price)}`}</div></div>
+      <div class="st-ribbon"><span class="q">${esc(c.title)}</span>${c.unsold?'':`<span class="${d>=0?'gain':'loss'}">${esc(c.owner)} ${d>=0?'gains':'loses'} ${$m(Math.abs(d))}</span>`}</div>`;
+  }else if(ph==='final'&&S.final){
+    h+=`<div class="st-tit">FINAL SCORES</div>
+      <div class="st-panel"><span class="k">CASH + ART − LOANS</span><div class="st-rows">${S.final.map((f,i)=>`<div class="${i?'':'first'}"><span>${i+1}. ${f.emoji} ${esc(f.name)}</span><span>${$m(f.score)}</span></div>`).join('')}</div></div>
+      <div class="st-aw">${(S.awards||[]).slice(0,3).map(a=>`<div><b>${esc(a.title.toUpperCase())}</b><span>${esc(a.who)}: ${esc(a.text)}</span></div>`).join('')||'<div><b>NO AWARDS</b><span>Everyone paid a fair price. Suspicious.</span></div>'}</div>
+      <div class="st-ribbon"><span class="q">“${esc(S.line||'')}”</span></div>`;
+  }
+  if(S.paused)h+=`<div class="st-pause"><div>⏸ Paused<br><span style="font-size:2cqw">Waiting for at least ${S.min} players to reconnect.</span></div></div>`;
+  $('#stagewrap').innerHTML=`<div class="stage">${h}</div>`;
+  const rb=$('#stagewrap .st-ribbon');if(rb){const n=rb.textContent.length;if(n>44)rb.style.fontSize=Math.max(1.5,2.5*44/n).toFixed(2)+'cqw'}
+}
+
+/* ---------------- phone panel ---------------- */
+function panelKey(){
+  const L=S.lot,w=S.wallet;
+  return JSON.stringify([S.phase,S.me.host,S.me.inMatch,S.players.map(p=>p.id+p.name+p.online+p.seated).join(),S.settings,
+    S.phase==='draw'?[S.mine&&S.mine.map(m=>m.done),S.ready]:0,
+    L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step],w&&[w.cash,w.loans,w.notes.length],S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
+}
+function panelView(){
+  if(S.me.watcher)return;
+  const k=panelKey();if(k===lastPanel)return;
+  // don't rebuild the drawing pad while someone is drawing
+  if(S.phase==='draw'&&S.me.inMatch&&$('#pad')&&pad.lot===(nextTask()||{}).lot){lastPanel=k;drawStatus();return}
+  lastPanel=k;
+  const el=$('#panel'),ph=S.phase;
+  if(ph==='lobby')return lobbyPanel(el);
+  if(!S.me.inMatch){el.innerHTML=`<div class="phone c"><h2>You’re in the audience</h2><p>This auction started before you joined. You’ll get a paddle in the next game. Enjoy the show!</p></div>`;return}
+  if(ph==='draw')return drawPanel(el);
+  if(ph==='auction')return auctionPanel(el);
+  if(ph==='reveal')return revealPanel(el);
+  if(ph==='final')return finalPanel(el);
+}
+function lobbyPanel(el){
+  const me=S.me,link=`${location.origin}/scam-hammer?join=${S.code.toLowerCase()}`;
+  const seated=S.players.filter(p=>p.seated),online=seated.filter(p=>p.online).length;
+  el.innerHTML=`<div class="phone c"><p class="who">Lobby · Room ${esc(S.code)}</p><h2>${online} bidder${online===1?'':'s'} ready</h2>
+    <div class="copy"><input value="${esc(link)}" readonly aria-label="Invite link" id="lnk"><button id="cpy">Copy link</button></div>
+    <div class="plist">${S.players.map(p=>`<div class="${p.online?'':'off'}"><span class="em">${p.emoji}</span><span class="nm">${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="tag">HOST</span>':''}${p.waiting?'<span class="tag">NEXT GAME</span>':''}${me.host&&p.id!==me.id?`<button data-k="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
+    ${me.host?`<p style="margin:12px 0 6px"><b>Drawing time</b> (for both paintings)</p><div class="seg" id="dt">${S.drawTimes.map((t,i)=>`<button data-i="${i}" aria-pressed="${S.settings.drawTime===i}">${t/60} min</button>`).join('')}</div>
+      <p style="margin:14px 0 0"><button class="gold big" id="go" style="width:100%" ${online<S.min?'disabled':''}>${online<S.min?`Need ${S.min} players`:'Start the auction'}</button></p>`
+      :`<p class="muted" style="text-align:center">Waiting for the host to start…</p>`}
+    <p class="small muted" style="margin-top:12px">📺 Got a TV? Open <b>${esc(location.host)}/scam-hammer</b> on it and choose <b>Watch mode</b> with code <b>${esc(S.code)}</b>.</p>
+    <p class="small muted">Everyone starts with ${$m(S.rules.start)}. Loans: get ${$m(S.rules.loan)}, repay ${$m(S.rules.loanCost)} at the end (max ${S.rules.maxLoans}).</p></div>`;
+  $('#cpy').onclick=()=>{const i=$('#lnk');i.select();try{navigator.clipboard.writeText(i.value).then(()=>toast('Invite link copied!'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}};
+  $$('[data-k]').forEach(b=>b.onclick=()=>act({t:'kick',id:b.dataset.k}).then(poll));
+  $$('#dt button').forEach(b=>b.onclick=()=>act({t:'settings',drawTime:+b.dataset.i}).then(poll));
+  const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;const r=await act({t:'start'});if(r.error)toast(r.error);poll()};
+}
+
+/* ---------------- drawing ---------------- */
+const COLORS=['#16172f','#ffffff','#e23b2e','#ff8a1f','#ffd23f','#3cb043','#14805e','#2b7de9','#1d3dff','#8e44ad','#ff6fb5','#8b5a2b','#f2c29b','#9aa0a6'];
+const pad={lot:null,color:'#16172f',size:10,tool:'brush',undo:[],ctx:null,cv:null};
+const nextTask=()=>(S.mine||[]).find(m=>!m.done);
+function drawStatus(){const e=$('#dstat');if(e)e.textContent=`${S.ready||0} of ${S.total||0} artists finished`}
+function drawPanel(el){
+  const task=nextTask(),mine=S.mine||[],n=mine.findIndex(m=>m===task)+1;
+  if(!task){
+    el.innerHTML=`<div class="draw-wrap"><div class="phone g"><p class="who">${esc(S.me.name)} / Drawings done</p><h2>Both paintings are in the vault!</h2>
+      ${mine.map(m=>`<div class="kv"><span>${esc(m.title)}</span><b>${$m(m.value)}</b></div>`).join('')}
+      <p style="text-align:center" id="dstat"></p><p class="small muted" style="text-align:center">These true values are secret. When your painting comes up, talk it up (or down). You can’t bid on your own art, but you earn whatever it sells for.</p></div></div>`;
+    drawStatus();pad.lot=null;return;
+  }
+  pad.lot=task.lot;
+  el.innerHTML=`<div class="draw-wrap"><div class="phone"><p class="who">${esc(S.me.name)} / Draw ${n} of ${mine.length}</p><h2>${esc(task.title)}</h2>
+    <p class="small" style="text-align:center;margin:-4px 0 8px">Secret value: <b>${$m(task.value)}</b>. Only you know this. Make it look worth it!</p>
+    <div class="pad" id="pad"><canvas id="cv" width="960" height="604" aria-label="Drawing canvas"></canvas></div>
+    <div class="pal" id="pal">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===pad.color}"></button>`).join('')}</div>
+    <div class="sizes" id="szs">${[4,10,22].map(s=>`<button data-s="${s}" aria-pressed="${s===pad.size}" aria-label="Pen size ${s}"><i style="width:${Math.max(4,s/1.6)}px;height:${Math.max(4,s/1.6)}px"></i></button>`).join('')}<input type="range" min="1" max="60" value="${pad.size}" id="szr" aria-label="Pen size"></div>
+    <div class="tools"><button data-t="brush" aria-pressed="${pad.tool==='brush'}">✏️ Brush</button><button data-t="fill" aria-pressed="${pad.tool==='fill'}">🪣 Fill</button><button data-t="erase" aria-pressed="${pad.tool==='erase'}">🧽 Erase</button><button id="und">↶ Undo</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><button id="clr" class="coral">Clear</button><button class="gold big" id="save">Save drawing</button></div>
+    <p class="err" id="derr"></p><p class="small muted" style="text-align:center" id="dstat"></p></div></div>`;
+  drawStatus();setupPad(task.lot);
+}
+function setupPad(lotId){
+  const cv=$('#cv'),x=cv.getContext('2d',{willReadFrequently:true});pad.cv=cv;pad.ctx=x;pad.undo=[];
+  x.fillStyle='#fff5df';x.fillRect(0,0,960,604);x.lineCap='round';x.lineJoin='round';
+  const draft=ls.get('sh-draft-'+lotId,null);
+  if(draft){const im=new Image();im.onload=()=>x.drawImage(im,0,0,960,604);im.src=draft}
+  let drawing=false,lx=0,ly=0,dirty=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*604/r.height]};
+  const snap=()=>{pad.undo.push(x.getImageData(0,0,960,604));if(pad.undo.length>25)pad.undo.shift()};
+  const saveDraft=()=>{try{localStorage.setItem('sh-draft-'+lotId,JSON.stringify(cv.toDataURL('image/webp',.7)))}catch(e){}};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [px,py]=pos(e);snap();
+    if(pad.tool==='fill'){floodFill(x,Math.floor(px),Math.floor(py),pad.color);saveDraft();return}
+    drawing=true;lx=px;ly=py;x.strokeStyle=pad.tool==='erase'?'#fff5df':pad.color;x.lineWidth=pad.size*1.6;
+    x.beginPath();x.moveTo(px,py);x.lineTo(px+.01,py);x.stroke();dirty=true};
+  cv.onpointermove=e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}};
+  const up=()=>{if(drawing){drawing=false;if(dirty)saveDraft()}};
+  cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
+  $$('#pal button').forEach(b=>b.onclick=()=>{pad.color=b.dataset.c;if(pad.tool==='erase')setTool('brush');$$('#pal button').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+  const setSize=s=>{pad.size=s;$('#szr').value=s;$$('#szs button').forEach(z=>z.setAttribute('aria-pressed',+z.dataset.s===s))};
+  $$('#szs button').forEach(b=>b.onclick=()=>setSize(+b.dataset.s));$('#szr').oninput=e=>setSize(+e.target.value);
+  const setTool=t=>{pad.tool=t;$$('.tools [data-t]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.t===t))};
+  $$('.tools [data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+  $('#und').onclick=()=>{const u=pad.undo.pop();if(u){x.putImageData(u,0,0);saveDraft()}};
+  $('#clr').onclick=()=>{snap();x.fillStyle='#fff5df';x.fillRect(0,0,960,604);saveDraft()};
+  $('#save').onclick=async()=>{
+    const b=$('#save');b.disabled=true;$('#derr').textContent='';
+    let data=cv.toDataURL('image/webp',.85);
+    if(!data.startsWith('data:image/webp')||data.length>440000)data=cv.toDataURL('image/jpeg',.82);
+    if(data.length>440000)data=cv.toDataURL('image/jpeg',.6);
+    const r=await act({t:'art',lot:lotId,data});
+    if(r.error){$('#derr').textContent=r.error;b.disabled=false;return}
+    ls.del('sh-draft-'+lotId);pad.lot=null;lastPanel='';poll();
+  };
+}
+// Bucket fill with a little color tolerance, then grow 1px so it tucks under anti-aliased line edges.
+function floodFill(x,sx,sy,hex){
+  const W=960,H=604;if(sx<0||sy<0||sx>=W||sy>=H)return;
+  const img=x.getImageData(0,0,W,H),d=img.data;
+  const fr=parseInt(hex.slice(1,3),16),fg=parseInt(hex.slice(3,5),16),fb=parseInt(hex.slice(5,7),16);
+  const i0=(sy*W+sx)*4,tr=d[i0],tg=d[i0+1],tb=d[i0+2];
+  if(Math.abs(tr-fr)+Math.abs(tg-fg)+Math.abs(tb-fb)<8)return;
+  const tol=60,match=i=>Math.abs(d[i]-tr)+Math.abs(d[i+1]-tg)+Math.abs(d[i+2]-tb)<=tol;
+  const seen=new Uint8Array(W*H),st=[sx,sy],fill=[];
+  while(st.length){const yy=st.pop(),xx=st.pop();let p=yy*W+xx;if(seen[p])continue;
+    let l=xx;while(l>0&&!seen[p-(xx-l)-1]&&match((p-(xx-l)-1)*4))l--;
+    let r=xx;while(r<W-1&&!seen[p+(r-xx)+1]&&match((p+(r-xx)+1)*4))r++;
+    for(let k=l;k<=r;k++){const q=yy*W+k;if(seen[q])continue;seen[q]=1;fill.push(q);
+      if(yy>0&&!seen[q-W]&&match((q-W)*4))st.push(k,yy-1);if(yy<H-1&&!seen[q+W]&&match((q+W)*4))st.push(k,yy+1)}}
+  const grow=new Uint8Array(seen);for(const q of fill){const xx=q%W;if(xx>0)grow[q-1]=1;if(xx<W-1)grow[q+1]=1;if(q>=W)grow[q-W]=1;if(q<W*(H-1))grow[q+W]=1}
+  for(let q=0;q<W*H;q++)if(grow[q]){const i=q*4;d[i]=fr;d[i+1]=fg;d[i+2]=fb;d[i+3]=255}
+  x.putImageData(img,0,0);
+}
+
+/* ---------------- auction ---------------- */
+function auctionPanel(el){
+  const L=S.lot,w=S.wallet;if(!L)return;
+  const steps=['Bidding is open','Going once…','Going twice…','Sold'];
+  let body='';
+  if(L.artistMe){
+    body=`<h2>This is your painting!</h2><div class="tipcard"><img src="/sh-tip.webp" alt=""><div><b>YOUR SECRET</b><p>“${esc(L.title)}” is really worth <b>${$m(L.value)}</b>.</p></div></div>
+      <p style="text-align:center">You can’t bid on your own art. Talk it up! You earn every dollar it sells for.</p>
+      <p style="text-align:center;font:800 20px Poppins">${L.stage==='bid'?(L.leader?`${esc(L.leader)} bids ${$m(L.high)}`:'No bids yet'):''}</p>`;
+  }else if(L.stage==='intro'){
+    body=`<h2>Lot ${L.n} is coming up…</h2>${tipHtml(L)}<p style="text-align:center">Bidding opens in a moment. Look closely at the painting.</p>`;
+  }else if(L.stage==='bid'){
+    const opts=[S.rules.step,500,1000].map(s=>L.high+s);
+    const cant=opts.filter(a=>a>w.cash);
+    body=`<h2>${L.leader?(L.leaderMe?`You lead at ${$m(L.high)}!`:`${esc(L.leader)} bids ${$m(L.high)}`):'No bids yet'}</h2>${tipHtml(L)}
+      <p style="text-align:center;margin:4px 0;font:800 15px Poppins">${steps[L.step]||''}</p>
+      ${L.leaderMe?`<p style="text-align:center">You’re the high bidder. Hold your nerve…</p>`:`<div class="bids">${opts.map((a,i)=>`<button class="${i?'gold':'mint'}" data-a="${a}" ${a>w.cash?'disabled':''}>${$m(a)}<small>+${$m(a-L.high).slice(1)}</small></button>`).join('')}</div>
+      ${cant.length===3?`<p class="need">You need ${$m(opts[0]-w.cash)} more. Take a loan?</p>`:''}`}`;
+  }else{
+    const sold=L.stage==='sold';
+    body=`<h2>${sold?(L.ownerMe?`You bought it for ${$m(L.price)}!`:`Sold to ${esc(L.owner)} for ${$m(L.price)}`):'No sale!'}</h2>
+      <p style="text-align:center">${sold?(L.ownerMe?'It’s yours. Its true value stays secret until the final reveal.':'The true value stays secret until the end.'):`${esc(L.artist)} keeps the painting.`}</p>`;
+  }
+  el.innerHTML=`<div class="phone y"><p class="who">${esc(S.me.name)} / Lot ${String(L.n).padStart(2,'0')} of ${L.of}</p>${body}
+    <div class="cashline"><span>Cash ${$m(w.cash)}</span>${w.loans?`<span style="color:var(--red)">Owe ${$m(w.debt)}</span>`:''}</div>
+    <p style="text-align:center;margin:6px 0 0"><button class="mint" id="loan" ${w.loans>=S.rules.maxLoans?'disabled':''}>${w.loans>=S.rules.maxLoans?'No more loans':'View loan'}</button></p>
+    ${notesHtml(w)}</div>`;
+  $$('.bids [data-a]').forEach(b=>b.onclick=async()=>{$$('.bids button').forEach(z=>z.disabled=true);const r=await act({t:'bid',amount:+b.dataset.a});if(r.error)toast(r.error);lastPanel='';poll()});
+  $('#loan').onclick=loanSheet;
+}
+const tipHtml=L=>L.tip?`<div class="tipcard"><img src="/sh-tip.webp" alt=""><div><b>SECRET TIP</b><p>“${esc(L.tip)}”</p></div></div>`:'';
+const notesHtml=w=>w.notes&&w.notes.length?`<details class="notes"><summary>📒 Your tips so far (${w.notes.length})</summary><ol>${w.notes.map(n=>`<li><b>Lot ${n.lot}:</b> ${esc(n.text)}</li>`).join('')}</ol></details>`:'';
+function loanSheet(){
+  const w=S.wallet,R=S.rules;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="lt"><p class="who">${esc(S.me.name)} / Loan</p><img src="/sh-cash.webp" alt=""><h2 id="lt" style="margin:4px 0 8px">Borrow ${$m(R.loan)}?</h2>
+    <div class="kv"><span>Cash after loan</span><b>${$m(w.cash+R.loan)}</b><span>Due at the end</span><b class="red">${$m(R.loanCost)}</b><span>Cost of loan</span><b class="red">${$m(R.loanCost-R.loan)}</b><span>Loans taken</span><b>${w.loans} / ${R.maxLoans}</b></div>
+    <p><button class="gold big" id="take" style="width:100%">Take loan</button></p><button id="back" style="box-shadow:none;border:0;background:none;text-decoration:underline">Go back</button></div>`;
+  document.body.appendChild(m);m.querySelector('#take').focus();
+  m.querySelector('#take').onclick=async()=>{const r=await act({t:'loan'});m.remove();if(r.error)toast(r.error);else toast(`+${$m(R.loan)} borrowed. You owe ${$m(R.loanCost)} at the end.`);lastPanel='';poll()};
+  m.querySelector('#back').onclick=()=>m.remove();m.onkeydown=e=>{if(e.key==='Escape')m.remove()};
+}
+
+/* ---------------- reveal + final ---------------- */
+function revItem(c){const d=c.unsold?0:c.value-c.price;
+  return `<div><img src="${esc(c.art||'')}&tok=${esc(sess.token)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(c.title)}</b><br><span class="muted">${c.unsold?`Unsold · ${esc(c.artist)} kept it`:`${esc(c.owner)} paid ${$m(c.price)}`}</span></span><span style="text-align:right"><b>${$m(c.value)}</b><br>${c.unsold?'':`<span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${$m(Math.abs(d)).replace(/^[−]?\$/,'$')}</span>`}</span></div>`}
+function revealPanel(el){
+  const R=S.reveal,c=R.cur;
+  const mine=(S.revealed||[]).filter(x=>x.ownerMe&&!x.unsold||x.artistMe&&x.unsold);
+  el.innerHTML=`<div class="phone c"><p class="who">Final reveal · ${R.n} of ${R.of}</p><h2>${esc(c.title)}</h2>
+    <p style="text-align:center;font:800 18px Poppins">True value ${$m(c.value)}${c.ownerMe&&!c.unsold?` · <span class="${c.value>=c.price?'up':'down'}">${c.value>=c.price?'You gain':'You lose'} ${$m(Math.abs(c.value-c.price))}</span>`:''}</p>
+    ${mine.length?`<p style="margin:10px 0 0"><b>Your collection so far</b></p><div class="rev-list">${mine.map(revItem).join('')}</div>`:''}
+    ${S.me.host?`<p style="text-align:center;margin-top:12px"><button id="skip">Next painting →</button></p>`:''}</div>`;
+  const s=$('#skip');if(s)s.onclick=()=>act({t:'skip'}).then(poll);
+}
+function finalPanel(el){
+  const me=S.final.find(f=>f.id===S.me.id),rank=S.final.findIndex(f=>f.id===S.me.id)+1;
+  el.innerHTML=`<div class="phone g"><p class="who">${esc(S.me.name)} / Final score</p>
+    ${me?`<div class="final-me">${$m(me.score)}</div><p style="text-align:center;margin:0">${rank===1?'🏆 You leave the richest!':`#${rank} of ${S.final.length}`}</p>
+    <div class="kv"><span>Cash left</span><b>${$m(me.cash)}</b><span>Art you own (${me.owned})</span><b>+ ${$m(me.art)}</b>${me.loans?`<span>${me.loans} loan${me.loans>1?'s':''}</span><b class="red">− ${$m(me.debt)}</b>`:''}<span><b>Total</b></span><b>${$m(me.score)}</b></div>`:''}
+    ${S.note?`<p class="small muted">${esc(S.note)}</p>`:''}
+    <div class="awards">${(S.awards||[]).map(a=>`<div><b>${esc(a.title.toUpperCase())}</b>${esc(a.who)}: ${esc(a.text)}</div>`).join('')}</div>
+    <details class="notes"><summary>🖼️ Every painting (${(S.revealed||[]).length})</summary><div class="rev-list">${(S.revealed||[]).map(revItem).join('')}</div></details>
+    ${S.tiers?`<details class="notes"><summary>📈 Tonight’s market</summary><ol>${Object.entries(S.tiers).map(([k,t])=>`<li>${esc(k)}: ${{hot:'🔥 hot',warm:'warm',cool:'cool',cold:'🧊 cold'}[t]}</li>`).join('')}</ol></details>`:''}
+    ${S.me.host?`<p style="text-align:center;margin-top:14px"><button class="gold big" id="again">Play again</button></p>`:`<p class="muted" style="text-align:center">The host can start another round.</p>`}</div>`;
+  const a=$('#again');if(a)a.onclick=()=>act({t:'again'}).then(poll);
+}
+// pause banner for the host on phones
+setInterval(()=>{if(S&&S.paused&&S.paused.canEnd&&S.me.host&&!$('#endnow')){const b=document.createElement('button');b.id='endnow';b.className='coral';b.textContent='End the game now';b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:70';b.onclick=()=>act({t:'end'}).then(()=>{b.remove();poll()});document.body.appendChild(b)}if(S&&!S.paused){const b=$('#endnow');if(b)b.remove()}},1000);
+
+/* ---------------- start ---------------- */
+const onInvite=()=>{const c=inviteCode();if(!c)return;
+  if(!sess){home();return}
+  if(sess.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
+  if(confirm('Leave this room and join '+c.toUpperCase()+'?')){act({t:'leave'});ls.del('sh-session');sess=null;home()}else history.replaceState(null,'',location.pathname)};
+addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
+if(sess&&sess.code){
+  const hash=inviteCode();
+  if(hash&&hash.toUpperCase()!==sess.code){ls.del('sh-session');sess=null;home()}
+  else{history.replaceState(null,'',location.pathname);startPoll()}
+}else home();
+</script>
+</body>
+</html>
