@@ -221,10 +221,12 @@ function home(msg){
 /* ---------------- polling ---------------- */
 function startPoll(){stopPoll();poll();pollT=setInterval(poll,1000)}
 function stopPoll(){clearInterval(pollT);pollT=null}
+let pf=0;const recon=on=>{let b=document.getElementById('recon');if(on&&!b){b=document.createElement('div');b.id='recon';b.setAttribute('role','status');b.textContent='Reconnecting… the server is restarting. Hang tight, your game is saved.';b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;background:#16172f;color:#ffda46;border:2px solid #ffda46;border-radius:12px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;max-width:92vw;text-align:center';document.body.appendChild(b)}if(!on&&b)b.remove()};
 async function poll(){
   if(!sess||busy)return;
   busy=true;
-  let r;try{r=await fetch(`/api/jj/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;return}
+  let r;try{r=await fetch(`/api/jj/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;if(++pf===3)recon(true);return}
+  pf=0;recon(false);
   busy=false;
   if(r.gone||r.kicked){ls.del('jj-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
   offset=r.now-Date.now();S=r;render();

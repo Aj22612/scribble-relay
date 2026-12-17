@@ -327,4 +327,4 @@ async function finish(run) {
   return out;
 }
 
-module.exports = { handle, TIERS, PROMPTS, grade, today };
+module.exports = { handle, TIERS, PROMPTS, grade, today, _runs: runs };

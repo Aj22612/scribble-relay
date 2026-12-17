@@ -69,19 +69,27 @@ function grade(pi, raw) {
   for (const k of [n.replace(/es$/, ''), n.replace(/s$/, ''), n + 's']) if (k.length >= 3 && keys.has(k)) return keys.get(k);
   if (n.length < 4) return null; // short codes must be exact
   // Short form that starts exactly one answer: "washington" -> "Washington, D.C.", "halo" -> "Halo: Reach" only if it's the only one
+  // Anything that isn't an exact match is only a guess: it comes back marked "fuzzy", and the game asks the player
+  // "Did you mean …?" instead of scoring it. (So "fridge" can't quietly become "Fridge bin".)
+  const guess = a => ({ ...a, fuzzy: true });
   const hits = new Set();
-  for (const [k, ans] of keys) if (k.startsWith(n) && (k.length - n.length) <= Math.max(6, n.length)) hits.add(ans);
-  if (hits.size === 1) return [...hits][0];
+  // Typed the start of exactly one answer, and nearly all of it ("washington" -> "Washington, D.C.").
+  for (const [k, ans] of keys) if (k.startsWith(n) && (k.length - n.length <= 2 || n.length / k.length >= 0.75)) hits.add(ans);
+  if (hits.size === 1) return guess([...hits][0]);
   // Several answers start with what you typed as whole words ("spyro" -> Spyro the Dragon, Spyro 2...):
   // count it as the most common one. Not for recipe rounds, where one keyword alone doesn't count.
   if (!/food names|cookbook|regional dishes|specialties/i.test(info[pi].cat)) {
     const words = String(raw).toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-    let pick = null;
+    let pick = null, series = 0;
     for (const ans of answers(pi).list) {
       const lw = ans.display.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-      if ((lw.startsWith(words + ' ') || lead(lw).startsWith(words + ' ')) && (!pick || ans.tier < pick.tier)) pick = ans;
+      if (lw.startsWith(words + ' ') || lead(lw).startsWith(words + ' ')) { series++; if (!pick || ans.tier < pick.tier) pick = ans; }
     }
-    if (pick) return pick;
+    // Only a real series (2+ answers start this way, like the Spyro games). One answer that merely starts with
+    // the word ("Fridge bin" for "fridge") is a different thing, not a match.
+    if (pick && series >= 2) return guess(pick);
+    // One word that's the first word of exactly one short answer ("labrador" -> Labrador Retriever): ask, don't score.
+    if (pick && series === 1 && !/\s/.test(words) && words.length >= 4 && pick.display.trim().split(/\s+/).length <= 2) return guess(pick);
   }
   // All the words you typed appear in one answer ("lionel messi" -> Lionel Andrés Messi Cuccittini). Most common one wins.
   if (!/food names|cookbook|regional dishes|specialties/i.test(info[pi].cat)) {
@@ -93,7 +101,7 @@ function grade(pi, raw) {
         const lw = new Set(ans.display.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}]+/u));
         if (tw.every(w => lw.has(w))) pick = ans;
       }
-      if (pick) return pick;
+      if (pick) return guess(pick);
     }
   }
   if (n.length < 6) return null;

@@ -22,6 +22,7 @@ const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
 const admin = require('./admin');
 const invites = require('./invites');
+const persist = require('./persist');
 invites.setRoomCheck((game, code) => (game === 'scribble' ? games : game === 'jokejam' ? jokejam._rooms : game === 'scamhammer' ? scamhammer._rooms : new Map()).has(code));
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
@@ -86,6 +87,17 @@ const TIMES = ['off', 'short', 'normal', 'long'];
 const IDEAS = ['a cat running for mayor', 'a shark at the dentist', 'a robot learning to swim', 'a cow on a trampoline', 'a pizza with a jetpack', 'a ghost who is bad at hiding'];
 const MAX_PLAYERS = 12;
 const games = new Map();
+persist.register('scribble', games);
+persist.register('jokejam', jokejam._rooms);
+persist.register('scamhammer', scamhammer._rooms);
+persist.register('farout', farout._runs);
+// Render stops the old server on every deploy (and when the free plan sleeps): save the rooms first.
+let shuttingDown = false;
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
+  if (shuttingDown) return; shuttingDown = true;
+  const bye = setTimeout(() => process.exit(0), 20000);
+  persist.flush().catch(e => console.error('[rooms] flush', e.message)).finally(() => { clearTimeout(bye); process.exit(0); });
+});
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -255,31 +267,43 @@ const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/api/poll' && req.method === 'GET') return json(res, 200, poll(url.searchParams));
+  // Rooms survive restarts: if this server doesn't have the room yet, load it from the database first (persist.js).
+  const C = v => String(v || '').trim().toUpperCase().slice(0, 4);
+  const fail = () => json(res, 400, { error: 'Bad request.' });
+  if (url.pathname === '/api/poll' && req.method === 'GET') { persist.ensure('scribble', C(url.searchParams.get('code'))).then(() => json(res, 200, poll(url.searchParams))); return; }
   if (url.pathname === '/api/act' && req.method === 'POST') {
     let body = '', size = 0;
     req.on('data', c => { size += c.length; if (size > 2_000_000) { req.destroy(); return; } body += c; });
-    req.on('end', () => { let m; try { m = JSON.parse(body); } catch (e) { return json(res, 400, { error: 'Bad request.' }); } m._uid = uidOf(req); json(res, 200, act(m)); });
+    req.on('end', async () => { let m; try { m = JSON.parse(body); } catch (e) { return fail(); } m._uid = uidOf(req); await persist.ensure('scribble', C(m.code)); json(res, 200, act(m)); });
     return;
   }
   // Joke Jam
-  if (url.pathname === '/api/jj/poll' && req.method === 'GET') return json(res, 200, jokejam.poll(url.searchParams));
+  if (url.pathname === '/api/jj/poll' && req.method === 'GET') { persist.ensure('jokejam', C(url.searchParams.get('code'))).then(() => json(res, 200, jokejam.poll(url.searchParams))); return; }
   if (url.pathname === '/api/jj/act' && req.method === 'POST') {
-    readBody(req, 400000).then(m => { m._uid = uidOf(req); json(res, 200, jokejam.act(m)); }).catch(() => json(res, 400, { error: 'Bad request.' }));
+    readBody(req, 400000).then(async m => { m._uid = uidOf(req); await persist.ensure('jokejam', C(m.code)); json(res, 200, jokejam.act(m)); }).catch(fail);
     return;
   }
-  // Hub "Join a lobby": which game owns this code?
-  if (url.pathname === '/api/sh/poll' && req.method === 'GET') return json(res, 200, scamhammer.poll(url.searchParams));
+  // Scam & Hammer
+  if (url.pathname === '/api/sh/poll' && req.method === 'GET') { persist.ensure('scamhammer', C(url.searchParams.get('code'))).then(() => json(res, 200, scamhammer.poll(url.searchParams))); return; }
   if (url.pathname === '/api/sh/act' && req.method === 'POST') {
-    readBody(req, 600000).then(m => { m._uid = uidOf(req); json(res, 200, scamhammer.act(m)); }).catch(() => json(res, 400, { error: 'Bad request.' }));
+    readBody(req, 600000).then(async m => { m._uid = uidOf(req); await persist.ensure('scamhammer', C(m.code)); json(res, 200, scamhammer.act(m)); }).catch(fail);
     return;
   }
   if (url.pathname === '/api/sh/art' && req.method === 'GET') {
-    const a = scamhammer.art(url.searchParams);
-    if (!a) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
-    res.writeHead(200, { 'content-type': a.type, 'cache-control': 'private, max-age=86400' }); res.end(a.body); return;
+    persist.ensure('scamhammer', C(url.searchParams.get('code'))).then(() => {
+      const a = scamhammer.art(url.searchParams);
+      if (!a) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
+      res.writeHead(200, { 'content-type': a.type, 'cache-control': 'private, max-age=86400' }); res.end(a.body);
+    });
+    return;
   }
-  if (url.pathname === '/api/lookup') { const c = String(url.searchParams.get('code') || '').toUpperCase(); return json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : scamhammer.has(c) ? 'scam-hammer' : null }); }
+  // Hub "Join a lobby": which game owns this code?
+  if (url.pathname === '/api/lookup') {
+    const c = C(url.searchParams.get('code'));
+    Promise.all(['scribble', 'jokejam', 'scamhammer'].map(g => persist.ensure(g, c))).then(() =>
+      json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : scamhammer.has(c) ? 'scam-hammer' : null }));
+    return;
+  }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
   // Installable app (PWA) files
   if (PWA[url.pathname]) { const f = PWA[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.cache, ...(url.pathname === '/sw.js' ? { 'service-worker-allowed': '/' } : {}) }); res.end(f.body); return; }
@@ -304,7 +328,7 @@ http.createServer((req, res) => {
       const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile', 'invites'].includes(am[2]));
       if (user && saving && !(await accounts.active(user))) user = null;
       const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
-      if (am[1] === 'farout') return json(res, 200, await farout.handle(am[2], body, user));
+      if (am[1] === 'farout') { if (body.run) await persist.ensure('farout', String(body.run)); return json(res, 200, await farout.handle(am[2], body, user)); }
       if (am[1] === 'admin') return json(res, 200, await admin.handle(am[2], body, user, { scribble: games, jokejam: jokejam._rooms, scamhammer: scamhammer._rooms }));
       if (!accounts.enabled) return json(res, 200, { error: 'Accounts aren\'t set up on this site yet.' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0];
