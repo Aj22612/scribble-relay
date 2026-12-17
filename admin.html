@@ -62,18 +62,18 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.setA
 const A=(op,body)=>SA.api('/api/admin/'+op,body||{}).catch(()=>({error:'Could not reach the server.'}));
 const av=u=>`<span class="av">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc(u.emoji||(u.name||'?')[0].toUpperCase())}</span>`;
 const ago=ms=>ms<60e3?Math.round(ms/1e3)+'s':ms<3600e3?Math.round(ms/60e3)+'m':Math.round(ms/3600e3)+'h';
-const app=$('#app');let tab=location.hash.slice(1)||'players';
+const app=$('#app');let tab=location.hash.slice(1)||'stats';
 
 async function boot(){
   await SA.ready;
   if(!SA.user()){app.innerHTML=`<div class="card"><h2 style="margin-top:0">Log in with the admin account</h2><button class="go" id="li">Log in</button></div>`;$('#li').onclick=()=>SA.login();return}
   const c=await A('check');
   if(c.error){app.innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(c.error)}</h2><p>This page is only for admin accounts.</p></div>`;return}
-  app.innerHTML=`<div class="tabs" role="tablist">${[['players','👥 Players'],['boards','🏆 Leaderboards'],['missed','❓ Missed answers'],['rooms','🎮 Live rooms']].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div id="pane" class="card"></div>`;
+  app.innerHTML=`<div class="tabs" role="tablist">${[['stats','📊 Stats'],['players','👥 Players'],['boards','🏆 Leaderboards'],['missed','❓ Missed answers'],['rooms','🎮 Live rooms'],['announce','📣 Announcement']].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div id="pane" class="card"></div>`;
   $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'','#'+tab);$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));show()});
   show();
 }
-function show(){({players,boards,missed,rooms})[tab]()}
+function show(){({stats,players,boards,missed,rooms,announce})[tab]()}
 
 /* ---------- players ---------- */
 async function players(search){
@@ -109,17 +109,51 @@ async function boards(day){
     const r=await A('removeScore',{board:b.dataset.b,user_id:b.dataset.u,day:d.day});if(r.error){toast(r.error);b.disabled=false;return}toast('Score removed.');boards(d.day)});
 }
 
-/* ---------- missed answers ---------- */
+/* ---------- missed answers + word bank ---------- */
+const TIERS=[['10','Common (10)'],['25','Uncommon (25)'],['45','Rare (45)'],['65','Very rare (65)'],['85','Ultra rare (85)'],['100','Stellar (100)']];
 async function missed(){
   const pane=$('#pane');pane.innerHTML='Loading…';
-  const d=await A('missed');if(d.error){pane.textContent=d.error;return}
-  pane.innerHTML=`<p style="margin-top:0">Answers players typed that Far Out didn’t recognize (${d.total} total, most common first). Send me the good ones and I’ll add them to the word bank. Clear the ones you’ve dealt with.</p>
+  const [d,x]=await Promise.all([A('missed'),A('extras')]);if(d.error){pane.textContent=d.error;return}
+  pane.innerHTML=`<p style="margin-top:0">Answers players typed that Far Out didn’t recognize (${d.total} total, most common first). If one is a real answer, pick how rare it is and press <b>Add</b>: it counts in games right away. <b>Clear</b> removes the ones that are wrong.</p>
     <div class="row"><button id="copy">Copy list</button></div>
     <div class="wrap"><table><thead><tr><th>Prompt</th><th>Answer typed</th><th>Times</th><th></th></tr></thead><tbody>
-    ${d.groups.map((g,i)=>`<tr><td>${esc(g.prompt)}</td><td><b>${esc(g.answer)}</b></td><td>${g.count}</td><td class="acts"><button data-i="${i}">Clear</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing here. Nice!</td></tr>'}
-    </tbody></table></div>`;
-  $('#copy').onclick=()=>{const t=d.groups.map(g=>`${g.prompt}\t${g.answer}\t${g.count}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Copied! Paste it to Claude.'),()=>toast('Couldn’t copy.'))};
+    ${d.groups.map((g,i)=>`<tr><td>${esc(g.prompt)}</td><td><input data-ans="${i}" value="${esc(g.answer)}" aria-label="Answer" style="min-height:34px;width:100%;font-size:15px"></td><td>${g.count}</td>
+      <td class="acts"><select data-t="${i}" aria-label="Rarity" style="font:800 14px Nunito;min-height:34px;border:2px solid #16182b;border-radius:8px"><option value="">Rarity…</option>${TIERS.map((t,k)=>`<option value="${k}">${t[1]}</option>`).join('')}</select><button class="go" data-add="${i}">Add</button><button data-i="${i}">Clear</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing here. Nice!</td></tr>'}
+    </tbody></table></div>
+    <h2 style="margin:22px 0 6px">Answers you’ve added (${(x.extras||[]).length})</h2>
+    <div class="wrap"><table><tbody>${(x.extras||[]).map(e=>`<tr><td>${esc(e.prompt)}</td><td><b>${esc(e.answer)}</b></td><td>${TIERS[e.tier][1]}</td><td class="acts"><button data-rm="${e.id}">Remove</button></td></tr>`).join('')||'<tr><td class="muted">None yet.</td></tr>'}</tbody></table></div>`;
+  $('#copy').onclick=()=>{const t=d.groups.map(g=>`${g.prompt}\t${g.answer}\t${g.count}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Copied!'),()=>toast('Couldn’t copy.'))};
   $$('#pane [data-i]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await A('clearMissed',{ids:d.groups[+b.dataset.i].ids});if(r.error){toast(r.error);b.disabled=false;return}b.closest('tr').remove()});
+  $$('#pane [data-add]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.add,t=$(`[data-t="${i}"]`).value;if(t===''){toast('Pick a rarity first.');return}
+    b.disabled=true;const g=d.groups[i];const r=await A('addAnswer',{prompt:g.prompt,answer:$(`[data-ans="${i}"]`).value,tier:+t,ids:g.ids});
+    if(r.error){toast(r.error);b.disabled=false;return}toast('Added! It counts in Far Out now.');missed()});
+  $$('#pane [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this answer from Far Out?'))return;const r=await A('removeAnswer',{id:+b.dataset.rm});if(r.error)toast(r.error);missed()});
+}
+
+/* ---------- stats ---------- */
+async function stats(){
+  const pane=$('#pane');pane.innerHTML='Loading…';
+  const d=await A('stats');if(d.error){pane.textContent=d.error;return}
+  const names={farout:'Far Out',scribble:'Scribble Relay',jokejam:'Joke Jam',scamhammer:'Scam & Hammer'};
+  const max=Math.max(1,...d.days.map(x=>x.games));
+  const box=(n,l)=>`<div style="background:#fff;border:2px solid #16182b;border-radius:12px;padding:10px 14px"><div style="font:400 30px 'Lilita One'">${n}</div><div class="muted">${l}</div></div>`;
+  pane.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${box(d.accounts,'accounts')}${box(d.newThisWeek,'new this week')}${box(d.activeThisWeek,'played this week')}${box(Object.values(d.openRooms).reduce((a,b)=>a+b,0),'rooms open now')}</div>
+    <h2 style="margin:18px 0 6px">Games finished this week (logged-in players)</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${Object.keys(names).map(k=>box(d.gamesThisWeek[k]||0,names[k])).join('')}</div>
+    <h2 style="margin:18px 0 6px">Games per day (last 14 days)</h2>
+    <div style="display:flex;align-items:flex-end;gap:6px;height:160px;border-bottom:2px solid #16182b;padding-top:10px" role="img" aria-label="Games per day chart">${d.days.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" title="${x.day}: ${x.games}"><small>${x.games||''}</small><div style="width:100%;background:#1d3dff;border-radius:6px 6px 0 0;height:${Math.round(x.games/max*120)}px;min-height:${x.games?3:0}px"></div></div>`).join('')}</div>
+    <div style="display:flex;gap:6px">${d.days.map(x=>`<small style="flex:1;text-align:center" class="muted">${x.day.slice(5).replace('-','/')}</small>`).join('')}</div>
+    <p class="muted" style="font-size:14px">Only games finished by logged-in players count. Guests aren’t tracked.</p>`;
+}
+
+/* ---------- announcement ---------- */
+async function announce(){
+  const pane=$('#pane');const cur=(SA.config().announcement||{}).text||'';
+  pane.innerHTML=`<p style="margin-top:0">Shows a banner at the top of every page (players can close it). Leave it empty to turn it off.</p>
+    <form id="af" class="row"><input id="at" maxlength="200" value="${esc(cur)}" placeholder="e.g. Game night Friday at 8! 🎉" style="flex:1;min-width:240px" aria-label="Announcement"><button class="go">Post</button><button type="button" id="aoff">Turn off</button></form>
+    <p class="muted" style="font-size:14px">It can take up to 30 seconds to show everywhere.</p>`;
+  const send=async t=>{const r=await A('announce',{text:t});if(r.error){toast(r.error);return}toast(t?'Announcement posted!':'Announcement turned off.')};
+  $('#af').onsubmit=e=>{e.preventDefault();send($('#at').value)};$('#aoff').onclick=()=>{$('#at').value='';send('')};
 }
 
 /* ---------- live rooms ---------- */

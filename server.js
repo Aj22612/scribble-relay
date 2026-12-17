@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 // Pages live right next to this file. To add a game: put its .html file here and add a line below.
 const PAGES = {
   '/': ['hub.html'],
-  '/scribble-relay': ['scribble.html', 'index.html', 'public/index.html'],
+  '/scribble-relay': ['scribble.html'],
   '/far-out': ['farout.html'],
   '/joke-jam': ['jokejam.html'],
   '/scam-hammer': ['scamhammer.html'],
@@ -17,6 +17,7 @@ const PAGES = {
   '/admin': ['admin.html'],
 };
 const accounts = require('./accounts');
+const words = require('./wordfilter');
 const farout = require('./farout');
 const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
@@ -37,14 +38,12 @@ for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+j
   if (fs.existsSync(path.join(__dirname, f))) PWA['/' + f] = { type, cache, body: fs.readFileSync(path.join(__dirname, f)) };
 const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFileSync(path.join(__dirname, 'favicon.svg')) : null;
 // Static files served as-is (scripts and images next to this file).
-const STATIC = { '/farout-scene.js': 'text/javascript', '/farout-sky.js': 'text/javascript', '/farout-actors.js': 'text/javascript', '/farout-atlas.png': 'image/png', '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/fo-rocket.webp': 'image/webp', '/fo-sat.webp': 'image/webp', '/fo-astro.webp': 'image/webp', '/fo-lander.webp': 'image/webp', '/fo-rover.webp': 'image/webp', '/fo-ufo.webp': 'image/webp', '/fo-crystal.webp': 'image/webp', '/fo-octo.webp': 'image/webp', '/fo-whale.webp': 'image/webp', '/fo-launch.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
+const STATIC = { '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
 const STATIC_CACHE = {};
-// Far Out Drift Atlas: drift.js plus its 48 animated sprite sheets (flat files named drift-<id>.png)
-STATIC['/drift.js'] = 'text/javascript';
+STATIC['/sfx.js'] = 'text/javascript';
 // Joke Jam art and the example prompt bank
 for (const f of ['art-scamhammer.webp', 'art-jokejam.webp', 'jj-logo.webp', 'jj-berry.webp', 'jj-stage.webp']) STATIC['/' + f] = 'image/webp';
 STATIC['/jokejam-example-bank.csv'] = 'text/csv; charset=utf-8';
-for (const f of fs.readdirSync(__dirname)) if (/^drift-[a-z0-9-]+\.png$/.test(f)) STATIC['/' + f] = 'image/png';
 // Far Out "Long Signal" map (fo-*.webp art, pixel font, renderer) and Scam & Hammer art (sh-*.png/webp)
 const TYPES = { webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
 for (const f of fs.readdirSync(__dirname)) { const m = f.match(/^(?:fo|sh)-[a-z0-9-]+\.(webp|png|woff2|json)$/); if (m) STATIC['/' + f] = TYPES[m[1]]; }
@@ -91,6 +90,7 @@ persist.register('scribble', games);
 persist.register('jokejam', jokejam._rooms);
 persist.register('scamhammer', scamhammer._rooms);
 persist.register('farout', farout._runs);
+invites.setRooms({ scribble: games, jokejam: jokejam._rooms, scamhammer: scamhammer._rooms });
 // Render stops the old server on every deploy (and when the free plan sleeps): save the rooms first.
 let shuttingDown = false;
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
@@ -125,6 +125,7 @@ function act(m) {
   const id = clean(m.id, 40);
   if (!id) return { error: 'Missing player id.' };
   const name = clean(m.name, 18);
+  if (name && words.isBad(name)) return { error: words.MSG };
   if (m.t === 'create') {
     if (!name) return { error: 'Type your name first.' };
     const g = makeGame(id, m.time, m.anon);
@@ -311,7 +312,7 @@ http.createServer((req, res) => {
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
   if (url.pathname === '/auth/callback') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(CALLBACK_PAGE); return; }
-  if (url.pathname === '/api/config') return json(res, 200, { accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null, pictures: accounts.picturesOn(), emojis: accounts.EMOJIS });
+  if (url.pathname === '/api/config') { admin.announcement().then(a => json(res, 200, { announcement: a, accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null, pictures: accounts.picturesOn(), emojis: accounts.EMOJIS }), () => json(res, 200, { accounts: accounts.enabled })); return; }
   const avm = url.pathname.match(/^\/api\/avatar\/([0-9a-f-]{36})$/);
   if (avm) {
     accounts.avatarImage(avm[1]).then(a => {
@@ -325,7 +326,7 @@ http.createServer((req, res) => {
     (async () => {
       let user = accounts.userFromReq(req);
       // Banned or deleted accounts act like guests (checked where something gets saved).
-      const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile', 'invites'].includes(am[2]));
+      const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile', 'invites', 'friendRooms'].includes(am[2]));
       if (user && saving && !(await accounts.active(user))) user = null;
       const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
       if (am[1] === 'farout') { if (body.run) await persist.ensure('farout', String(body.run)); return json(res, 200, await farout.handle(am[2], body, user)); }
@@ -341,9 +342,10 @@ http.createServer((req, res) => {
         case 'username': return json(res, 200, user ? await accounts.setUsername(user, body) : { error: 'Not logged in.' });
         case 'emoji': return json(res, 200, user ? await accounts.setEmoji(user, body) : { error: 'Not logged in.' });
         case 'avatar': return json(res, 200, user ? await accounts.uploadAvatar(user, body) : { error: 'Not logged in.' });
+        case 'deleteme': return json(res, 200, user ? await accounts.deleteSelf(user, body) : { error: 'Not logged in.' });
         case 'noavatar': return json(res, 200, user ? await accounts.removeAvatar(user) : { error: 'Not logged in.' });
         case 'friends': return json(res, 200, user ? await accounts.friendsAction(user, body) : { error: 'Log in to add friends.' });
-        case 'invites': case 'inviteList': case 'invite': return json(res, 200, await invites.handle(am[2], body, user));
+        case 'invites': case 'inviteList': case 'invite': case 'friendRooms': return json(res, 200, await invites.handle(am[2], body, user));
         case 'profile': return json(res, 200, await accounts.profile(user, req.method === 'GET' ? { username: url.searchParams.get('u') } : body));
       }
       json(res, 404, { error: 'Unknown request.' });

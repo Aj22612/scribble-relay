@@ -153,7 +153,11 @@ function editBox(U){
         <div style="display:flex;gap:12px;align-items:center">${pic(me,'pic')}<div style="display:grid;gap:8px"><label class="btn go" for="pf" style="cursor:pointer">Upload picture</label><input type="file" id="pf" accept="image/*" hidden>${me.avatar?'<button id="rm">Remove picture</button>':''}</div></div>`
         :`<p class="muted" style="font-size:14px">Picture uploads aren’t turned on yet.</p>`}
       <p class="err" id="pe" role="status"></p>
-    </div></div></section>`;
+    </div></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;color:#c1121f"><b>Delete my account</b></summary>
+      <p style="margin:8px 0">This permanently deletes your account, picture, friends, stats, achievements and scores. It can’t be undone.</p>
+      <form id="delf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="delc" placeholder="Type ${esc(me.username||'delete')} to confirm" autocomplete="off" autocapitalize="off" style="flex:1;min-width:200px" aria-label="Type your username to confirm"><button style="background:#e63946;color:#fff">Delete forever</button></form>
+      <p class="err" id="dele" role="alert"></p></details></section>`;
   $('#nf').onsubmit=async e=>{e.preventDefault();const r=await SA.api('/api/auth/rename',{name:$('#dn').value});if(r.error){toast(r.error);return}SA.setSession(r);toast('Name saved!');load()};
   $$('.emojis button').forEach(b=>b.onclick=async()=>{const pick=b.getAttribute('aria-pressed')==='true'?null:b.dataset.e;const r=await SA.api('/api/auth/emoji',{emoji:pick});if(r.error){toast(r.error);return}SA.update(r.user);$$('.emojis button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===pick));const hp=$('.hero .pic');if(hp)hp.outerHTML=pic(r.user,'pic')});
   const pf=$('#pf');if(pf)pf.onchange=async()=>{
@@ -169,6 +173,8 @@ function editBox(U){
       pe.className='ok';pe.textContent='Picture saved!';SA.update(r.user);setTimeout(load,600);
     }catch(e){pe.textContent='That file couldn’t be opened as a picture.'}
   };
+  $('#delf').onsubmit=async e=>{e.preventDefault();const r=await SA.api('/api/auth/deleteme',{confirm:$('#delc').value});
+    if(r.error){$('#dele').textContent=r.error;return}SA.setSession(null);location.href='/?deleted=1'};
   const rm=$('#rm');if(rm)rm.onclick=async()=>{const r=await SA.api('/api/auth/noavatar',{});if(r.error){toast(r.error);return}SA.update(r.user);load()};
 }
 let who=SA.user()&&SA.user().id;SA.onChange(u=>{const id=u&&u.id;if(id!==who){who=id;load()}});

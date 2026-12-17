@@ -1,6 +1,7 @@
 // Squad Arcade accounts: Google login (through Supabase) + username/password.
 // Data lives in Supabase. Without the SUPABASE_URL and SUPABASE_SERVICE_KEY settings, accounts are switched off.
 const crypto = require('crypto');
+const words = require('./wordfilter');
 
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY || '';
@@ -81,6 +82,7 @@ async function signup({ username, password, name }) {
   const u = String(username || '').trim().toLowerCase();
   if (!/^[a-z0-9_]{3,20}$/.test(u)) return err('Usernames are 3–20 letters, numbers or _.');
   if (String(password || '').length < 6) return err('Passwords need at least 6 characters.');
+  if (words.isBad(u) || words.isBad(name)) return err(words.MSG);
   if (String(password).length > 200) return err('That password is too long.');
   const taken = await db('profiles?select=id&username=ilike.' + q(u));
   if (taken.length) return err('That username is taken.');
@@ -112,7 +114,8 @@ async function google({ access_token }) {
   const meta = g.user_metadata || {};
   let [row] = await db('profiles?select=*&google_id=eq.' + q(g.id));
   if (!row) {
-    const first = cleanName((meta.full_name || meta.name || g.email || 'Player').split(/[ @]/)[0]);
+    let first = cleanName((meta.full_name || meta.name || g.email || 'Player').split(/[ @]/)[0]);
+    if (words.isBad(first)) first = 'Player';
     // New Google accounts get a username picker on their first page load (needsUsername).
     try { [row] = await db('profiles', { method: 'POST', body: { google_id: g.id, display_name: first || 'Player' } }); }
     catch (e) { if (e.status === 409) [row] = await db('profiles?select=*&google_id=eq.' + q(g.id)); else throw e; }
@@ -131,6 +134,7 @@ async function me(user) {
 async function rename(user, { name }) {
   const n = cleanName(name);
   if (!n) return err('Type a name.');
+  if (words.isBad(n)) return err(words.MSG);
   const [row] = await db('profiles?id=eq.' + q(user.id) + '&select=' + PCOLS, { method: 'PATCH', body: { display_name: n } });
   return { token: makeToken(row), user: publicUser(row) };
 }
@@ -144,6 +148,7 @@ const EMOJIS = ['🐶','🐱','🦊','🐼','🐸','🐵','🦁','🐯','🐨','
 async function setUsername(user, { username }) {
   const u = String(username || '').trim().toLowerCase();
   if (!/^[a-z0-9_]{3,20}$/.test(u)) return err('Usernames are 3–20 letters, numbers or _.');
+  if (words.isBad(u)) return err('That username isn’t allowed. Pick a different one.');
   const [row] = await db('profiles?select=' + PCOLS + '&id=eq.' + q(user.id));
   if (!row) return err('Account not found.');
   if (row.username) return err('You already have a username.');
@@ -388,6 +393,21 @@ async function profile(viewer, { username }) {
   };
 }
 
+// Delete your own account (and everything tied to it). The player types their username to confirm.
+async function deleteSelf(user, { confirm }) {
+  const [row] = await db('profiles?select=id,username,google_id,is_admin&id=eq.' + q(user.id));
+  if (!row) return err('Account not found.');
+  const want = row.username || 'delete';
+  if (String(confirm || '').trim().toLowerCase() !== want) return err('Type ' + want + ' to confirm.');
+  await db('far_out_daily?user_id=eq.' + q(row.id), { method: 'DELETE', prefer: 'return=minimal' });
+  await db('far_out_best?user_id=eq.' + q(row.id), { method: 'DELETE', prefer: 'return=minimal' });
+  await db('profiles?id=eq.' + q(row.id), { method: 'DELETE', prefer: 'return=minimal' }); // stats, friends, achievements go with it
+  if (row.google_id) { // also remove the Google sign-in record from Supabase Auth
+    await fetch(SB_URL + '/auth/v1/admin/users/' + encodeURIComponent(row.google_id), { method: 'DELETE', headers: sbHeaders() }).catch(() => {});
+  }
+  return { ok: true };
+}
+
 // Is this session's account still allowed (exists, not banned)? Checked before anything that saves.
 async function active(user) {
   if (!user || !enabled) return false;
@@ -395,5 +415,5 @@ async function active(user) {
   return !!(row && !row.banned);
 }
 
-module.exports = { enabled, SB_URL, db, q, userFromReq, active, signup, login, google, me, rename,
+module.exports = { enabled, SB_URL, db, q, userFromReq, active, deleteSelf, signup, login, google, me, rename,
   setUsername, setEmoji, uploadAvatar, removeAvatar, avatarImage, picturesOn, cards, recordResults, friendIds, friendsAction, profile, EMOJIS, GAMES };

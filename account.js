@@ -48,6 +48,9 @@
   .sa-fr li{display:flex;align-items:center;gap:10px;border:2px solid #16182b;border-radius:12px;padding:6px 10px;background:#fff}
   .sa-fr .nm{flex:1;font:800 16px Nunito,system-ui,sans-serif}.sa-fr small{display:block;font-size:13px;opacity:.7}
   .sa-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2bb24c;margin-right:4px}
+  .sa-ann{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:10px;background:#ffd23f;color:#16182b;border:3px solid #16182b;border-radius:14px;box-shadow:0 5px 0 #16182b;padding:8px 10px 8px 14px;font:800 16px/1.3 Nunito,system-ui,sans-serif;max-width:min(640px,calc(100vw - 20px))}
+  .sa-ann button{border:2px solid #16182b;background:#fff;border-radius:8px;font:800 14px system-ui;cursor:pointer;min-width:30px;min-height:30px}
+  body.tv .sa-ann{display:none}
   .sa-badge{background:#e63946;color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:4px}`;
   document.head.appendChild(css);
 
@@ -229,6 +232,14 @@
       render();
       // Refresh the saved name, and drop a session the server no longer accepts.
       setTimeout(() => checkInvites(), 1500);
+      // Site-wide announcement from the admin page. Each one can be closed once.
+      const a = cfg.announcement;
+      if (a && a.text && ls.get('sa-ann') !== a.id && !document.body.classList.contains('tv')) {
+        const b = document.createElement('div'); b.className = 'sa-ann'; b.setAttribute('role', 'status');
+        b.innerHTML = `<span>📣 ${esc(a.text)}</span><button aria-label="Close announcement">✕</button>`;
+        b.querySelector('button').onclick = () => { ls.set('sa-ann', a.id); b.remove(); };
+        document.body.appendChild(b);
+      }
       if (cfg.accounts && token()) api('/api/auth/me').then(d => { if (d.error) setSession(null); else { user = d.user; ls.set('sa-user', JSON.stringify(user)); render(); listeners.forEach(f => f(user)); if (user.needsUsername) askUsername(); } }).catch(() => {});
       return cfg;
     }),

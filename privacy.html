@@ -22,27 +22,34 @@ a{color:#1d3dff}.muted{opacity:.7}
 <main>
 <p><a href="/">← Squad Arcade</a></p>
 <h1>Privacy</h1>
-<p class="muted">Last updated December 16, 2026</p>
-<p>Squad Arcade is a small, just-for-fun party game website made for a group of friends. It has no ads, doesn't sell anything and doesn't share your information with anyone.</p>
+<p class="muted">Last updated December 17, 2026</p>
+<p>Squad Arcade is a small, just-for-fun party game website made for a group of friends. It has no ads, doesn't sell anything and doesn't sell or share your information.</p>
 
 <h2>What we store</h2>
 <ul>
-<li><b>If you make an account:</b> your username or display name and a scrambled (hashed) password, or, if you sign in with Google, your Google account ID and the name Google shares. We don't get your Google password.</li>
-<li><b>Far Out scores:</b> your Daily scores, your best Unlimited score, and the answers you typed in a Daily (for the leaderboard). Answers the game didn't recognize are saved without your name so we can add good ones.</li>
-<li><b>In your browser:</b> your nickname, avatar, saved colors, custom prompt banks and login session are kept in your own browser's storage, not on our server.</li>
+<li><b>Your account:</b> your username, display name, avatar emoji, and a scrambled (hashed) password. If you sign in with Google, we store your Google account ID instead of a password. We never get your Google password.</li>
+<li><b>Profile picture</b> (if you upload one): a small square copy of the picture.</li>
+<li><b>Friends:</b> who you’ve added, and friend requests you sent or got.</li>
+<li><b>Game stats:</b> results of games you finish while logged in (game, place, score, date) and the achievements you unlock.</li>
+<li><b>Far Out scores:</b> your Daily scores, your best Unlimited score, and the answers you typed in a Daily. Answers the game didn't recognize are saved <i>without</i> your name so we can add good ones.</li>
+<li><b>Open game rooms:</b> while a Scribble Relay, Joke Jam or Scam &amp; Hammer game is running, the room (names, drawings, answers, bids) is saved so it survives a server restart. Saved rooms are deleted automatically within about 6 hours.</li>
+<li><b>Game invites and “online” status:</b> kept in the server’s memory only, for a few minutes.</li>
+<li><b>In your browser:</b> your nickname, saved colors, custom prompt banks, sound setting and login session are kept in your own browser's storage.</li>
 </ul>
 
-<h2>Multiplayer games</h2>
-<p>Scribble Relay drawings and Joke Jam answers are kept in the server's memory only while a game is running and are gone when the room closes.</p>
-
 <h2>Who can see it</h2>
-<p>Your display name and scores show on the leaderboards. Nothing else about you is shown to other players.</p>
+<p>Your display name, username, avatar, stats and achievements are on your public profile page, and your scores show on the leaderboards. Friends can see when you’re online and send you game invites. The site owner (admin) can see the list of accounts and remove pictures, names, scores or accounts that break the rules.</p>
 
 <h2>Services we use</h2>
-<p>The site runs on Render, and accounts and scores are stored with Supabase. Google sign-in is provided by Google.</p>
+<ul>
+<li><b>Render</b> runs the website.</li>
+<li><b>Supabase</b> stores accounts, scores, stats and saved game rooms.</li>
+<li><b>Google</b> provides “Continue with Google” sign-in.</li>
+<li><b>OpenAI</b> (if turned on) automatically checks uploaded profile pictures for inappropriate content. The picture is sent to OpenAI’s moderation service only for that check.</li>
+</ul>
 
 <h2>Deleting your data</h2>
-<p>Ask the site owner (the person who invited you) and your account and scores will be deleted.</p>
+<p>You can delete your account any time: go to your profile, choose <b>Edit profile</b>, then <b>Delete my account</b>. That permanently deletes your account, picture, friends, stats, achievements and scores. You can also ask the site owner to do it for you.</p>
 </main>
 </body>
 </html>

@@ -221,6 +221,9 @@ async function handle(route, body, user) {
         if (user) {
           const [mine, myBest] = await Promise.all([dailyRow(user, day), accounts.db('far_out_best?select=best&user_id=eq.' + accounts.q(user.id))]);
           out.played = mine ? { score: mine.score, answers: mine.answers } : null;
+          // Daily streak: days in a row ending today (or yesterday, if today isn't played yet).
+          const days = (await accounts.db('far_out_daily?select=day&user_id=eq.' + accounts.q(user.id) + '&order=day.desc&limit=400')).map(r => r.day);
+          out.streak = streakOf(days, day);
           out.best = myBest[0] ? myBest[0].best : 0;
         }
       }
@@ -259,7 +262,7 @@ async function handle(route, body, user) {
       const late = Date.now() - run.promptAt > (SECONDS + GRACE) * 1000;
       const timedOut = late || !!body.timeout;
       const typed = String(body.answer || '').slice(0, 60);
-      const ans = late ? null : grade(run.cur, typed);
+      const ans = late ? null : (grade(run.cur, typed) || extraMatch(PROMPTS[run.cur].q, typed));
       // A typo match: don't score it yet. Put the corrected answer back in the box so they can confirm or change it.
       if (ans && ans.fuzzy && !timedOut) return { retry: true, reason: 'confirm', suggest: ans.display, i: run.i, score: run.score };
       // Not on the list (or blank) and time is left: just say no and let them try again.
@@ -288,6 +291,33 @@ async function handle(route, body, user) {
     }
   }
   return { error: 'Unknown request.' };
+}
+
+function streakOf(days, today) {
+  const set = new Set(days), d = new Date(today + 'T12:00:00Z');
+  if (!set.has(today)) d.setUTCDate(d.getUTCDate() - 1);
+  let n = 0; while (set.has(d.toISOString().slice(0, 10))) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+  return n;
+}
+
+// Extra answers added from the admin page (far_out_extra), checked when the main list doesn't know an answer.
+let extras = new Map(), extrasAt = 0;
+async function loadExtras(force) {
+  if (!accounts.enabled || (!force && Date.now() - extrasAt < 60e3)) return;
+  extrasAt = Date.now();
+  try {
+    const rows = await accounts.db('far_out_extra?select=prompt,answer,tier&limit=10000');
+    const m = new Map();
+    for (const r of rows) { const k = r.prompt; if (!m.has(k)) m.set(k, []); m.get(k).push({ key: norm(r.answer), display: r.answer, tier: r.tier }); }
+    extras = m;
+  } catch (e) { console.error('[Far Out] extras', e.message); }
+}
+setTimeout(() => loadExtras(true), 3000); setInterval(() => loadExtras(), 60e3).unref();
+function extraMatch(prompt, typed) {
+  const list = extras.get(prompt); if (!list) return null;
+  const t = norm(typed); if (!t) return null;
+  const hit = list.find(a => a.key === t || a.key === t.replace(/s$/, '') || a.key + 's' === t);
+  return hit ? { display: hit.display, tier: hit.tier } : null;
 }
 
 // Answers we didn't recognize get saved so they can be reviewed and added to the lists.
@@ -327,4 +357,4 @@ async function finish(run) {
   return out;
 }
 
-module.exports = { handle, TIERS, PROMPTS, grade, today, _runs: runs };
+module.exports = { handle, TIERS, PROMPTS, grade, today, _runs: runs, reloadExtras: () => loadExtras(true) };

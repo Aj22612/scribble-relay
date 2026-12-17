@@ -116,6 +116,10 @@ footer{text-align:center;color:#fff;font-size:14px;font-weight:700;opacity:.9;pa
 .modal ol{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
 </style>
 <main class="wrap">
+  <section id="frnow" hidden aria-labelledby="frh" style="margin:6px 0 22px">
+    <h2 id="frh" style="margin:0 0 10px;color:#fff;font-size:28px;text-shadow:0 3px 0 #16182b">🟢 Friends playing now</h2>
+    <div id="frlist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+  </section>
   <div class="bar">
     <h2>Pick a game<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14l7-9M14 18l12-6M12 10l2-8" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/></svg></h2>
     <div class="filters" role="group" aria-label="Filter games">
@@ -236,6 +240,25 @@ document.getElementById('how').onclick=e=>{e.preventDefault();
       <p class="sa-note">${ios?'This only works in Safari.':'In Chrome or Edge you may also see an install icon in the address bar.'}</p></div>`;
     document.body.appendChild(ov);const close=()=>ov.remove();ov.querySelector('#gax').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};ov.onkeydown=e=>{if(e.key==='Escape')close()};ov.querySelector('#gax').focus();
   };
+})();
+</script>
+<script>
+// Friends playing now: open rooms your friends are in, refreshed every 15 seconds.
+(function(){
+  const box=document.getElementById('frnow'),list=document.getElementById('frlist');if(!box)return;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function load(){
+    if(!window.SA||!SA.user()||document.hidden){box.hidden=true;return}
+    const d=await SA.api('/api/auth/friendRooms',{}).catch(()=>null);
+    if(!d||!d.rooms||!d.rooms.length){box.hidden=true;return}
+    box.hidden=false;
+    list.innerHTML=d.rooms.map(r=>`<div style="background:#fffdf7;border:3px solid #16182b;border-radius:16px;box-shadow:0 5px 0 #16182b;padding:12px 14px;display:grid;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="display:flex">${r.friends.slice(0,4).map(f=>SA.avatar(f,34)).join('')}</span><span><b>${r.friends.map(f=>esc(f.name)).join(', ')}</b><br><small style="color:#4a4e66">${esc(r.gameName)} · ${r.lobby?'in the lobby':'playing'} · ${r.players} player${r.players===1?'':'s'}</small></span></div>
+      ${r.canJoin?`<a class="btn go" href="${esc(r.url)}" style="min-height:40px;font-size:17px">${r.lobby?'Join':'Join / watch'} →</a>`:'<span style="color:#4a4e66;font-size:15px">Game in progress, join the next one!</span>'}</div>`).join('');
+  }
+  const go=()=>{load();setInterval(load,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})};
+  if(window.SA)SA.ready.then(()=>setTimeout(go,300));else addEventListener('load',go);
+  if(window.SA)SA.onChange(()=>load());
 })();
 </script>
 </body>

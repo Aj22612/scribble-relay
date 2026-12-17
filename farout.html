@@ -211,6 +211,7 @@ body.flying header.site,body.flying #app{display:none}
 #summary .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 #summary .row button{padding:12px 16px}
 .gr{font:10px p,monospace}
+.streak{margin:4px 0 10px;font:900 17px Nunito,system-ui,sans-serif;color:#ffb347}
 .bav{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;object-fit:cover;background:#1d2a55;border:1px solid #ffffff55;font-size:14px;vertical-align:middle;margin-right:6px}
 .boards a{color:inherit;text-decoration:none}.boards a:hover{text-decoration:underline}
 .btabs{display:flex;gap:8px;justify-content:center;margin:18px 0 -4px}
@@ -320,6 +321,8 @@ async function home(){
   const guestDaily=ls.get('fo-daily-'+day,null);
   const played=me&&status.accounts?status.played:guestDaily;
   const best=me&&status.accounts?(status.best||0):ls.get('fo-best',0);
+  // Guests keep their streak in this browser; accounts get it from the server.
+  const gDays=ls.get('fo-days',[]),streak=me&&status.accounts?(status.streak||0):(()=>{const set=new Set(gDays),d=new Date(day+'T12:00:00Z');if(!set.has(day))d.setUTCDate(d.getUTCDate()-1);let n=0;while(set.has(d.toISOString().slice(0,10))){n++;d.setUTCDate(d.getUTCDate()-1)}return n})();
   const av=r=>r.avatar?`<img class="bav" src="${esc(r.avatar)}" alt="">`:`<span class="bav">${esc(r.emoji||(r.name||'?')[0].toUpperCase())}</span>`;
   const who=r=>r.username?`<a href="/u/${esc(r.username)}">${esc(r.name)}</a>`:esc(r.name);
   const board=(rows,key)=>rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${r.me?'me':''}"><span>${i+1}. ${av(r)}${who(r)}</span><b>${r[key]}</b></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
@@ -333,6 +336,7 @@ async function home(){
     <section class="neon y">
       <h2><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="3" width="14" height="12" fill="#fff3d6"/><rect x="1" y="3" width="14" height="4" fill="#ff4d4d"/><rect x="4" y="1" width="2" height="4" fill="#9aa0b8"/><rect x="10" y="1" width="2" height="4" fill="#9aa0b8"/><rect x="3" y="9" width="2" height="2" fill="#3b5bd6"/><rect x="7" y="9" width="2" height="2" fill="#3b5bd6"/><rect x="11" y="9" width="2" height="2" fill="#ff9a1f"/><rect x="3" y="12" width="2" height="2" fill="#3b5bd6"/><rect x="7" y="12" width="2" height="2" fill="#3b5bd6"/></svg>DAILY</h2>
       <p class="sub">${status.count||7} questions • ${status.seconds||25}s each</p>
+      ${streak>1?`<p class="streak">🔥 ${streak}-day streak${played?'':'. Play today to keep it!'}</p>`:''}
       ${played?`<div class="big">${played.score} PTS</div><p class="sub small">You flew ${km(played.score)} today. New prompts at midnight (NY time).</p>`
         :`<button class="pbtn" id="daily">Play Daily</button>`}
     </section>
@@ -462,7 +466,7 @@ $('#next').onclick=next;
 function finish(s){
   mode='summary';clearTimeout(G&&G.auto);
   const me=window.SA&&SA.user();
-  if(s.mode==='daily')ls.set('fo-daily-'+(status&&status.day),{score:s.score});
+  if(s.mode==='daily'){ls.set('fo-daily-'+(status&&status.day),{score:s.score});const dd=ls.get('fo-days',[]);if(status&&!dd.includes(status.day))ls.set('fo-days',dd.concat(status.day).slice(-400))}
   const best=ls.get('fo-best',0);
   if(s.mode==='unlimited'&&s.score>best)ls.set('fo-best',s.score);
   const isBest=s.score>0&&(s.newBest||(s.mode==='unlimited'&&!me&&s.score>best));

@@ -165,6 +165,7 @@ body.tv .stage{border:0;border-radius:0;box-shadow:none}
 .modal{position:fixed;inset:0;background:#16172fcc;display:grid;place-items:center;padding:14px;z-index:80}
 .modal .box{background:#a9f5c2;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px;width:min(400px,100%);text-align:center}
 .modal img{width:150px}
+.sfx-btn{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:22px;border:3px solid #16172f;background:#fff;box-shadow:0 3px 0 #16172f;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -172,6 +173,7 @@ body.tv .stage{border:0;border-radius:0;box-shadow:none}
 <div class="bar"><a class="back" href="/">← Squad Arcade</a><img class="logo" src="/sh-logo.webp" alt="Scam &amp; Hammer" id="hlogo" hidden><span class="sp"></span><span id="hright" class="row"></span></div>
 <main id="app"></main>
 <script src="/account.js"></script>
+<script src="/sfx.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,7 +258,34 @@ async function poll(){
 setInterval(()=>{const t=$('#tm');if(t&&t.dataset.end){const s=left(+t.dataset.end);t.textContent='⏱ '+fmt(s);t.classList.toggle('low',s<=10)}},250);
 
 /* ---------------- render ---------------- */
+// Sound effects. Auction sounds play on the TV (Watch mode), or on phones when there's no TV.
+// Private sounds (your tip, your loan, getting outbid) play on your own phone.
+let PS=null;
+function sounds(a,b){
+  if(!a||!window.SFX)return;
+  const pub=b.me.watcher||!b.watchers, L=b.lot, K=a.lot;
+  if(b.phase!==a.phase){if(b.phase==='draw'&&pub)SFX.play('whoosh');if(b.phase==='final'&&pub)SFX.play('fanfare')}
+  if(L){
+    const same=K&&K.n===L.n;
+    if(pub){
+      if(L.stage==='intro'&&!(same&&K.stage==='intro'))SFX.play('whoosh');
+      else if(L.stage==='bid'&&same&&K.stage==='intro')SFX.play('open');
+      else if(L.stage==='sold'&&!(same&&K.stage==='sold'))SFX.play('sold');
+      else if(L.stage==='nosale'&&!(same&&K.stage==='nosale'))SFX.play('thud');
+      else if(L.stage==='bid'&&same&&L.bids>K.bids)SFX.play('bid');
+      else if(L.stage==='bid'&&same&&L.step>K.step&&L.step<3)SFX.play('tick');
+    }
+    if(!b.me.watcher){
+      if(L.tip&&!(same&&K.tip))SFX.play('tip');
+      if(same&&K.leaderMe&&!L.leaderMe&&L.stage==='bid')SFX.play('buzz');
+    }
+  }
+  if(b.phase==='reveal'&&b.reveal&&(!a.reveal||a.reveal.n!==b.reveal.n)&&pub){const c=b.reveal.cur;if(!c.unsold)SFX.play(c.value-c.price>=0?'gain':'loss')}
+  if(a.wallet&&b.wallet&&b.wallet.loans>a.wallet.loans)SFX.play('cash');
+}
 function render(){
+  sounds(PS,S);PS=S;
+  if(window.SFX&&!document.querySelector('.sfx-btn'))SFX.button(document.body);
   document.body.classList.toggle('tv',!!S.me.watcher);
   header();
   if(!$('#stagewrap')){app.innerHTML=`<div class="play" id="play"><div class="stagewrap" id="stagewrap"></div><div id="panel"></div></div>`;lastStage='';lastPanel=''}

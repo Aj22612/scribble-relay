@@ -3,6 +3,7 @@
 // Show: Lobby → Sound check → Open Mic (write) → face-offs → standings → Plot Twist (write) → face-offs
 //       → standings → Encore callback → Encore (write) → final ballot → awards.
 const crypto = require('crypto');
+const words = require('./wordfilter');
 const fs = require('fs');
 const path = require('path');
 
@@ -437,6 +438,7 @@ setInterval(tick, 250).unref();
 // ---------------------------------------------------------------- actions
 function act(m) {
   const type = String(m.t || '');
+  if ((type === 'create' || type === 'join' || type === 'profile') && m.name && words.isBad(m.name)) return { error: words.MSG };
   if (type === 'create') {
     const code = newCode(); if (!code) return { error: 'Server is busy. Try again.' };
     const g = { code, v: 1, touched: now(), players: {}, seats: [], host: null, phase: 'lobby', phaseEnd: null, match: null, paused: null,

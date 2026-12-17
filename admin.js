@@ -3,6 +3,16 @@ const accounts = require('./accounts');
 const { db, q } = accounts;
 const err = msg => ({ error: msg });
 
+// The announcement is read by every page (through /api/config), so keep it cached for a bit.
+const announcementCache = { at: 0, value: null };
+async function announcement() {
+  if (!accounts.enabled) return null;
+  if (Date.now() - announcementCache.at < 30e3) return announcementCache.value;
+  announcementCache.at = Date.now();
+  try { const [row] = await db('site_settings?select=value&key=eq.announcement'); announcementCache.value = row && row.value || null; } catch (e) {}
+  return announcementCache.value;
+}
+
 async function isAdmin(user) {
   if (!user || !accounts.enabled) return false;
   const [row] = await db('profiles?select=is_admin,banned&id=eq.' + q(user.id));
@@ -86,6 +96,47 @@ async function handle(op, body, user, rooms) {
       return { ok: true };
     }
 
+    // ---- Far Out word bank: add answers players typed that weren't on the list ----
+    case 'addAnswer': {
+      const prompt = String(body.prompt || '').slice(0, 300), answer = String(body.answer || '').replace(/\s+/g, ' ').trim().slice(0, 60), tier = body.tier | 0;
+      if (!prompt || !answer || tier < 0 || tier > 5) return err('Pick a rarity first.');
+      await db('far_out_extra', { method: 'POST', prefer: 'return=minimal', body: { prompt, answer, tier } }).catch(e => { if (e.status !== 409) throw e; });
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map(Number).filter(Number.isFinite).slice(0, 500);
+      if (ids.length) await db('far_out_missed?id=in.(' + ids.join(',') + ')', { method: 'DELETE', prefer: 'return=minimal' });
+      require('./farout').reloadExtras();
+      return { ok: true };
+    }
+    case 'extras': return { extras: await db('far_out_extra?select=id,prompt,answer,tier,created_at&order=created_at.desc&limit=500') };
+    case 'removeAnswer': {
+      await db('far_out_extra?id=eq.' + (body.id | 0), { method: 'DELETE', prefer: 'return=minimal' });
+      require('./farout').reloadExtras(); return { ok: true };
+    }
+
+    // ---- site-wide announcement banner ----
+    case 'announce': {
+      const text = String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      await db('site_settings?on_conflict=key', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+        body: { key: 'announcement', value: text ? { text, id: Date.now().toString(36) } : null, updated_at: new Date().toISOString() } });
+      announcementCache.at = 0;
+      return { ok: true };
+    }
+
+    // ---- activity stats ----
+    case 'stats': {
+      const since = new Date(Date.now() - 14 * 864e5).toISOString(), week = Date.now() - 7 * 864e5;
+      const [res, profs] = await Promise.all([
+        db('game_results?select=game,at,user_id&at=gte.' + since + '&limit=50000'),
+        db('profiles?select=created_at&limit=50000'),
+      ]);
+      const byDay = {}, byGame = {}, players = new Set();
+      const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      for (const r of res) { const d = day(r.at); byDay[d] = (byDay[d] || 0) + 1; if (Date.parse(r.at) >= week) { byGame[r.game] = (byGame[r.game] || 0) + 1; players.add(r.user_id); } }
+      const days = []; for (let i = 13; i >= 0; i--) { const d = day(Date.now() - i * 864e5); days.push({ day: d, games: byDay[d] || 0 }); }
+      const open = Object.fromEntries(Object.entries(rooms).map(([k, m]) => [k, m.size]));
+      return { accounts: profs.length, newThisWeek: profs.filter(p => Date.parse(p.created_at) >= week).length, activeThisWeek: players.size,
+        gamesThisWeek: byGame, days, openRooms: open };
+    }
+
     // ---- live game rooms ----
     case 'rooms': {
       const out = [], t = Date.now();
@@ -106,4 +157,4 @@ async function handle(op, body, user, rooms) {
   return err('Unknown request.');
 }
 
-module.exports = { handle, isAdmin };
+module.exports = { handle, isAdmin, announcement };

@@ -139,6 +139,7 @@ button.bub{cursor:pointer;line-height:1.2}
 @keyframes dots{0%{content:"."}33%{content:".."}66%{content:"…"}}
 .bob{animation:bob 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.bar i{width:var(--w)}}
+.sfx-btn{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:22px;border:3px solid #16182b;background:#fff;box-shadow:0 3px 0 #16182b;cursor:pointer}
 </style>
 </head>
 <body>
@@ -147,6 +148,7 @@ button.bub{cursor:pointer;line-height:1.2}
   <main id="app"><section class="card center"><h2>Loading<span class="dots"></span></h2></section></main>
 </div>
 <script src="/account.js"></script>
+<script src="/sfx.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -247,7 +249,22 @@ function keyOf(){ // rerender only when something visible changes; inputs keep f
   return JSON.stringify([S.v,S.phase,S.face&&S.face.stage,S.face&&S.face.idx,S.paused&&S.paused.canEnd,S.me.host,!!S.early]);
 }
 let lastMine='';
+// Sound effects on phase changes (everyone hears them; there's a mute button).
+let PS=null;
+function sounds(a,b){
+  if(!a||!window.SFX)return;
+  if(b.phase!==a.phase){
+    if(/^write/.test(b.phase))SFX.play('whoosh');
+    else if(/^face/.test(b.phase))SFX.play('open');
+    else if(/^stand/.test(b.phase))SFX.play('ding');
+    else if(b.phase==='awards')SFX.play('fanfare');
+  }
+  const f=b.face,g=a.face;
+  if(f&&(!g||g.idx!==f.idx||g.stage!==f.stage)){if(f.stage==='vote')SFX.play('pop');else if(f.stage==='result'||f.stage==='reveal')SFX.play('gain')}
+}
 function render(){
+  sounds(PS,S);PS=S;
+  if(window.SFX&&!document.querySelector('.sfx-btn'))SFX.button(document.body);
   header();
   // While you're typing an answer, only refresh the "ready" count (don't rebuild the page under your cursor).
   const ae=document.activeElement, typing=ae&&ae.matches&&ae.matches('input[data-mid],#enc');

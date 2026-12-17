@@ -3,6 +3,7 @@
 // Flow: Lobby → Draw (two secret titles each) → Auction (one lot at a time, secret tips, live bids, loans)
 //       → Reveal (every title and true value) → Final scores + awards → Play again.
 const crypto = require('crypto');
+const words = require('./wordfilter');
 
 // ---------------------------------------------------------------- titles and values
 // Each subject belongs to a category. Every match, the categories are shuffled into hot / warm / cool / cold,
@@ -324,6 +325,7 @@ setInterval(tick, 200).unref();
 // ---------------------------------------------------------------- actions
 function act(m) {
   const type = String(m.t || '');
+  if ((type === 'create' || type === 'join' || type === 'profile') && m.name && words.isBad(m.name)) return { error: words.MSG };
   if (type === 'create') {
     if (!clean(m.name, 18)) return { error: 'Type your name first.' };
     const code = newCode(); if (!code) return { error: 'Server is busy. Try again.' };
