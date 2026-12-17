@@ -104,7 +104,8 @@ function grade(pi, raw) {
     if (Math.abs(k.length - n.length) > max) continue;
     if (lev(n, k, max) <= max) { if (best !== ans) { count++; best = ans; } if (count > 1) return null; }
   }
-  return count === 1 ? best : null;
+  // Marked as a guess: the game asks the player to confirm it instead of scoring it right away.
+  return count === 1 ? { ...best, fuzzy: true } : null;
 }
 
 module.exports = { load, info: () => info, answers, grade };

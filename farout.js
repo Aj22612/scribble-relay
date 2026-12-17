@@ -251,6 +251,8 @@ async function handle(route, body, user) {
       const timedOut = late || !!body.timeout;
       const typed = String(body.answer || '').slice(0, 60);
       const ans = late ? null : grade(run.cur, typed);
+      // A typo match: don't score it yet. Put the corrected answer back in the box so they can confirm or change it.
+      if (ans && ans.fuzzy && !timedOut) return { retry: true, reason: 'confirm', suggest: ans.display, i: run.i, score: run.score };
       // Not on the list (or blank) and time is left: just say no and let them try again.
       if (!ans && !timedOut) {
         if (typed.trim()) logMissed(PROMPTS[run.cur].q, typed);

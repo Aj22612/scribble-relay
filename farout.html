@@ -383,7 +383,12 @@ async function send(timeout,passed){
   if(!G)return;
   if(!r||r.error){toast((r&&r.error)||'Lost connection.');G.busy=false;return home()}
   if(r.retry){ // not on the list: say no, keep the same prompt, the clock keeps going
-    G.busy=false;$('#send').disabled=false;inp.value='';inp.focus();
+    G.busy=false;$('#send').disabled=false;
+    if(r.reason==='confirm'){ // typo match: show the fix and wait for Enter (or an edit)
+      inp.value=r.suggest;inp.focus();inp.setSelectionRange(r.suggest.length,r.suggest.length);
+      msg('Did you mean “'+r.suggest+'”? Press Enter to send it, or change it.',true);ping(640);return;
+    }
+    inp.value='';inp.focus();
     msg(r.reason==='blank'?'Type an answer first!':'Not on our list. Try another!',true);
     const f=$('#f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');ping(190);
     return;
