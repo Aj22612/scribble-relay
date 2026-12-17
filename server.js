@@ -28,6 +28,10 @@ scamhammer.setResultHook(rows => accounts.recordResults('scamhammer', rows));
 // The logged-in account (if any) behind a game request. Clients can't set this themselves.
 const uidOf = req => { const u = accounts.enabled && accounts.userFromReq(req); return u ? u.id : null; };
 scamhammer.setTakenCheck(c => games.has(c) || jokejam.has(c));
+const PWA = {};
+for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+json', 'no-cache'], ['sw.js', 'text/javascript', 'no-cache'], ['offline.html', 'text/html; charset=utf-8', 'no-cache'],
+  ['icon-192.png', 'image/png', 'public, max-age=604800'], ['icon-512.png', 'image/png', 'public, max-age=604800'], ['icon-maskable-512.png', 'image/png', 'public, max-age=604800'], ['apple-touch-icon.png', 'image/png', 'public, max-age=604800']])
+  if (fs.existsSync(path.join(__dirname, f))) PWA['/' + f] = { type, cache, body: fs.readFileSync(path.join(__dirname, f)) };
 const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFileSync(path.join(__dirname, 'favicon.svg')) : null;
 // Static files served as-is (scripts and images next to this file).
 const STATIC = { '/farout-scene.js': 'text/javascript', '/farout-sky.js': 'text/javascript', '/farout-actors.js': 'text/javascript', '/farout-atlas.png': 'image/png', '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/fo-rocket.webp': 'image/webp', '/fo-sat.webp': 'image/webp', '/fo-astro.webp': 'image/webp', '/fo-lander.webp': 'image/webp', '/fo-rover.webp': 'image/webp', '/fo-ufo.webp': 'image/webp', '/fo-crystal.webp': 'image/webp', '/fo-octo.webp': 'image/webp', '/fo-whale.webp': 'image/webp', '/fo-launch.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
@@ -275,6 +279,8 @@ http.createServer((req, res) => {
   }
   if (url.pathname === '/api/lookup') { const c = String(url.searchParams.get('code') || '').toUpperCase(); return json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : scamhammer.has(c) ? 'scam-hammer' : null }); }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
+  // Installable app (PWA) files
+  if (PWA[url.pathname]) { const f = PWA[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.cache, ...(url.pathname === '/sw.js' ? { 'service-worker-allowed': '/' } : {}) }); res.end(f.body); return; }
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }

@@ -183,4 +183,6 @@
     config: () => cfg,
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+  // Installable app: register the service worker (see /sw.js).
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
