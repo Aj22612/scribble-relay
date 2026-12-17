@@ -350,6 +350,7 @@ function lobbyPanel(el){
   const seated=S.players.filter(p=>p.seated),online=seated.filter(p=>p.online).length;
   el.innerHTML=`<div class="phone c"><p class="who">Lobby · Room ${esc(S.code)}</p><h2>${online} bidder${online===1?'':'s'} ready</h2>
     <div class="copy"><input value="${esc(link)}" readonly aria-label="Invite link" id="lnk"><button id="cpy">Copy link</button></div>
+    ${window.SA&&SA.user()?'<p style="margin:8px 0 0"><button id="invfr" class="mint" style="width:100%">👋 Invite friends</button></p>':''}
     <div class="plist">${S.players.map(p=>`<div class="${p.online?'':'off'}"><span class="em">${p.emoji}</span><span class="nm">${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="tag">HOST</span>':''}${p.waiting?'<span class="tag">NEXT GAME</span>':''}${me.host&&p.id!==me.id?`<button data-k="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
     ${me.host?`<p style="margin:12px 0 6px"><b>Drawing time</b> (for both paintings)</p><div class="seg" id="dt">${S.drawTimes.map((t,i)=>`<button data-i="${i}" aria-pressed="${S.settings.drawTime===i}">${t/60} min</button>`).join('')}</div>
       <p style="margin:14px 0 0"><button class="gold big" id="go" style="width:100%" ${online<S.min?'disabled':''}>${online<S.min?`Need ${S.min} players`:'Start the auction'}</button></p>`
@@ -357,6 +358,7 @@ function lobbyPanel(el){
     <p class="small muted" style="margin-top:12px">📺 Got a TV? Open <b>${esc(location.host)}/scam-hammer</b> on it and choose <b>Watch mode</b> with code <b>${esc(S.code)}</b>.</p>
     <p class="small muted">Everyone starts with ${$m(S.rules.start)}. Loans: get ${$m(S.rules.loan)}, repay ${$m(S.rules.loanCost)} at the end (max ${S.rules.maxLoans}).</p></div>`;
   $('#cpy').onclick=()=>{const i=$('#lnk');i.select();try{navigator.clipboard.writeText(i.value).then(()=>toast('Invite link copied!'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}};
+  const fr=$('#invfr');if(fr)fr.onclick=()=>SA.inviteFriends('scamhammer',S.code);
   $$('[data-k]').forEach(b=>b.onclick=()=>act({t:'kick',id:b.dataset.k}).then(poll));
   $$('#dt button').forEach(b=>b.onclick=()=>act({t:'settings',drawTime:+b.dataset.i}).then(poll));
   const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;const r=await act({t:'start'});if(r.error)toast(r.error);poll()};

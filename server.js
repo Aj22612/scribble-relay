@@ -21,6 +21,8 @@ const farout = require('./farout');
 const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
 const admin = require('./admin');
+const invites = require('./invites');
+invites.setRoomCheck((game, code) => (game === 'scribble' ? games : game === 'jokejam' ? jokejam._rooms : game === 'scamhammer' ? scamhammer._rooms : new Map()).has(code));
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
 jokejam.setResultHook && jokejam.setResultHook(rows => accounts.recordResults('jokejam', rows));
@@ -299,7 +301,7 @@ http.createServer((req, res) => {
     (async () => {
       let user = accounts.userFromReq(req);
       // Banned or deleted accounts act like guests (checked where something gets saved).
-      const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile'].includes(am[2]));
+      const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile', 'invites'].includes(am[2]));
       if (user && saving && !(await accounts.active(user))) user = null;
       const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
       if (am[1] === 'farout') return json(res, 200, await farout.handle(am[2], body, user));
@@ -317,6 +319,7 @@ http.createServer((req, res) => {
         case 'avatar': return json(res, 200, user ? await accounts.uploadAvatar(user, body) : { error: 'Not logged in.' });
         case 'noavatar': return json(res, 200, user ? await accounts.removeAvatar(user) : { error: 'Not logged in.' });
         case 'friends': return json(res, 200, user ? await accounts.friendsAction(user, body) : { error: 'Log in to add friends.' });
+        case 'invites': case 'inviteList': case 'invite': return json(res, 200, await invites.handle(am[2], body, user));
         case 'profile': return json(res, 200, await accounts.profile(user, req.method === 'GET' ? { username: url.searchParams.get('u') } : body));
       }
       json(res, 404, { error: 'Unknown request.' });

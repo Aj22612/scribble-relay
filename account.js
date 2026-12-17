@@ -39,6 +39,15 @@
   img.sa-av{object-fit:cover;background:#fff}
   .sa-menu a{font:800 16px Sniglet,system-ui,sans-serif;color:inherit;text-decoration:none;padding:8px 10px;border-radius:10px}
   .sa-menu a:hover,.sa-menu a:focus-visible{background:rgba(29,61,255,.12)}
+  .sa-inv{position:fixed;left:14px;bottom:14px;z-index:60;display:grid;gap:10px;max-width:min(360px,calc(100vw - 28px))}
+  .sa-inv>div{background:#fffdf7;color:#16182b;border:3px solid #16182b;border-radius:16px;box-shadow:0 6px 0 #16182b;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font:700 16px/1.35 Nunito,system-ui,sans-serif;animation:sa-in .3s ease}
+  @keyframes sa-in{from{transform:translateY(20px);opacity:0}}
+  .sa-inv b{font-weight:900}.sa-inv .sa-acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+  .sa-inv .sa-btn,.sa-fr .sa-btn{min-height:36px;font-size:15px;padding:2px 12px;box-shadow:0 3px 0 #16182b}
+  .sa-fr{display:grid;gap:8px;margin:0;padding:0;list-style:none;max-height:50vh;overflow:auto}
+  .sa-fr li{display:flex;align-items:center;gap:10px;border:2px solid #16182b;border-radius:12px;padding:6px 10px;background:#fff}
+  .sa-fr .nm{flex:1;font:800 16px Nunito,system-ui,sans-serif}.sa-fr small{display:block;font-size:13px;opacity:.7}
+  .sa-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2bb24c;margin-right:4px}
   .sa-badge{background:#e63946;color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:4px}`;
   document.head.appendChild(css);
 
@@ -162,7 +171,49 @@
     };
   }
 
+  // ---- game invites from friends: a card pops up on any page ----
+  const shownInv = new Set();
+  async function checkInvites(dismiss) {
+    if (!user || !cfg.accounts || document.hidden) return;
+    let d; try { d = await api('/api/auth/invites', dismiss ? { dismiss } : {}); } catch (e) { return; }
+    if (!d || !d.invites) return;
+    let box = document.querySelector('.sa-inv');
+    for (const i of d.invites) {
+      if (shownInv.has(i.id)) continue;
+      shownInv.add(i.id);
+      if (!box) { box = document.createElement('div'); box.className = 'sa-inv'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+      const card = document.createElement('div');
+      card.innerHTML = `${avatarHtml(i.from, 40)}<span><b>${esc(i.from.name)}</b> invited you to <b>${esc(i.gameName)}</b><br><small>Room ${esc(i.code)}</small></span>
+        <div class="sa-acts"><button class="sa-btn" data-x>Dismiss</button><button class="sa-btn sa-go" style="width:auto" data-j>Join</button></div>`;
+      card.querySelector('[data-x]').onclick = () => { card.remove(); checkInvites(i.id); };
+      card.querySelector('[data-j]').onclick = () => { api('/api/auth/invites', { dismiss: i.id }).catch(() => {}); location.href = i.url; };
+      box.appendChild(card);
+      try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+    }
+  }
+  setInterval(() => checkInvites(), 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkInvites(); });
+
+  // Lobbies call SA.inviteFriends('jokejam', 'ABCD') to pick friends to invite.
+  async function inviteFriends(game, code) {
+    if (!user) { openLogin(); return; }
+    const { ov, close } = modal(`<div class="sa-row"><h2>Invite friends</h2><button class="sa-btn" id="sa-x" aria-label="Close">✕</button></div><div id="sa-fl">Loading…</div>`);
+    ov.querySelector('#sa-x').onclick = close;
+    const d = await api('/api/auth/inviteList', {}).catch(() => ({ error: 'Could not reach the server.' }));
+    const fl = ov.querySelector('#sa-fl');
+    if (d.error) { fl.textContent = d.error; return; }
+    if (!d.friends.length) { fl.innerHTML = `<p style="margin:0">You haven’t added any friends yet. Add them by username on <a href="/profile#friends">your profile</a>.</p>`; return; }
+    fl.innerHTML = `<p class="sa-note" style="margin:0 0 8px">They get a pop-up to join room <b>${esc(code)}</b> if they have Squad Arcade open.</p><ul class="sa-fr">${d.friends.map(f => `<li>${avatarHtml(f, 36)}<span class="nm">${esc(f.name)}<small>${f.online ? '<span class="sa-dot"></span>Online now' : '@' + esc(f.username)}</small></span><button class="sa-btn sa-go" style="width:auto" data-u="${esc(f.username)}">Invite</button></li>`).join('')}</ul><p class="sa-err" id="sa-ie" role="alert"></p>`;
+    fl.querySelectorAll('[data-u]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      const r = await api('/api/auth/invite', { game, code, username: b.dataset.u }).catch(() => ({ error: 'Could not reach the server.' }));
+      if (r.error) { fl.querySelector('#sa-ie').textContent = r.error; b.disabled = false; return; }
+      b.textContent = 'Sent ✓'; b.classList.remove('sa-go');
+    });
+  }
+
   window.SA = {
+    inviteFriends,
     user: () => user,
     avatar: avatarHtml,
     // Pages that change the account (profile page) hand back the fresh user here.
@@ -177,6 +228,7 @@
       if (!cfg.accounts && user) setSession(null);
       render();
       // Refresh the saved name, and drop a session the server no longer accepts.
+      setTimeout(() => checkInvites(), 1500);
       if (cfg.accounts && token()) api('/api/auth/me').then(d => { if (d.error) setSession(null); else { user = d.user; ls.set('sa-user', JSON.stringify(user)); render(); listeners.forEach(f => f(user)); if (user.needsUsername) askUsername(); } }).catch(() => {});
       return cfg;
     }),

@@ -276,7 +276,7 @@ function lobby(){
   else if(n<S.min)why=`Waiting for players to reconnect.`;
   const banks=selBanks(), counts=customCounts();
   return `<section class="card center">
-    <div class="row" style="justify-content:center"><span class="disp" style="font-size:24px">INVITE CODE:</span><span class="code">${esc(S.code)}</span><button id="copy">Copy invite link</button></div>
+    <div class="row" style="justify-content:center"><span class="disp" style="font-size:24px">INVITE CODE:</span><span class="code">${esc(S.code)}</span><button id="copy">Copy invite link</button>${window.SA&&SA.user()?'<button id="invfr">👋 Invite friends</button>':''}</div>
     <div class="roster">${seats.map(p=>`<div class="pl">${p.host?'<span class="crown" title="Host">👑</span>':''}<div class="av ${p.online?'':'off'}">${p.emoji}</div><span class="nm" title="${esc(p.name)}">${esc(p.name)}${p.id===me.id?' (you)':''}</span>${me.host&&p.id!==me.id?`<button class="x" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}</div>`).join('')}
       ${Array.from({length:Math.max(0,S.max-seats.length)}).slice(0,3).map(()=>`<div class="pl muted"><div class="av" style="background:#fff;font-size:30px">＋</div><span class="nm">Open seat</span></div>`).join('')}</div>
     <p class="small">${seats.length} of ${S.max} seats${S.audienceCount?` • ${S.audienceCount} watching`:''}</p>
@@ -297,6 +297,7 @@ function lobby(){
   </div></section>`:''}`;
 }
 wire.lobby=()=>{
+  const fr=$('#invfr');if(fr)fr.onclick=()=>SA.inviteFriends('jokejam',S.code);
   const c=$('#copy');if(c)c.onclick=async()=>{const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();try{await navigator.clipboard.writeText(link);toast('Invite link copied!')}catch(e){prompt('Copy this link:',link)}};
   $$('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))act({t:'kick',pid:b.dataset.kick})});
   $$('[data-consent]').forEach(b=>b.onclick=()=>act({t:'profile',consent:b.dataset.consent==='1'}).then(poll));

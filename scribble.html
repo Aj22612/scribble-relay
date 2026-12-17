@@ -747,7 +747,7 @@ function lobbyView(){
    <section class="card">
     <div class="row" style="justify-content:space-between"><span class="pill">Lobby code</span><button id="leave">Leave</button></div>
     <div class="sticky" aria-label="Lobby code ${esc(O.code)}">${esc(O.code)}</div>
-    <div class="row" style="margin:0 0 8px"><button class="blue" id="invite">Copy invite link</button><span class="muted" id="invmsg" style="font-size:16px"></span></div>
+    <div class="row" style="margin:0 0 8px"><button class="blue" id="invite">Copy invite link</button>${window.SA&&SA.user()?'<button id="invfr">👋 Invite friends</button>':''}<span class="muted" id="invmsg" style="font-size:16px"></span></div>
     <p class="muted" style="margin:0">Send the link, or have friends type the code on the home page.</p>
     <ul class="players">${ps.map(p=>`<li class="${p.id===myId&&!g.anon?'me':''}">${av(p.name,p.id,g.anon)}${g.anon?'Hidden':esc(p.name)+(p.id===g.host?' (host)':'')+(p.id===myId?' · you':'')}${h&&p.id!==myId?`<button data-kick="${esc(p.id)}" aria-label="Remove a player">✕</button>`:''}</li>`).join('')}</ul>
     <p class="muted" style="margin:0 0 6px">${n} of ${MAX} players${n<MIN?' · need at least '+MIN:''}${n>=MIN&&n<4?' · more is funnier':''}</p>
@@ -763,6 +763,7 @@ function lobbyView(){
     <ol class="how"><li><b>1</b>Everyone writes a secret prompt.</li><li><b>2</b>Prompts are shuffled out. Nobody gets their own.</li><li><b>3</b>Draw the prompt you got.</li><li><b>4</b>Guess the drawing you're handed.</li><li><b>5</b>The host reveals every chain for everyone.</li></ol>
    </section></div>`;
   $('#leave').onclick=()=>{ls.set('sr-last','');home()};
+  {const fr=document.getElementById('invfr');if(fr)fr.onclick=()=>SA.inviteFriends('scribble',O.code);}
   $('#invite').onclick=()=>{
     const link=location.origin+'/scribble-relay?join='+O.code.toLowerCase();
     const done=ok=>{$('#invmsg').textContent=ok?'Copied! Paste it to your friends.':link};
