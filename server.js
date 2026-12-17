@@ -13,12 +13,18 @@ const PAGES = {
   '/joke-jam': ['jokejam.html'],
   '/scam-hammer': ['scamhammer.html'],
   '/privacy': ['privacy.html'],
+  '/profile': ['profile.html'],
 };
 const accounts = require('./accounts');
 const farout = require('./farout');
 const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
+// Finished matches report results for players who were logged in (stats + achievements on their profile).
+jokejam.setResultHook && jokejam.setResultHook(rows => accounts.recordResults('jokejam', rows));
+scamhammer.setResultHook(rows => accounts.recordResults('scamhammer', rows));
+// The logged-in account (if any) behind a game request. Clients can't set this themselves.
+const uidOf = req => { const u = accounts.enabled && accounts.userFromReq(req); return u ? u.id : null; };
 scamhammer.setTakenCheck(c => games.has(c) || jokejam.has(c));
 const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFileSync(path.join(__dirname, 'favicon.svg')) : null;
 // Static files served as-is (scripts and images next to this file).
@@ -87,6 +93,14 @@ function addEntry(g, key, e) { g.entries[key] = e; g.log.push({ key, e }); bump(
 const pub = g => ({ code: g.code, host: g.host, phase: g.phase, time: g.time, anon: g.anon, unmask: g.unmask, order: g.order,
   names: g.names, players: g.players, drawT: g.drawT, guessT: g.guessT, noTimer: g.noTimer, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
 
+// When a chain finishes, count it for every logged-in player in it (Scribble Relay has no winner).
+function recordScribble(g) {
+  const key = g.order.join() + '|' + (g.gen || 0);
+  if (g.recorded === key) return; g.recorded = key;
+  const n = g.order.length;
+  accounts.recordResults('scribble', g.order.filter(p => g.uids && g.uids[p]).map(p => ({ uid: g.uids[p], players: n }))).catch(() => {});
+}
+
 function act(m) {
   const id = clean(m.id, 40);
   if (!id) return { error: 'Missing player id.' };
@@ -95,6 +109,7 @@ function act(m) {
     if (!name) return { error: 'Type your name first.' };
     const g = makeGame(id, m.time, m.anon);
     g.players[id] = { name, t: Date.now() };
+    g.uids = {}; if (m._uid) g.uids[id] = m._uid;
     return { code: g.code };
   }
   const g = games.get(clean(m.code, 4).toUpperCase());
@@ -106,6 +121,7 @@ function act(m) {
     if (!name && !g.players[id]) return { error: 'Type your name first.' };
     if (!g.players[id]) g.players[id] = { name, t: Date.now() };
     else if (g.phase === 'lobby' && name) g.players[id].name = name;
+    if (m._uid) { g.uids = g.uids || {}; g.uids[id] = m._uid; }
     bump(g); return { code: g.code };
   }
   if (!g.players[id]) return { error: 'You are not in this lobby.' };
@@ -125,7 +141,7 @@ function act(m) {
       if (type === 'img' && (v.length > 1_500_000 || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))) return { error: 'Drawing was too big.' };
       addEntry(g, key, { by: id, name: g.names[id], type, v });
       fillKicked(g);
-      if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
+      if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); recordScribble(g); }
       return {};
     }
   }
@@ -194,7 +210,7 @@ function skipMissing(g) {
     addEntry(g, key, { by: p, name: g.names[p], type: 'text', v, skip: true });
   });
   fillKicked(g);
-  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
+  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); recordScribble(g); }
 }
 
 // Kicked players keep their seat so chains stay intact; their turns are filled in automatically.
@@ -213,7 +229,7 @@ function fillKicked(g) {
     });
     if (!added || curTurn(g) === T) break;
   }
-  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); }
+  if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); recordScribble(g); }
 }
 
 function poll(q) {
@@ -235,19 +251,19 @@ http.createServer((req, res) => {
   if (url.pathname === '/api/act' && req.method === 'POST') {
     let body = '', size = 0;
     req.on('data', c => { size += c.length; if (size > 2_000_000) { req.destroy(); return; } body += c; });
-    req.on('end', () => { let m; try { m = JSON.parse(body); } catch (e) { return json(res, 400, { error: 'Bad request.' }); } json(res, 200, act(m)); });
+    req.on('end', () => { let m; try { m = JSON.parse(body); } catch (e) { return json(res, 400, { error: 'Bad request.' }); } m._uid = uidOf(req); json(res, 200, act(m)); });
     return;
   }
   // Joke Jam
   if (url.pathname === '/api/jj/poll' && req.method === 'GET') return json(res, 200, jokejam.poll(url.searchParams));
   if (url.pathname === '/api/jj/act' && req.method === 'POST') {
-    readBody(req, 400000).then(m => json(res, 200, jokejam.act(m))).catch(() => json(res, 400, { error: 'Bad request.' }));
+    readBody(req, 400000).then(m => { m._uid = uidOf(req); json(res, 200, jokejam.act(m)); }).catch(() => json(res, 400, { error: 'Bad request.' }));
     return;
   }
   // Hub "Join a lobby": which game owns this code?
   if (url.pathname === '/api/sh/poll' && req.method === 'GET') return json(res, 200, scamhammer.poll(url.searchParams));
   if (url.pathname === '/api/sh/act' && req.method === 'POST') {
-    readBody(req, 600000).then(m => json(res, 200, scamhammer.act(m))).catch(() => json(res, 400, { error: 'Bad request.' }));
+    readBody(req, 600000).then(m => { m._uid = uidOf(req); json(res, 200, scamhammer.act(m)); }).catch(() => json(res, 400, { error: 'Bad request.' }));
     return;
   }
   if (url.pathname === '/api/sh/art' && req.method === 'GET') {
@@ -261,12 +277,20 @@ http.createServer((req, res) => {
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
   if (url.pathname === '/auth/callback') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(CALLBACK_PAGE); return; }
-  if (url.pathname === '/api/config') return json(res, 200, { accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null });
+  if (url.pathname === '/api/config') return json(res, 200, { accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null, pictures: accounts.picturesOn(), emojis: accounts.EMOJIS });
+  const avm = url.pathname.match(/^\/api\/avatar\/([0-9a-f-]{36})$/);
+  if (avm) {
+    accounts.avatarImage(avm[1]).then(a => {
+      if (!a) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
+      res.writeHead(200, { 'content-type': a.type, 'cache-control': 'public, max-age=31536000, immutable' }); res.end(a.body);
+    }).catch(() => { res.writeHead(500); res.end(); });
+    return;
+  }
   const am = url.pathname.match(/^\/api\/(auth|farout)\/([a-z]+)$/);
   if (am) {
     (async () => {
       const user = accounts.userFromReq(req);
-      const body = req.method === 'POST' ? await readBody(req, 20000) : {};
+      const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
       if (am[1] === 'farout') return json(res, 200, await farout.handle(am[2], body, user));
       if (!accounts.enabled) return json(res, 200, { error: 'Accounts aren\'t set up on this site yet.' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0];
@@ -276,12 +300,19 @@ http.createServer((req, res) => {
         case 'google': return json(res, 200, await accounts.google(body));
         case 'me': return json(res, 200, user ? await accounts.me(user) : { error: 'Not logged in.' });
         case 'rename': return json(res, 200, user ? await accounts.rename(user, body) : { error: 'Not logged in.' });
+        case 'username': return json(res, 200, user ? await accounts.setUsername(user, body) : { error: 'Not logged in.' });
+        case 'emoji': return json(res, 200, user ? await accounts.setEmoji(user, body) : { error: 'Not logged in.' });
+        case 'avatar': return json(res, 200, user ? await accounts.uploadAvatar(user, body) : { error: 'Not logged in.' });
+        case 'noavatar': return json(res, 200, user ? await accounts.removeAvatar(user) : { error: 'Not logged in.' });
+        case 'friends': return json(res, 200, user ? await accounts.friendsAction(user, body) : { error: 'Log in to add friends.' });
+        case 'profile': return json(res, 200, await accounts.profile(user, req.method === 'GET' ? { username: url.searchParams.get('u') } : body));
       }
       json(res, 404, { error: 'Unknown request.' });
     })().catch(e => { console.error(e); json(res, 500, { error: 'Something went wrong on the server. Try again.' }); });
     return;
   }
-  const route = url.pathname.replace(/\/+$/, '') || '/';
+  let route = url.pathname.replace(/\/+$/, '') || '/';
+  if (/^\/u\/[A-Za-z0-9_]{3,20}$/.test(route)) route = '/profile';
   const page = PAGE_CACHE[route];
   if (!page) { res.writeHead(302, { location: '/' }); res.end(); return; }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });

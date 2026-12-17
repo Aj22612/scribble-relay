@@ -54,6 +54,7 @@ const tok = () => crypto.randomBytes(12).toString('hex');
 const nm = (g, id) => (g.players[id] ? g.players[id].name : 'Someone');
 const money = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 
+let resultHook = null; // server.js: saves results for logged-in players
 let isTakenElsewhere = () => false;
 function newCode() {
   for (let n = 0; n < 500; n++) {
@@ -247,6 +248,16 @@ function finishMatch(g, why) {
   if (worst) A.push({ key: 'worst', title: 'Worst Investment', who: nm(g, worst.l.owner), text: `Paid ${money(worst.l.price)} for “${worst.l.title}”, worth ${money(worst.l.value)}.`, lot: worst.l.id });
   if (steal) A.push({ key: 'steal', title: 'Steal of the Night', who: nm(g, steal.l.owner), text: `Got “${steal.l.title}” for ${money(steal.l.price)}. It was worth ${money(steal.l.value)}.`, lot: steal.l.id });
   if (debtor) A.push({ key: 'loan', title: 'Loan Shark Bait', who: debtor.name, text: `Took ${debtor.loans} loan${debtor.loans > 1 ? 's' : ''} and owes ${money(debtor.debt)}.` });
+  if (resultHook && !why) {
+    const rows = tot.map((x, i) => {
+      const p = g.players[x.id];
+      const scams = M.lots.filter(l => l.artist === x.id && !l.unsold && l.price).map(l => l.price - l.value);
+      const steals = M.lots.filter(l => l.owner === x.id && !l.unsold && l.price).map(l => l.value - l.price);
+      return { uid: p && p.uid, place: 1 + tot.filter(y => y.score > x.score).length, players: tot.length, score: x.score, won: i === 0 || x.score === tot[0].score,
+        detail: { bestScam: Math.max(0, ...scams), bestSteal: Math.max(0, ...steals), loans: x.loans } };
+    });
+    resultHook(rows).catch(() => {});
+  }
   M.awards = A; M.final = tot; M.endNote = why || null; M.line = tot[0] ? `${tot[0].name} leaves the richest. Congratulations, you magnificent swindler.` : '';
   setPhase(g, 'final', null);
 }
@@ -319,15 +330,17 @@ function act(m) {
     const g = { code, v: 1, touched: now(), players: {}, seats: [], host: null, phase: 'lobby', phaseEnd: null, match: null, paused: null, settings: { drawTime: 1 } };
     rooms.set(code, g);
     const p = addPlayer(g, m.name, m.emoji, false);
+    if (m._uid) p.uid = m._uid;
     return { code, id: p.id, token: p.token };
   }
   const g = rooms.get(String(m.code || '').toUpperCase());
   if (!g) return { error: 'That lobby doesn’t exist anymore. Check the code.' };
   if (type === 'join') {
-    if (m.token) { const p = Object.values(g.players).find(p => p.token === m.token); if (p && !p.kicked) { p.left = false; p.seen = now(); bump(g); return { code: g.code, id: p.id, token: p.token }; } }
+    if (m.token) { const p = Object.values(g.players).find(p => p.token === m.token); if (p && !p.kicked) { p.left = false; p.seen = now(); if (m._uid && !p.watcher) p.uid = m._uid; bump(g); return { code: g.code, id: p.id, token: p.token }; } }
     if (!m.watch && !clean(m.name, 18)) return { error: 'Type your name first.' };
     if (Object.keys(g.players).length > 60) return { error: 'This room is full.' };
     const p = addPlayer(g, m.watch ? (clean(m.name, 18) || 'TV') : m.name, m.emoji, !!m.watch);
+    if (m._uid && !m.watch) p.uid = m._uid;
     return { code: g.code, id: p.id, token: p.token };
   }
   const me = Object.values(g.players).find(p => p.token === m.token);
@@ -457,6 +470,7 @@ function art(q) {
 }
 
 module.exports = {
+  setResultHook: fn => { resultHook = fn; },
   act, poll, art, has: code => rooms.has(String(code || '').toUpperCase()),
   setTakenCheck: fn => { isTakenElsewhere = fn; },
   _rooms: rooms, _cats: CATS, _makeTitle: makeTitle,

@@ -205,6 +205,14 @@ body.flying header.site,body.flying #app{display:none}
 #summary .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 #summary .row button{padding:12px 16px}
 .gr{font:10px p,monospace}
+.bav{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;object-fit:cover;background:#1d2a55;border:1px solid #ffffff55;font-size:14px;vertical-align:middle;margin-right:6px}
+.boards a{color:inherit;text-decoration:none}.boards a:hover{text-decoration:underline}
+.btabs{display:flex;gap:8px;justify-content:center;margin:18px 0 -4px}
+.btabs button{min-height:38px;padding:4px 16px;font-size:16px;background:#1a1f4a;color:#e9ecff;border:2px solid #6b74c9;box-shadow:none;border-radius:99px}
+.btabs button[aria-selected=true]{background:#ffd23f;color:#16182b;border-color:#ffd23f}
+#summary .unl{display:grid;gap:6px;margin:10px 0}
+#summary .unl div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;background:#67efe522;border:1px solid #67efe599;border-radius:6px;padding:8px 12px}
+#summary .unl span{grid-row:span 2;font-size:26px}#summary .unl small{color:#c9dced}
 @media(max-width:600px){#summary{padding:16px 14px;top:auto;bottom:2vh;transform:translateX(-50%);max-height:80vh}#summary table,#summary tbody{display:block}#summary tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 0;border-bottom:1px solid #91c9ec33}#summary td{border:0;padding:0}#summary td:first-child{grid-column:1/-1;color:#c9dced;font-size:14px}}
 @media(max-width:780px){#stats{padding:9px;gap:8px}#stats b{font-size:10px}#stats div+div{padding-left:8px}#hud small{font-size:10px;letter-spacing:1px}#strip{padding:9px 10px}#segments{gap:4px}#segments i{width:10px;height:9px}#dock{width:90vw;padding:16px}#track{bottom:34%}#seclabel{top:calc(4vh + 68px)}#hud nav button{padding:8px;height:36px}#sound{width:36px}#secname{font-size:10px}}
 @media(max-width:540px){#stats div+div{display:none}#hud .hdr{gap:5px}#stats{padding:10px 7px}#stats b{font-size:9px}#hud nav{gap:4px}#hud nav button{font-size:8px;padding:6px}#dock{width:94vw;bottom:3.5%;padding:15px 12px}#hud button,#hud .primary{padding:10px 8px;font-size:9px}#answer{padding:11px 8px}#answer::placeholder{font-size:14px}#hud form{gap:6px}#bar{width:60px}#message{font-size:13px}#lift{font-size:9px}#dist{font-size:10px}#track{width:70px}}
@@ -306,7 +314,10 @@ async function home(){
   const guestDaily=ls.get('fo-daily-'+day,null);
   const played=me&&status.accounts?status.played:guestDaily;
   const best=me&&status.accounts?(status.best||0):ls.get('fo-best',0);
-  const board=(rows,key)=>rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${me&&r.name===me.name?'me':''}"><span>${i+1}. ${esc(r.name)}</span><b>${r[key]}</b></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
+  const av=r=>r.avatar?`<img class="bav" src="${esc(r.avatar)}" alt="">`:`<span class="bav">${esc(r.emoji||(r.name||'?')[0].toUpperCase())}</span>`;
+  const who=r=>r.username?`<a href="/u/${esc(r.username)}">${esc(r.name)}</a>`:esc(r.name);
+  const board=(rows,key)=>rows&&rows.length?`<ol>${rows.map((r,i)=>`<li class="${r.me?'me':''}"><span>${i+1}. ${av(r)}${who(r)}</span><b>${r[key]}</b></li>`).join('')}</ol>`:'<p class="muted" style="margin:0">No scores yet. Be the first!</p>';
+  const fr=status.friendsDaily?1:0;
   document.body.classList.add('home-mode');
   app.innerHTML=`<section class="hero">
     <h1 class="logo">FAR OUT<span class="sp s1">✦</span><span class="sp s2">✦</span><span class="sp s3">✦</span></h1>
@@ -326,15 +337,22 @@ async function home(){
       <button class="pbtn c" id="unl">Play Unlimited</button>
     </section>
   </div>
-  ${status.accounts?`<div class="boards">
+  ${status.accounts?`${fr?`<div class="btabs" role="tablist"><button role="tab" data-b="all" aria-selected="${ls.get('fo-boards','all')!=='friends'}">Everyone</button><button role="tab" data-b="friends" aria-selected="${ls.get('fo-boards','all')==='friends'}">Friends</button></div>`:''}
+  <div class="boards" data-show="all" ${fr&&ls.get('fo-boards','all')==='friends'?'hidden':''}>
     <section class="neon y"><h3>TODAY'S TOP FLIGHTS</h3>${board(status.dailyBoard,'score')}</section>
     <section class="neon c"><h3>UNLIMITED ALL-TIME</h3>${board(status.bestBoard,'best')}</section>
+  </div>
+  ${fr?`<div class="boards" data-show="friends" ${ls.get('fo-boards','all')==='friends'?'':'hidden'}>
+    <section class="neon y"><h3>FRIENDS TODAY</h3>${board(status.friendsDaily,'score')}</section>
+    <section class="neon c"><h3>FRIENDS ALL-TIME</h3>${board(status.friendsBest,'best')}</section>
   </div>`:''}
+  ${me&&!fr?`<p class="how" style="text-align:center">🤝 <a href="/profile#friends">Add friends</a> to get a Friends leaderboard.</p>`:''}`:''}
   <p class="credits">Most prompts and answer lists come from <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a> (via the unofficial Krillion Answers dataset). Go play the real game! Far Out is a just-for-fun fan project for friends and is not affiliated with Krillion. Extra lists: Billboard Hot 100 charts, nflverse, PokeAPI and Minecraft data. <a href="/farout-credits.tsv" target="_blank" rel="noopener">Full source list</a>.</p>
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((n,i)=>`<span class="tier t${i}">${n} · ${PTS[i]}</span>`).join('')}</div>
   <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another, or pass. Every point flies you 1,000 km. Common answers nudge you up, rare ones blast you past whole sectors of the Long Signal. 350 points gets you halfway through the 13 zones, and a perfect 700 takes you to the top of Last Light. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
   $('.hero').prepend(sky);
+  document.querySelectorAll('.btabs [data-b]').forEach(b=>b.onclick=()=>{ls.set('fo-boards',b.dataset.b);document.querySelectorAll('.btabs [data-b]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.boards[data-show]').forEach(d=>d.hidden=d.dataset.show!==b.dataset.b)});
   const d=$('#daily');if(d)d.onclick=()=>start('daily');
   $('#unl').onclick=()=>start('unlimited');
 }
@@ -453,6 +471,7 @@ function finish(s){
     <p class="sub">${s.score} points · ${s.results.filter(r=>r.tier>=0).length} of ${s.results.length} answered</p>
     <table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span style="color:#8aa0b8">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span style="color:${TCOL[r.tier]}">${TIERS[r.tier].toUpperCase()}</span> +${r.pts}`:'<span style="color:#fa7386">+0</span>'}</td></tr>`).join('')}</tbody></table>
     ${saveNote?`<p class="note">${saveNote}</p>`:''}
+    ${(s.unlocked||[]).length?`<div class="unl">${s.unlocked.map(a=>`<div><span>${a.icon}</span><b>Achievement unlocked: ${esc(a.name)}</b><small>${esc(a.desc)}</small></div>`).join('')}</div>`:''}
     <div class="row"><button id="cp">COPY SCORE</button><button class="primary" id="again">${s.mode==='daily'?'PLAY UNLIMITED ↻':'FLY AGAIN ↻'}</button><button id="hm">MENU</button></div>`;
   markers();$('#count').textContent='FLIGHT COMPLETE';
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied! Paste it to your friends.'),()=>toast(share))}catch(e){toast(share)}};

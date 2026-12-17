@@ -34,6 +34,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const tok = () => crypto.randomBytes(12).toString('hex');
 const nm = (g, id) => (g.players[id] ? g.players[id].name : 'Someone');
 
+let resultHook = null; // server.js: saves results for logged-in players
 let isTakenElsewhere = () => false; // server.js tells us which codes Scribble Relay is using
 function newCode() {
   for (let n = 0; n < 500; n++) {
@@ -363,6 +364,10 @@ function toAwards(g) {
   g.match.awards = { winners: ids.filter(id => g.players[id].score === top && top > 0), comeback: climb > 0 ? { id: comeback, climb } : null,
     best: best ? { prompt: setupText(g, best), twist: best.card.twist, text: best.answers[best.result.winner[0]], author: best.result.winner[0] } : null };
   setPhase(g, 'awards', null);
+  if (resultHook && !g.match.endNote) {
+    const rank = rankMap(g), w = g.match.awards.winners;
+    resultHook(ids.filter(id => g.players[id].uid).map(id => ({ uid: g.players[id].uid, place: rank[id], players: ids.length, score: g.players[id].score, won: w.includes(id) }))).catch(() => {});
+  }
 }
 function endShow(g, why) { g.match.endNote = why; toAwards(g); }
 function resetToLobby(g) {
@@ -439,16 +444,18 @@ function act(m) {
       settings: { audience: false, relaxed: false, moderation: false, names: 'sometimes', lastNames: 'sometimes', mode: 'builtin', mix: 50 } };
     rooms.set(code, g);
     const p = addPlayer(g, m.name, m.emoji, false);
+    if (m._uid) p.uid = m._uid;
     return { code, id: p.id, token: p.token };
   }
   const g = rooms.get(String(m.code || '').toUpperCase());
   if (!g) return { error: 'That lobby doesn’t exist anymore. Check the code.' };
   if (type === 'join') {
     // rejoin with an existing seat
-    if (m.token) { const p = Object.values(g.players).find(p => p.token === m.token); if (p && !p.kicked) { p.left = false; p.seen = now(); bump(g); return { code: g.code, id: p.id, token: p.token }; } }
+    if (m.token) { const p = Object.values(g.players).find(p => p.token === m.token); if (p && !p.kicked) { p.left = false; p.seen = now(); if (m._uid && !p.watcher) p.uid = m._uid; bump(g); return { code: g.code, id: p.id, token: p.token }; } }
     if (!m.watch && !clean(m.name, 18)) return { error: 'Type your name first.' };
     if (Object.keys(g.players).length > 60) return { error: 'This room is full.' };
     const p = addPlayer(g, m.watch ? (clean(m.name, 18) || 'Viewer') : m.name, m.emoji, !!m.watch);
+    if (m._uid && !m.watch) p.uid = m._uid;
     if (m.watch) p.voter = !!m.vote;
     return { code: g.code, id: p.id, token: p.token };
   }
@@ -655,6 +662,7 @@ function poll(q) {
 }
 
 module.exports = {
+  setResultHook: fn => { resultHook = fn; },
   act, poll, has: code => rooms.has(String(code || '').toUpperCase()),
   setTakenCheck: fn => { isTakenElsewhere = fn; },
   _rooms: rooms, _builtCounts: () => ({ O: BUILT.O.length, T: BUILT.T.length, E: BUILT.E.length }),

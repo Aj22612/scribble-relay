@@ -236,6 +236,7 @@ canvas{width:100%;aspect-ratio:8/5;border:3px solid #16182b;border-radius:16px;b
 .chains button[aria-current=true]{background:var(--sun)}
 </style>
 
+<script src="/account.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -293,7 +294,7 @@ function home(msg){
   stopTimer();if(O){const c=O.code;O=null;stopPoll();api({t:'leave',code:c}).catch(()=>{})}
   {const b=document.getElementById('hmbtn');if(b)b.remove();const m=document.getElementById('hm');if(m)m.remove()}
   V.screen='home';V.key='';
-  const name=ls.get('sr-name','');
+  const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('sr-name','');
   const hashCode=inviteCode();
   const last=ls.get('sr-last','');
   const offMsg=online==='checking'?'<p class="note">Connecting<span class="dots"></span></p>'
@@ -597,7 +598,7 @@ function localReveal(){
 const myId=ls.get('sr-id','')||(()=>{const v=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('sr-id',v);return v})();
 let O=null,pollT=null,fails=0;
 async function api(m){
-  const r=await fetch('/api/act',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...m,id:myId,code:m.code||(O&&O.code)})});
+  const r=await fetch('/api/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...m,id:myId,code:m.code||(O&&O.code)})});
   const d=await r.json().catch(()=>({error:'Server error.'}));
   if(d.error)throw d.error;return d;
 }

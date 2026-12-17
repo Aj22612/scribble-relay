@@ -35,7 +35,11 @@
   .sa-menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--paper,#fffdf7);color:var(--ink,#16182b);border:3px solid #16182b;border-radius:16px;box-shadow:0 6px 0 #16182b;padding:8px;display:grid;gap:6px;min-width:200px;z-index:40}
   .sa-menu button{font:800 16px Sniglet,system-ui,sans-serif;text-align:left;background:transparent;border:0;color:inherit;padding:8px 10px;border-radius:10px;cursor:pointer}
   .sa-menu button:hover,.sa-menu button:focus-visible{background:rgba(29,61,255,.12)}
-  .sa-wrap{position:relative;display:inline-block}`;
+  .sa-wrap{position:relative;display:inline-block}
+  img.sa-av{object-fit:cover;background:#fff}
+  .sa-menu a{font:800 16px Sniglet,system-ui,sans-serif;color:inherit;text-decoration:none;padding:8px 10px;border-radius:10px}
+  .sa-menu a:hover,.sa-menu a:focus-visible{background:rgba(29,61,255,.12)}
+  .sa-badge{background:#e63946;color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:4px}`;
   document.head.appendChild(css);
 
   const token = () => ls.get('sa-session');
@@ -43,6 +47,7 @@
     if (d && d.token) { ls.set('sa-session', d.token); ls.set('sa-user', JSON.stringify(d.user)); user = d.user; }
     else { ls.set('sa-session', null); ls.set('sa-user', null); user = null; }
     render(); listeners.forEach(f => { try { f(user); } catch (e) {} });
+    if (user && user.needsUsername) askUsername();
   }
   async function api(path, body) {
     const h = { 'content-type': 'application/json' };
@@ -57,13 +62,13 @@
     if (!cfgReady) { el.innerHTML = ''; return; }
     if (!cfg.accounts) { el.innerHTML = ''; return; }
     if (!user) { el.innerHTML = '<button class="sa-btn" id="sa-open">Log in</button>'; el.querySelector('#sa-open').onclick = () => openLogin(); return; }
-    el.innerHTML = `<span class="sa-wrap"><button class="sa-btn" id="sa-me" aria-haspopup="true" aria-expanded="false"><span class="sa-av" aria-hidden="true">${esc((user.name || '?')[0].toUpperCase())}</span><span>${esc(user.name)}</span></button></span>`;
+    el.innerHTML = `<span class="sa-wrap"><button class="sa-btn" id="sa-me" aria-haspopup="true" aria-expanded="false">${avatarHtml(user)}<span>${esc(user.name)}</span></button></span>`;
     const b = el.querySelector('#sa-me');
     b.onclick = () => {
       const open = el.querySelector('.sa-menu');
       if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
       const m = document.createElement('div'); m.className = 'sa-menu';
-      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.google ? 'Signed in with Google' : 'Username: ' + esc(user.username || '')}</div><button id="sa-rn">Change display name</button><button id="sa-out">Log out</button>`;
+      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a><button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
       el.querySelector('.sa-wrap').appendChild(m); b.setAttribute('aria-expanded', 'true');
       m.querySelector('#sa-out').onclick = () => setSession(null);
       m.querySelector('#sa-rn').onclick = () => { m.remove(); openRename(); };
@@ -71,6 +76,32 @@
     };
   }
 
+  function avatarHtml(u, size) {
+    const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .55)}px"` : '';
+    if (u && u.avatar) return `<img class="sa-av" src="${esc(u.avatar)}" alt=""${st}>`;
+    return `<span class="sa-av" aria-hidden="true"${st}>${esc((u && u.emoji) || ((u && u.name) || '?')[0].toUpperCase())}</span>`;
+  }
+  // Google accounts are made without a username; this asks for one (unique) before anything else.
+  function askUsername() {
+    if (document.querySelector('#sa-un-ov')) return;
+    const { ov } = modal(`<h2>Pick a username</h2>
+      <p class="sa-note" style="opacity:1">Friends add you with this, and it’s in your profile link. 3–20 letters, numbers or _. You can’t change it later.</p>
+      <form id="sa-f" style="display:grid;gap:10px"><input class="sa-in" id="sa-u" placeholder="Username" maxlength="20" autocapitalize="off" spellcheck="false" autocomplete="username">
+      <p class="sa-err" id="sa-e" role="alert"></p><button class="sa-btn sa-go" id="sa-s">Save username</button></form>
+      <button class="sa-btn" id="sa-lo" style="justify-content:center">Log out instead</button>`);
+    ov.id = 'sa-un-ov'; ov.onclick = null; ov.onkeydown = null; // can't skip this step
+    const inp = ov.querySelector('#sa-u'); inp.focus();
+    inp.oninput = () => { inp.value = inp.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); };
+    ov.querySelector('#sa-lo').onclick = () => { ov.remove(); setSession(null); };
+    ov.querySelector('#sa-f').onsubmit = async e => {
+      e.preventDefault();
+      const s = ov.querySelector('#sa-s'), er = ov.querySelector('#sa-e'); s.disabled = true; er.textContent = '';
+      const d = await api('/api/auth/username', { username: inp.value }).catch(() => ({ error: 'Could not reach the server.' }));
+      s.disabled = false;
+      if (d.error) { er.textContent = d.error; return; }
+      ov.remove(); setSession(d);
+    };
+  }
   function modal(html) {
     const ov = document.createElement('div'); ov.className = 'sa-ov';
     ov.innerHTML = `<div class="sa-card" role="dialog" aria-modal="true">${html}</div>`;
@@ -133,6 +164,10 @@
 
   window.SA = {
     user: () => user,
+    avatar: avatarHtml,
+    // Pages that change the account (profile page) hand back the fresh user here.
+    update: u => { user = u; ls.set('sa-user', JSON.stringify(u)); render(); listeners.forEach(f => { try { f(user); } catch (e) {} }); },
+    setSession,
     token,
     api,
     login: openLogin,
@@ -142,7 +177,7 @@
       if (!cfg.accounts && user) setSession(null);
       render();
       // Refresh the saved name, and drop a session the server no longer accepts.
-      if (cfg.accounts && token()) api('/api/auth/me').then(d => { if (d.error) setSession(null); else { user = d.user; ls.set('sa-user', JSON.stringify(user)); render(); listeners.forEach(f => f(user)); } }).catch(() => {});
+      if (cfg.accounts && token()) api('/api/auth/me').then(d => { if (d.error) setSession(null); else { user = d.user; ls.set('sa-user', JSON.stringify(user)); render(); listeners.forEach(f => f(user)); if (user.needsUsername) askUsername(); } }).catch(() => {});
       return cfg;
     }),
     config: () => cfg,

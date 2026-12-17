@@ -204,11 +204,20 @@ async function handle(route, body, user) {
     case 'status': {
       const day = today(), out = { day, accounts: accounts.enabled, count: DAILY_COUNT, seconds: SECONDS };
       if (accounts.enabled) {
-        const [daily, best] = await Promise.all([
-          accounts.db('far_out_daily?select=name,score&day=eq.' + day + '&order=score.desc&limit=10'),
-          accounts.db('far_out_best?select=name,best&order=best.desc&limit=10'),
+        const fids = user ? await accounts.friendIds(user.id) : [];
+        const circle = user ? [user.id, ...fids] : [];
+        const inList = '&user_id=in.(' + circle.map(accounts.q).join(',') + ')';
+        const [daily, best, fDaily, fBest] = await Promise.all([
+          accounts.db('far_out_daily?select=user_id,name,score&day=eq.' + day + '&order=score.desc&limit=10'),
+          accounts.db('far_out_best?select=user_id,name,best&order=best.desc&limit=10'),
+          fids.length ? accounts.db('far_out_daily?select=user_id,name,score&day=eq.' + day + inList + '&order=score.desc&limit=20') : [],
+          fids.length ? accounts.db('far_out_best?select=user_id,name,best' + inList + '&order=best.desc&limit=20') : [],
         ]);
-        out.dailyBoard = daily; out.bestBoard = best;
+        // Add each player's current name, username and avatar so boards can show pictures and link to profiles.
+        const c = await accounts.cards([...daily, ...best, ...fDaily, ...fBest].map(r => r.user_id));
+        const dress = rows => rows.map(r => ({ ...(c[r.user_id] || { name: r.name }), score: r.score, best: r.best, me: !!(user && r.user_id === user.id) }));
+        out.dailyBoard = dress(daily); out.bestBoard = dress(best);
+        if (fids.length) { out.friendsDaily = dress(fDaily); out.friendsBest = dress(fBest); }
         if (user) {
           const [mine, myBest] = await Promise.all([dailyRow(user, day), accounts.db('far_out_best?select=best&user_id=eq.' + accounts.q(user.id))]);
           out.played = mine ? { score: mine.score, answers: mine.answers } : null;
@@ -310,6 +319,10 @@ async function finish(run) {
     out.best = Math.max(cur ? cur.best : 0, run.mode === 'unlimited' ? run.score : 0);
   } catch (e) {
     if (e.status === 409) out.already = true; else { console.error('Far Out save failed', e.message); out.saveError = true; }
+  }
+  if (!out.already) {
+    const got = await accounts.recordResults('farout', [{ uid: run.user.id, score: run.score, detail: { mode: run.mode, tiers: out.results.map(r => r.tier) } }]).catch(() => ({}));
+    out.unlocked = got[run.user.id] || [];
   }
   return out;
 }

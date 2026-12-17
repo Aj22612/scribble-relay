@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · Squad Arcade</title>
+<meta name="description" content="Squad Arcade player profile: stats, achievements and friends.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#ff5a3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Sniglet:wght@400;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ff5a3c;--paper:#fffdf7;--ink:#16182b;--sun:#ffd23f;--blue:#1d3dff;--muted:#4a4e66;--chip:#efeaff;--mint:#a9f5c2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:700 17px/1.5 Nunito,system-ui,sans-serif;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 1.5px,transparent 0);background-size:26px 26px}
+h1,h2,h3,button,.btn{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-weight:400}
+a{color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:17px;min-height:44px;padding:6px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);text-decoration:none}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.go{background:var(--sun)}.small-btn{min-height:34px;font-size:14px;padding:2px 10px;box-shadow:0 2px 0 var(--ink)}
+input{font:800 17px Nunito,system-ui,sans-serif;padding:9px 12px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);min-height:46px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px}
+.top .back{font:400 20px "Lilita One",sans-serif;color:#fff;text-decoration:none;text-shadow:0 2px 0 var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:0 20px 50px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:20px}
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;justify-items:center}}
+.pic{width:120px;height:120px;border-radius:50%;border:4px solid var(--ink);background:var(--blue);color:#fff;display:grid;place-items:center;font:400 60px "Lilita One",sans-serif;overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.hero h1{margin:0;font-size:clamp(34px,5vw,50px);line-height:1}
+.hero .un{color:var(--muted);font-size:18px}
+.hero .meta{color:var(--muted);font-size:15px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat h3{margin:0 0 6px;font-size:21px}
+.stat .big{font:400 36px "Lilita One",sans-serif;line-height:1}
+.stat .row{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);border-top:2px dashed #16182b22;padding-top:4px;margin-top:4px}
+.stat .row b{color:var(--ink)}
+.stat.fo{background:#1b1f4a;color:#fff}.stat.fo .row{color:#c7ccf2;border-color:#ffffff33}.stat.fo .row b{color:#ffd23f}
+.stat.sr{background:#e8edff}.stat.jj{background:#ffe0ef}.stat.sh{background:#fff1c2}
+h2.sec{color:#fff;font-size:30px;margin:30px 0 10px;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 4px 0 var(--ink)}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ach div{display:grid;grid-template-columns:44px 1fr;gap:0 10px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px 10px;box-shadow:0 4px 0 var(--ink)}
+.ach div.no{background:#ffffffaa;border-style:dashed;box-shadow:none;opacity:.75}
+.ach div.no span{filter:grayscale(1);opacity:.45}
+.ach span{grid-row:span 2;font-size:32px;text-align:center}
+.ach b{font:400 17px "Lilita One",sans-serif}.ach small{font-size:13px;color:var(--muted);line-height:1.3}
+.recent{display:grid;gap:6px}
+.recent div{display:flex;justify-content:space-between;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 12px;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.plist{display:grid;gap:8px;margin-top:8px}
+.plist div{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 10px}
+.plist .nm{flex:1}.plist .nm a{text-decoration:none;font-weight:900}.plist .nm small{display:block;color:var(--muted);font-size:13px}
+.mini{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px;overflow:hidden;flex:none}
+.mini img{width:100%;height:100%;object-fit:cover}
+.err{color:#c1121f;min-height:1.2em;margin:6px 0 0;font-size:15px}.ok{color:#11793a}
+.emojis{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.emojis button{width:42px;min-height:40px;padding:0;font-size:22px;box-shadow:none;border-width:2px}
+.emojis button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 3px var(--ink) inset}
+.muted{color:var(--muted)}
+.daily{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.daily span{background:#2b3170;border-radius:8px;padding:2px 8px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:90}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="/">← Squad Arcade</a><div id="sa-account"></div></div>
+<main id="app"><div class="card">Loading…</div></main>
+<script src="/account.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)};
+const pic=(u,cls)=>`<div class="${cls}">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc(u.emoji||(u.name||'?')[0].toUpperCase())}</div>`;
+const when=d=>{const s=(Date.now()-Date.parse(d))/1000;return s<3600?Math.max(1,Math.round(s/60))+'m ago':s<86400?Math.round(s/3600)+'h ago':s<86400*30?Math.round(s/86400)+'d ago':new Date(d).toLocaleDateString()};
+const money=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('en-US');
+const want=()=>{const m=location.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})$/);return m?m[1]:null};
+
+async function load(){
+  await SA.ready;
+  const cfg=SA.config();
+  if(!cfg.accounts){app.innerHTML='<div class="card"><h2>Accounts aren’t set up on this site.</h2></div>';return}
+  const u=want(),me=SA.user();
+  if(!u&&!me){app.innerHTML=`<div class="card" style="text-align:center"><h2 style="margin-top:0">Log in to see your profile</h2><p>Your stats, achievements and friends live here.</p><button class="go" id="li">Log in</button></div>`;$('#li').onclick=()=>SA.login();return}
+  const d=await SA.api('/api/auth/profile'+(u?'?u='+encodeURIComponent(u):'')).catch(()=>({error:'Could not reach the server.'}));
+  if(d.error){app.innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(d.error)}</h2><a class="btn" href="/">Back to the arcade</a></div>`;return}
+  render(d);
+}
+function render(d){
+  const U=d.user,self=d.relation==='self',S=d.stats;
+  document.title=U.name+' · Squad Arcade';
+  const rel={friends:'<button id="fr" data-op="remove" class="small-btn">✓ Friends</button>',outgoing:'<button id="fr" data-op="remove" class="small-btn">Request sent · Cancel</button>',incoming:'<button id="fr" data-op="accept" class="go">Accept friend request</button>',none:'<button id="fr" data-op="request" class="go">＋ Add friend</button>'}[d.relation]||'';
+  const got=d.achievements.filter(a=>a.at).length;
+  app.innerHTML=`<section class="card hero">${pic(U,'pic')}<div><h1>${esc(U.name)}</h1><div class="un">${U.username?'@'+esc(U.username):''}</div>
+      <div class="meta">${d.total} game${d.total===1?'':'s'} played · ${got}/${d.achievements.length} achievements · joined ${new Date(U.joined).toLocaleDateString(undefined,{month:'short',year:'numeric'})}</div></div>
+      <div>${self?'<button id="edit" class="go">Edit profile</button>':SA.user()?rel:''}</div></section>
+    <div id="editbox"></div>
+    <div class="grid">
+      <section class="card stat fo"><h3>🚀 Far Out</h3><div class="big">${S.farout.best??'—'}</div><small>best score</small>
+        <div class="row"><span>Flights</span><b>${S.farout.played}</b></div><div class="row"><span>Average</span><b>${S.farout.avg??'—'}</b></div>
+        ${d.daily.length?`<div class="row" style="display:block"><span>Recent Dailies</span><div class="daily">${d.daily.slice(0,7).map(x=>`<span title="${esc(x.day)}">${x.score}</span>`).join('')}</div></div>`:''}</section>
+      <section class="card stat sr"><h3>✏️ Scribble Relay</h3><div class="big">${S.scribble.played}</div><small>chains finished</small></section>
+      <section class="card stat jj"><h3>🎤 Joke Jam</h3><div class="big">${S.jokejam.wins}</div><small>wins</small>
+        <div class="row"><span>Shows</span><b>${S.jokejam.played}</b></div><div class="row"><span>Best score</span><b>${S.jokejam.best??'—'}</b></div></section>
+      <section class="card stat sh"><h3>🔨 Scam & Hammer</h3><div class="big">${S.scamhammer.wins}</div><small>wins</small>
+        <div class="row"><span>Auctions</span><b>${S.scamhammer.played}</b></div><div class="row"><span>Richest finish</span><b>${S.scamhammer.best!=null?money(S.scamhammer.best):'—'}</b></div></section>
+    </div>
+    <h2 class="sec">Achievements · ${got}/${d.achievements.length}</h2>
+    <div class="ach">${d.achievements.slice().sort((a,b)=>(!!b.at)-(!!a.at)).map(a=>`<div class="${a.at?'':'no'}" title="${a.at?'Unlocked '+new Date(a.at).toLocaleDateString():'Locked'}"><span>${a.icon}</span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></div>`).join('')}</div>
+    <div class="cols">
+      <section><h2 class="sec">Recent games</h2><div class="card recent">${d.recent.length?d.recent.map(r=>`<div><span>${esc(r.gameName)}${r.won?' 🏆':''}</span><span class="muted">${r.place&&r.players?`#${r.place} of ${r.players} · `:''}${r.score!=null?(r.game==='scamhammer'?money(r.score):r.score+' pts')+' · ':''}${when(r.at)}</span></div>`).join(''):'<p class="muted" style="margin:0">No games yet. Games count when you’re logged in.</p>'}</div></section>
+      ${self?`<section id="friends"><h2 class="sec">Friends</h2><div class="card" id="fbox">Loading…</div></section>`:''}
+    </div>`;
+  const fr=$('#fr');if(fr)fr.onclick=async()=>{fr.disabled=true;const r=await SA.api('/api/auth/friends',{op:fr.dataset.op,username:U.username});if(r.error)toast(r.error);else if(r.accepted||fr.dataset.op==='accept')toast('You’re friends now!');load()};
+  if(self){$('#edit').onclick=()=>editBox(U);friends();if(location.hash==='#friends')setTimeout(()=>$('#friends').scrollIntoView({behavior:'smooth'}),50)}
+}
+async function friends(){
+  const box=$('#fbox');if(!box)return;
+  const f=await SA.api('/api/auth/friends',{op:'list'}).catch(()=>({error:'Could not load friends.'}));
+  if(f.error){box.textContent=f.error;return}
+  const row=(u,btns)=>`<div>${pic(u,'mini')}<span class="nm"><a href="/u/${esc(u.username)}">${esc(u.name)}</a><small>@${esc(u.username)}</small></span>${btns}</div>`;
+  box.innerHTML=`<form id="af" style="display:flex;gap:8px"><input id="fu" placeholder="Friend’s username" maxlength="21" autocapitalize="off" spellcheck="false" aria-label="Friend’s username"><button class="go">Add</button></form><p class="err" id="fe" role="status"></p>
+    ${f.incoming.length?`<b>Friend requests</b><div class="plist">${f.incoming.map(u=>row(u,`<button class="small-btn go" data-a="accept" data-u="${esc(u.username)}">Accept</button><button class="small-btn" data-a="remove" data-u="${esc(u.username)}">Decline</button>`)).join('')}</div>`:''}
+    <b style="display:block;margin-top:10px">Friends (${f.friends.length})</b><div class="plist">${f.friends.length?f.friends.map(u=>row(u,`<button class="small-btn" data-a="remove" data-u="${esc(u.username)}" data-c="1">Remove</button>`)).join(''):'<p class="muted" style="margin:0">No friends yet. Add someone by their username. Friends show up on the Far Out Friends leaderboard.</p>'}</div>
+    ${f.outgoing.length?`<b style="display:block;margin-top:10px">Waiting for them</b><div class="plist">${f.outgoing.map(u=>row(u,`<button class="small-btn" data-a="remove" data-u="${esc(u.username)}">Cancel</button>`)).join('')}</div>`:''}`;
+  $('#af').onsubmit=async e=>{e.preventDefault();const v=$('#fu').value.trim();if(!v)return;$('#fe').textContent='';const r=await SA.api('/api/auth/friends',{op:'request',username:v});
+    if(r.error){$('#fe').className='err';$('#fe').textContent=r.error;return}$('#fu').value='';toast(r.accepted?'You’re friends now!':'Friend request sent!');friends()};
+  $$('#fbox [data-a]').forEach(b=>b.onclick=async()=>{if(b.dataset.c&&!confirm('Remove @'+b.dataset.u+' from your friends?'))return;b.disabled=true;const r=await SA.api('/api/auth/friends',{op:b.dataset.a,username:b.dataset.u});if(r.error)toast(r.error);friends()});
+}
+function editBox(U){
+  const box=$('#editbox');if(box.innerHTML){box.innerHTML='';return}
+  const cfg=SA.config(),me=SA.user();
+  box.innerHTML=`<section class="card" style="margin-top:16px"><h2 style="margin:0 0 8px">Edit profile</h2>
+    <div class="cols"><div>
+      <label for="dn"><b>Display name</b></label><form id="nf" style="display:flex;gap:8px;margin-top:4px"><input id="dn" maxlength="20" value="${esc(U.name)}"><button class="go">Save</button></form>
+      <p style="margin:14px 0 0"><b>Avatar emoji</b> <span class="muted" style="font-size:14px">(used when you don’t have a picture, and in games)</span></p>
+      <div class="emojis">${(cfg.emojis||[]).map(e=>`<button data-e="${e}" aria-pressed="${e===me.emoji}" aria-label="${e}">${e}</button>`).join('')}</div>
+    </div><div>
+      <b>Profile picture</b>
+      ${cfg.pictures?`<p class="muted" style="font-size:14px;margin:4px 0 8px">Pictures are checked automatically. Anything inappropriate gets blocked.</p>
+        <div style="display:flex;gap:12px;align-items:center">${pic(me,'pic')}<div style="display:grid;gap:8px"><label class="btn go" for="pf" style="cursor:pointer">Upload picture</label><input type="file" id="pf" accept="image/*" hidden>${me.avatar?'<button id="rm">Remove picture</button>':''}</div></div>`
+        :`<p class="muted" style="font-size:14px">Picture uploads aren’t turned on yet.</p>`}
+      <p class="err" id="pe" role="status"></p>
+    </div></div></section>`;
+  $('#nf').onsubmit=async e=>{e.preventDefault();const r=await SA.api('/api/auth/rename',{name:$('#dn').value});if(r.error){toast(r.error);return}SA.setSession(r);toast('Name saved!');load()};
+  $$('.emojis button').forEach(b=>b.onclick=async()=>{const pick=b.getAttribute('aria-pressed')==='true'?null:b.dataset.e;const r=await SA.api('/api/auth/emoji',{emoji:pick});if(r.error){toast(r.error);return}SA.update(r.user);$$('.emojis button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===pick));const hp=$('.hero .pic');if(hp)hp.outerHTML=pic(r.user,'pic')});
+  const pf=$('#pf');if(pf)pf.onchange=async()=>{
+    const f=pf.files[0];if(!f)return;const pe=$('#pe');pe.className='err';pe.textContent='Checking your picture…';
+    try{
+      const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+      // square crop from the middle, 256px
+      const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);
+      c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+      let data=c.toDataURL('image/webp',.82);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/jpeg',.82);
+      const r=await SA.api('/api/auth/avatar',{data});
+      if(r.error){pe.textContent=r.error;return}
+      pe.className='ok';pe.textContent='Picture saved!';SA.update(r.user);setTimeout(load,600);
+    }catch(e){pe.textContent='That file couldn’t be opened as a picture.'}
+  };
+  const rm=$('#rm');if(rm)rm.onclick=async()=>{const r=await SA.api('/api/auth/noavatar',{});if(r.error){toast(r.error);return}SA.update(r.user);load()};
+}
+let who=SA.user()&&SA.user().id;SA.onChange(u=>{const id=u&&u.id;if(id!==who){who=id;load()}});
+load();
+</script>
+</body>
+</html>
