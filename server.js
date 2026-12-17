@@ -27,6 +27,10 @@ STATIC['/drift.js'] = 'text/javascript';
 for (const f of ['art-jokejam.webp', 'jj-logo.webp', 'jj-berry.webp', 'jj-stage.webp']) STATIC['/' + f] = 'image/webp';
 STATIC['/jokejam-example-bank.csv'] = 'text/csv; charset=utf-8';
 for (const f of fs.readdirSync(__dirname)) if (/^drift-[a-z0-9-]+\.png$/.test(f)) STATIC['/' + f] = 'image/png';
+// Far Out "Long Signal" map (fo-*.webp art, pixel font, renderer) and Scam & Hammer art (sh-*.png/webp)
+const TYPES = { webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
+for (const f of fs.readdirSync(__dirname)) { const m = f.match(/^(?:fo|sh)-[a-z0-9-]+\.(webp|png|woff2|json)$/); if (m) STATIC['/' + f] = TYPES[m[1]]; }
+STATIC['/farout-skylane.js'] = 'text/javascript';
 for (const [route, type] of Object.entries(STATIC)) { const f = path.join(__dirname, route.slice(1)); if (fs.existsSync(f)) STATIC_CACHE[route] = { type, body: fs.readFileSync(f) }; else console.warn('Missing ' + route.slice(1)); }
 const ACCOUNT_JS = fs.existsSync(path.join(__dirname, 'account.js')) ? fs.readFileSync(path.join(__dirname, 'account.js')) : Buffer.from('');
 // After Google sign-in, Supabase sends people here with a token in the address; this page trades it for a Squad Arcade login.
@@ -241,7 +245,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/api/lookup') { const c = String(url.searchParams.get('code') || '').toUpperCase(); return json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : null }); }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
-  if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
+  if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
   if (url.pathname === '/auth/callback') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(CALLBACK_PAGE); return; }
   if (url.pathname === '/api/config') return json(res, 200, { accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null });

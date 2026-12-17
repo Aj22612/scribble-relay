@@ -235,7 +235,13 @@ async function handle(route, body, user) {
       run.cur = run.order[0];
       run.promptAt = Date.now();
       runs.set(run.id, run);
-      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', i: 0, total: DAILY_COUNT, seconds: SECONDS, strikes: STRIKES };
+      return { run: run.id, mode, prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', cat: PROMPTS[run.cur].cat || '', i: 0, total: DAILY_COUNT, seconds: SECONDS, strikes: STRIKES };
+    }
+    case 'ready': {
+      // The rocket flight and result screen sit between questions; start this question's clock now.
+      const run = runs.get(String(body.run || ''));
+      if (run && !run.done && run.waiting && (body.i | 0) === run.i) { run.waiting = false; run.promptAt = Date.now(); }
+      return { ok: true };
     }
     case 'answer': {
       const run = runs.get(String(body.run || ''));
@@ -264,7 +270,8 @@ async function handle(route, body, user) {
       else {
         run.cur = run.order[run.i];
         run.promptAt = Date.now();
-        res.next = { prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', i: run.i };
+        res.next = { prompt: PROMPTS[run.cur].q, hint: PROMPTS[run.cur].hint || '', cat: PROMPTS[run.cur].cat || '', i: run.i };
+        run.waiting = true; // the clock restarts when the player actually sees the question (see 'ready')
       }
       return res;
     }
