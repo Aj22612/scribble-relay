@@ -164,7 +164,7 @@ const SE_USER = process.env.SIGHTENGINE_USER || '', SE_SECRET = process.env.SIGH
 const picturesOn = () => enabled && !!(OPENAI_KEY || (SE_USER && SE_SECRET));
 async function moderate(dataUrl) {
   if (OPENAI_KEY) {
-    const r = await fetch('https://api.openai.com/v1/moderations', {
+    const r = await fetch(process.env.MODERATION_URL || 'https://api.openai.com/v1/moderations', {
       method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + OPENAI_KEY },
       body: JSON.stringify({ model: 'omni-moderation-latest', input: [{ type: 'image_url', image_url: { url: dataUrl } }] }),
     });
