@@ -1,0 +1,8 @@
+{
+  "name": "squad-arcade",
+  "productName": "Squad Arcade",
+  "version": "1.0.0",
+  "description": "Squad Arcade: party games for you and your friends",
+  "main": "main.js",
+  "author": "Squad Arcade"
+}
