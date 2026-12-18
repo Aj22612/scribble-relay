@@ -1,0 +1,13 @@
+{
+  "code": "1.0.1",
+  "minShell": "1.0.1",
+  "notes": "",
+  "files": {
+    "main.js": "6a08dcaa52cad62a4701f564403a93c52489fe2c8676c0f007f2a019f2bd6a91",
+    "preload.js": "ceb3a9b07fb6d553d44015cce6709a7f0a5452be74ac082f5b9b9c9e78274348",
+    "signin.html": "bcbeed3fb5cd6f13138c40d80a0f5753cc07a46e5a4eb1e8f145a9bf3fd72508",
+    "offline.html": "0b19769ae3dbdb1bb8f4b38d883a8735aa4db4d7d87a2ec78913728644fae5b1",
+    "version.json": "960f72d8b456537c091ad0746afb779e81700513cc8cbe3a1c9d82ae7de7c604",
+    "icon.ico": "87a8ad952a0a72d4fe6d935c9888efbbe10610c311206ecafa3c7e80624415e9"
+  }
+}

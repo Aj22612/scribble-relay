@@ -3,6 +3,6 @@
   "productName": "Squad Arcade",
   "version": "1.0.1",
   "description": "Squad Arcade: party games for you and your friends",
-  "main": "main.js",
+  "main": "bootstrap.js",
   "author": "Squad Arcade"
 }

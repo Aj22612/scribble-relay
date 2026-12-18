@@ -4,6 +4,7 @@ const { app, BrowserWindow, shell, session, Menu, screen, dialog, net } = requir
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const CODE_VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8')).code;
 
 const HOME = 'https://squadarcade.net/?app=1';
 // Sites allowed inside the app window: the arcade itself and the sign-in pages it uses.
@@ -41,6 +42,7 @@ function createWindow() {
   });
   if (s.maximized) win.maximize();
   win.once('ready-to-show', () => win.show());
+  win.webContents.once('did-finish-load', markHealthy);
   setTimeout(() => { if (win && !win.isVisible()) win.show(); }, 4000);
   win.on('close', saveState);
 
@@ -127,6 +129,40 @@ async function browserSignIn() {
   if (pendingLogin === login) { pendingLogin = null; if (win && !win.isDestroyed() && /signin\.html/.test(win.webContents.getURL())) win.loadURL(HOME); }
 }
 
+// Code updates: the small app files (this file, the sign-in and offline screens) come from
+// squadarcade.net/desktop/update/. Each file is checked against its SHA-256 from the manifest,
+// saved beside the install, and used from the next launch. Only Electron upgrades need a new installer.
+const UPDATE_BASE = 'https://squadarcade.net/desktop/update/';
+const STORE = () => path.join(app.getPath('userData'), 'app-code');
+function markHealthy() {
+  try { const f = path.join(STORE(), 'current.json'); const c = JSON.parse(fs.readFileSync(f, 'utf8')); if (c.version === CODE_VERSION && !c.ok) { c.ok = true; fs.writeFileSync(f, JSON.stringify(c)); } } catch (e) {}
+}
+async function updateCode() {
+  try {
+    const r = await net.fetch(UPDATE_BASE + 'manifest.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = await r.json();
+    if (!/^\d+\.\d+\.\d+$/.test(m.code || '') || !newer(m.code, CODE_VERSION)) return;
+    if (m.minShell && newer(m.minShell, app.getVersion())) return; // needs a new installer: checkForUpdate offers it
+    const dir = path.join(STORE(), m.code), tmp = dir + '.part';
+    fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+    for (const [name, sum] of Object.entries(m.files || {})) {
+      if (!/^[a-z0-9-]+\.(js|html|json|ico)$/i.test(name) || !/^[0-9a-f]{64}$/.test(sum)) return;
+      const f = await net.fetch(UPDATE_BASE + name + '?v=' + m.code, { cache: 'no-store' });
+      if (!f.ok) return;
+      const buf = Buffer.from(await f.arrayBuffer());
+      if (crypto.createHash('sha256').update(buf).digest('hex') !== sum) return;
+      fs.writeFileSync(path.join(tmp, name), buf);
+    }
+    if (!fs.existsSync(path.join(tmp, 'main.js')) || !fs.existsSync(path.join(tmp, 'version.json'))) return;
+    fs.rmSync(dir, { recursive: true, force: true }); fs.renameSync(tmp, dir);
+    fs.writeFileSync(path.join(STORE(), 'current.json'), JSON.stringify({ version: m.code, ok: false, tries: 0 }));
+    const { response } = await dialog.showMessageBox(win, { type: 'info', title: 'Squad Arcade update', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1,
+      message: 'Squad Arcade updated itself to ' + m.code + '.', detail: (m.notes ? m.notes + '\n\n' : '') + 'Restart to use it now, or it will be used next time you open the app.' });
+    if (response === 0) { app.relaunch(); app.exit(0); }
+  } catch (e) {}
+}
+
 // Update check: squadarcade.net/app-version.json says which desktop version is newest.
 // The games themselves update live; this only covers the app window, which rarely changes.
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -156,5 +192,6 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(['fullscreen', 'clipboard-sanitized-write', 'notifications'].includes(perm)));
   createWindow();
   setTimeout(checkForUpdate, 8000);
+  setTimeout(updateCode, 4000);
 });
 app.on('window-all-closed', () => app.quit());

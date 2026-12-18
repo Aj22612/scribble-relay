@@ -433,6 +433,15 @@ http.createServer((req, res) => {
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
+  // Desktop app code updates (small files the installed app downloads and verifies by SHA-256).
+  const dum = url.pathname.match(/^\/desktop\/update\/(manifest\.json|main\.js|preload\.js|signin\.html|offline\.html|version\.json|icon\.ico)$/);
+  if (dum && req.method === 'GET') {
+    fs.readFile(path.join(__dirname, 'desktop', 'update', dum[1]), (err, buf) => {
+      if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(buf);
+    });
+    return;
+  }
   // Desktop app download: always the newest installer on the GitHub release.
   if (url.pathname === '/download/windows') {
     res.writeHead(302, { location: 'https://github.com/Aj22612/scribble-relay/releases/latest/download/Squad-Arcade-Setup.exe', 'cache-control': 'no-store' });

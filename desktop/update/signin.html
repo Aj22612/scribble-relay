@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Squad Arcade</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff3da;color:#141d38;font:18px/1.45 "Segoe UI",system-ui,sans-serif;text-align:center}
+.card{background:#fffdf7;border:3px solid #141d38;border-radius:20px;box-shadow:0 8px 0 #141d38;padding:30px 36px;max-width:440px}
+h1{margin:0 0 8px;font:900 30px "Segoe UI",system-ui,sans-serif;text-transform:uppercase}
+.code{font:900 46px "Segoe UI",system-ui,sans-serif;letter-spacing:.2em;margin:6px 0 2px}
+button{margin:16px 6px 0;font:800 16px "Segoe UI",system-ui,sans-serif;padding:9px 20px;border:3px solid #141d38;border-radius:14px;background:#ffc93c;box-shadow:0 4px 0 #141d38;cursor:pointer}
+button.ghost{background:#fffdf7}small{display:block;margin-top:14px;opacity:.7;font-size:14px}</style></head>
+<body><div class="card"><h1>Finish in your browser</h1>
+<p>We opened your web browser so you can sign in with Google. When it asks, check that it shows this code:</p>
+<div class="code" id="code">····</div>
+<button onclick="location.href='https://squadarcade.net/?app=1'" class="ghost">Cancel</button><button id="again">Open the browser again</button>
+<small>This window signs you in automatically once you confirm in the browser.</small></div>
+<script>const q=new URLSearchParams(location.search);document.getElementById('code').textContent=q.get('code')||'????';
+document.getElementById('again').onclick=()=>{const u=q.get('url');if(/^https:\/\/squadarcade\.net\/auth\/app\?n=[0-9a-f]{32}$/.test(u))location.href=u};</script></body></html>
