@@ -151,7 +151,7 @@ const GAMES=[
   {name:'Scam & Hammer',path:'/scam-hammer',art:'/art-scamhammer.webp',mode:'multi',players:'3–8 players',tag:'Drawing & bluffing',tc:'c1',inspired:'Bidiots',
    blurb:'Draw two secret paintings, then bid on everyone\'s art in a live auction. Buy low, sell high, and get out richest.',
    about:['Everyone draws two secret titles. Each title has a hidden value. Then Ritz the raccoon auctions every painting, one at a time.','Some players get secret tips before each sale. Bid on your phone (you can\'t bid on your own art), or borrow $1,000 and pay back $1,500 at the end. Cash plus the true value of the art you own, minus loans, is your score.']},
-  {name:'Far Out',path:'/far-out',art:'/art-farout.webp',mode:'solo',players:'Solo',tag:'Trivia',tc:'c3',inspired:'Krillion',
+  {name:'Far Out',path:'/far-out',art:'/art-farout.webp',mode:'solo',players:'Solo',tag:'Trivia',tc:'c3',inspired:'Krillion',maint:true,
    blurb:'Give a correct answer nobody else thought of. The rarer your answer, the farther you fly. Play Daily or Unlimited.',
    about:['You get a prompt like "Name a fruit." Type any right answer before the 25-second timer runs out.','Common answers barely move your rocket. Rare answers send it flying to deep space. Daily is the same 7 prompts for everyone each day. Unlimited you can play as much as you want.']},
   {name:'Five Letter Fire',art:'/art-fire.webp',mode:'solo',players:'Solo',tag:'Word puzzle',tc:'c4',inspired:'Wordle',soon:true,
@@ -168,13 +168,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const box=document.getElementById('games');
 box.innerHTML=GAMES.map((g,gi)=>`<article class="game" data-mode="${g.mode}">
   <button class="qbtn" data-about="${gi}" aria-label="What is ${esc(g.name)}?" title="What is this game?">?</button>
-  ${g.art?`<${g.soon?'div':'a href="'+g.path+'" tabindex="-1" aria-hidden="true"'} class="art"><img src="${g.art}" alt="" loading="lazy"></${g.soon?'div':'a'}>`:`<div class="art ph" aria-hidden="true"><span>?</span></div>`}
+  ${g.art?`<${g.soon||g.maint?'div':'a href="'+g.path+'" tabindex="-1" aria-hidden="true"'} class="art"><img src="${g.art}" alt="" loading="lazy"></${g.soon||g.maint?'div':'a'}>`:`<div class="art ph" aria-hidden="true"><span>?</span></div>`}
   <div class="body">
     <h3>${esc(g.name)}</h3>
     <div class="chips"><span>${g.mode==='multi'?I.users:I.user}${esc(g.players)}</span><span class="${g.tc}">${esc(g.tag)}</span></div>
     <p>${esc(g.blurb)}</p>
     <p class="insp">Inspired by ${esc(g.inspired)}</p>
-    ${g.soon?`<span class="btn locked" aria-disabled="true">${I.lock}Coming soon</span>`:`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}
+    ${g.maint?`<span class="btn locked" aria-disabled="true">🛠️ Under maintenance</span>`:g.soon?`<span class="btn locked" aria-disabled="true">${I.lock}Coming soon</span>`:`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}
   </div></article>`).join('');
 
 // "?" on each card: a short description of the game
@@ -184,7 +184,7 @@ function aboutGame(g){
     <div class="chips"><span>${g.mode==='multi'?I.users:I.user}${esc(g.players)}</span><span class="${g.tc}">${esc(g.tag)}</span></div>
     ${(g.about||[g.blurb]).map(p=>`<p>${esc(p)}</p>`).join('')}
     <p class="insp">Inspired by ${esc(g.inspired)}</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">${g.soon?'':`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}<button class="btn" id="ax">Close</button></div></div>`;
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${g.soon||g.maint?'':`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}<button class="btn" id="ax">Close</button></div></div>`;
   document.body.appendChild(m);const x=m.querySelector('#ax');x.focus();
   const close=()=>m.remove();x.onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
 }

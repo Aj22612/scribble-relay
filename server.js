@@ -5,11 +5,15 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
+// Far Out maintenance switch. true = players see the maintenance page and can't start runs;
+// admins can still play at /far-out-preview. Set to false to reopen.
+const FAR_OUT_MAINTENANCE = true;
 // Pages live right next to this file. To add a game: put its .html file here and add a line below.
 const PAGES = {
   '/': ['hub.html'],
   '/scribble-relay': ['scribble.html'],
-  '/far-out': ['farout.html'],
+  '/far-out': FAR_OUT_MAINTENANCE ? ['farout-maint.html'] : ['farout.html'],
+  '/far-out-preview': ['farout.html'],
   '/joke-jam': ['jokejam.html'],
   '/scam-hammer': ['scamhammer.html'],
   '/privacy': ['privacy.html'],
@@ -356,6 +360,8 @@ http.createServer((req, res) => {
       const saving = am[1] === 'admin' || (am[1] === 'farout' && am[2] === 'start') || (am[1] === 'auth' && !['signup', 'login', 'google', 'me', 'profile', 'invites', 'friendRooms'].includes(am[2]));
       if (user && saving && !(await accounts.active(user))) user = null;
       const body = req.method === 'POST' ? await readBody(req, am[2] === 'avatar' ? 150000 : 20000) : {};
+      if (am[1] === 'farout' && FAR_OUT_MAINTENANCE && am[2] === 'start' && !(await admin.isAdmin(user)))
+        return json(res, 200, { error: 'Far Out is under maintenance. It will be back soon!' });
       if (am[1] === 'farout') { if (body.run) await persist.ensure('farout', String(body.run)); return json(res, 200, await farout.handle(am[2], body, user)); }
       if (am[1] === 'admin') return json(res, 200, await admin.handle(am[2], body, user, { scribble: games, jokejam: jokejam._rooms, scamhammer: scamhammer._rooms }));
       if (!accounts.enabled) return json(res, 200, { error: 'Accounts aren\'t set up on this site yet.' });
