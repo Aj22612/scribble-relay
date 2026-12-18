@@ -42,7 +42,7 @@ const DECK_TYPES = { '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.webp': 'image/w
 function serveDeck(req, res, pathname) {
   let rel; try { rel = decodeURIComponent(pathname.slice('/far-out-deck/'.length)); } catch (e) { res.writeHead(400); return res.end(); }
   const file = path.join(DECK_DIR, rel), type = DECK_TYPES[path.extname(file).toLowerCase()];
-  if (!type || !file.startsWith(DECK_DIR + path.sep) || !/^(Game|Art)[\\/]/.test(rel)) { res.writeHead(404); return res.end('Not found'); }
+  if (!type || !file.startsWith(DECK_DIR + path.sep) || !/^(World|Art)[\\/]/.test(rel)) { res.writeHead(404); return res.end('Not found'); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
     const tag = '"' + st.size.toString(36) + '-' + st.mtimeMs.toString(36) + '"';

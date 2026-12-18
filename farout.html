@@ -245,11 +245,11 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
 #view{position:relative;overflow:hidden;container-type:size;isolation:isolate;--edge:clamp(14px,1.7vw,32px)}
 #deck{position:absolute;inset:0;background:#070e24;overflow:hidden;z-index:-2}
 #deck::before{content:"";position:absolute;inset:-27px;background:var(--sky) center/cover;filter:blur(19px) brightness(.43)}
-#deck .fit{position:absolute;width:max(100cqw,177.69cqh);aspect-ratio:1672/941;background:var(--sky) center/cover;top:50%;left:50%;translate:-50% -50%}
+#deck .fit{position:absolute;width:max(100cqw,calc(var(--ar,1.7769)*100cqh));aspect-ratio:var(--ar,1.7769);background:var(--sky) center/cover;top:50%;left:50%;translate:-50% -50%}
 #deck .fit>div{opacity:0;transition:opacity .25s}
 #deck.loaded .fit>div{opacity:1}
 #deck.nomap .fit>div{display:none}
-#deck.fitted .fit{width:min(100cqw,177.683cqh);box-shadow:0 0 26px #08082288}
+#deck.fitted .fit{width:min(100cqw,calc(var(--ar,1.7769)*100cqh));box-shadow:0 0 26px #08082288}
 #view:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#02062091,transparent min(29%,165px));pointer-events:none}
 .hdr{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;position:absolute;inset:var(--edge) var(--edge) auto}
 .hdr nav{display:flex;gap:8px;justify-self:end}
@@ -501,7 +501,7 @@ const api=(path,body)=>window.SA?SA.api(path,body):fetch(path,{method:body?'POST
 const catName=c=>{c=String(c||'');const m={'People & Entertainment':'PEOPLE','Country / Geography / Places':'PLACES','Food & Drink':'FOOD & DRINK','Sports & Games':'SPORTS','Objects, Tools & Materials':'STUFF','Animals & Nature':'NATURE','Brands / Companies / Apps':'BRANDS','Work, Money & Society':'SOCIETY','Science, Space & Tech':'SCIENCE','Words, Language & Numbers':'WORDS','Body, Health & Medicine':'BODY','Classics':'CLASSIC','Other / Abstract':'WILDCARD','Music':'MUSIC','Video games':'GAMES','Sports':'SPORTS'};return m[c]||c.split(/[\/,]/)[0].trim().toUpperCase()||'FAR OUT'};
 let status=null,G=null;
 
-/* ---------- the map: Far Out Flight Deck (filmed zones, /far-out-deck/) ---------- */
+/* ---------- the map: Far Out Tall World (one continuous column, /far-out-deck/World/) ---------- */
 // The quiz owns the score; the map just flies to the zone that score has reached. h = points shown on the HUD,
 // counted up smoothly during each boost (1 point = 1,000 km).
 let h=0,t=0,last=0,flight=null,mode='home',sector=0,sound=false,ac=null;
@@ -544,51 +544,38 @@ function resizeFlight(){
 window.visualViewport?.addEventListener('resize',resizeFlight);
 window.visualViewport?.addEventListener('scroll',resizeFlight);
 resizeFlight();
-// Points -> zone. 350 points is exactly halfway through the 13 zones and 700 reaches Last Light.
-// Lower scores get an extra push so normal answers still move you along.
-function zpos(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x;return y*12} // 0 … 12 through the zones
-function zoneFor(pts){return Math.min(13,Math.floor(zpos(pts)+1e-9)+1)}
-let deck=null,deckLib=null,shipLib=null,ship=null,deckZone=1,engineZone=1,lifted=false;
-async function openDeck(zone,opts={}){
+// Points -> height. 350 points is halfway up the world and 700 reaches the top of Last Light.
+// Lower scores get an extra push so normal answers still move you along. The zone is wherever the camera's centre is.
+function climb(pts){const x=Math.max(0,Math.min(1,pts/700));return x<.5?.5*Math.pow(2*x,.72):x}
+function zoneFor(pts){return Math.max(1,Math.min(13,1+Math.floor((climb(pts)*34131+470)/2688)))}
+let deck=null,deckLib=null,deckZone=1;
+async function openDeck(){
   closeDeck();
   const box=$('#deck');box.hidden=false;const fit=document.createElement('div');fit.className='fit';box.append(fit);
-  deckZone=zone;setSector(zone,true);
+  deckZone=1;setSector(1,true);
   try{
-    [deckLib,shipLib]=await Promise.all([deckLib||import('/far-out-deck/Game/pulse.mjs'),shipLib||import('/far-out-deck/Game/flames.mjs')]);
+    deckLib=deckLib||await import('/far-out-deck/World/world.mjs');
     if(!fit.isConnected)return;
-    const prevTier=ship?ship.tier:0;ship=shipLib.tieredShip();if(opts.win)ship.fire(prevTier);else if(G?.last)ship.fire(G.last.pts?G.last.tier:-1);
-    engineZone=zone;lifted=false;
-    const v=deckLib.flight(fit,{zone,keyboard:false,adaptive:true,cacheMiB:56,win:!!opts.win,paintShip:ship.paint,
-      compact:matchMedia('(max-width:700px)').matches||(navigator.deviceMemory||8)<4,
-      onEvent(e){if(e.type==='enter'&&e.zone){engineZone=e.zone;setSector(e.zone)}if(e.type==='error')fallback()}});
+    const v=deckLib.flight(fit,{frame:box,onEvent(e){if(e.type==='enter'&&e.zone){deckZone=e.zone;setSector(e.zone)}if(e.type==='error')fallback()}});
     deck=v;
+    v.setPoints(h);
+    if(G?.last)v.fire(G.last.pts?G.last.tier:-1);
     await v.ready;
     if(deck!==v||!fit.isConnected)return;
     box.classList.add('loaded');
-    if(deckZone!==zone)v.go(deckZone);
     if(sound)v.sound(true).catch(()=>{});
   }catch(e){if(e&&e.name!=='AbortError'){console.warn('Far Out map failed',e);if(fit.isConnected)fallback()}}
 }
 function fallback(){
   $('#deck').classList.add('nomap');
-  setSector(deckZone,true);
+  setSector(zoneFor(h),true);
 }
 function closeDeck(){if(deck){try{deck.dispose()}catch(e){}deck=null}const b=$('#deck');b.innerHTML='';b.classList.remove('nomap','loaded')}
-// Smooth climb: the rocket rises inside each zone as the points count up, rides at the top edge while the
-// scene crosses into the next zone, then settles at the height the score has reached in that zone.
+// The camera glides with the HUD's points as they count up, so you can stop anywhere, even between zones.
 function deckTrack(){
   if(mode==='home')return;
-  if($('#deck').classList.contains('nomap')){
-    deckZone=zoneFor(h);setSector(deckZone);return;
-  }
-  if(!deck)return;
-  const P=zpos(h),zt=Math.min(13,Math.floor(P+1e-9)+1),frac=zt>=13?1:P-(zt-1);
-  try{
-    if(zt!==deckZone){deckZone=zt;deck.go(zt)}
-    if(h>0&&deck.lift)deck.lift(true);
-    const aim=engineZone<zt?-.95:.2-1.15*frac; // +0.2 low on screen … -0.95 near the top
-    deck.steer(0,aim);
-  }catch(e){}
+  if($('#deck').classList.contains('nomap')){setSector(zoneFor(h));return}
+  if(deck)deck.setPoints(h);
 }
 function setSector(z,quiet){
   if(sector===z)return;sector=z;
@@ -788,7 +775,7 @@ async function start(m){
   document.body.classList.remove('home-mode');document.body.classList.add('flying');
   markSeen(r.prompt);
   G={run:r.run,mode:m,i:0,score:0,total:r.total,seconds:r.seconds,prompt:r.prompt,hint:r.hint||'',cat:r.cat||'',busy:false,scores:[],ready:true};
-  h=0;lastAltitude=-1;flight=null;sector=0;openDeck(1);
+  h=0;lastAltitude=-1;flight=null;sector=0;openDeck();
   $('#hud').hidden=false;$('#summary').hidden=true;$('#lift').hidden=true;
   $('#points').textContent='0';
   ask();
@@ -843,7 +830,7 @@ async function send(timeout,passed){
   $('#dock').hidden=true;
   G.last={pts,tier:r.tier,matched:r.matched,typed:answer,passed:!!passed,reason:r.reason};
   const after=()=>result(r);
-  if(ship)ship.fire(pts?r.tier:-1);
+  if(deck)deck.fire(pts?r.tier:-1);
   if(pts){
     $('#lift').hidden=false;$('#lift').textContent='+'+pts+' PTS   ↑   '+num(pts*1000)+' KM';
     ping(490);
@@ -885,7 +872,6 @@ function finish(s){
   const share=`Far Out ${s.mode==='daily'?'Daily '+(status&&status.day||''):'Unlimited'}: ${s.score} pts 🚀 ${s.results.map(r=>['⬜','🟦','🟩','🟩','🟨','⭐'][r.tier]||'✖️').join('')}`;
   const saveNote=!status||!status.accounts?'':s.saved?(s.mode==='daily'?'Saved to today\'s leaderboard!':'New high score saved to your account!'):s.already?'You already have a Daily score today.':me?'':'Log in to save scores and get on the leaderboard.';
   const zEnd=zoneFor(s.score);
-  if(s.score>=700)openDeck(13,{win:true}); // a perfect flight: Last Light's special ending
   $('#dock').hidden=true;$('#lift').hidden=true;
   const S=$('#summary');S.hidden=false;
   S.style.setProperty('--final','url("'+sectorArt(zEnd)+'")');
