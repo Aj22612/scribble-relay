@@ -57,7 +57,7 @@ export function flight(host,opts={}){
  let z=zone,target=z,rolling=auto,manual=false,hidden=document.hidden,suspended=false
  let loaded=false,dead=false,failed=null,busy=false,pending=null,pass=null,carry=false
  let serial=0,clock=0,previousTime=0,started=0,autoAt=0,rAF=0,lastPolicy=-1
- let anticip=null,warming=null,waitUntil=0,gl=null,attempted=false,glActive=false
+ let hover=false,anticip=null,warming=null,waitUntil=0,gl=null,attempted=false,glActive=false
  let aimX=0,aimY=0,hull,jet,dx=0,dy=0,launch=zone===1?-1:-10,landed=zone===1
  let dur=0,prevDraw=0,latest=0
  let s={z,previous:null,mix:1,t:0,dt:0,local:0,x:836,y:546,angle:0,drift:0,
@@ -181,11 +181,11 @@ export function flight(host,opts={}){
     const landing=z===1&&pass
     const drive=landing?1-smooth((s.mix-.54)/.46):up
     dx+=(aimX-dx)*(1-Math.exp(-dt*4.9));dy+=(aimY-dy)*(1-Math.exp(-dt*4.9))
-    s.drift=(dx*.86+.12*Math.sin(clock*.42))*drive
+    s.drift=(dx*.86+.04*Math.sin(clock*.42))*drive
     s.velocity=clamp(.84*rise+.5*Math.abs(dx-aimX)+.11*drive+(u<2&&!landed?.65:0))
     s.power=landed?0:landing?drive*.79:clamp(smooth(u/.21)*(.64+.3*rise+.07*Math.cos(4*clock)+.33*(1-up)))
-    s.angle=(Math.sin(.93*clock)*.019+(aimX-dx)*.21+dx*.06)*drive
-    s.x=836+drive*(493*dx+Math.sin(.65*clock)*27)
+    s.angle=(Math.sin(.93*clock)*.007+(aimX-dx)*.21+dx*.06)*drive
+    s.x=836+drive*(493*dx+Math.sin(.65*clock)*9)
     s.y=546+drive*(dy*251+Math.sin(.84*clock)*9-47*rise-13)
     s.scale=.93-.16*drive
     inner.style.transform='translate3d('+(-s.drift*.76)+'%,'+(-dy*drive*.51)+'%,0) scale('+(1+.017*drive)+')'
@@ -237,6 +237,7 @@ export function flight(host,opts={}){
    if(!carry)release()
  }
  function cancelIgnition(){
+   if(hover)return
    if(z===1&&!pass&&!landed){
      landed=true;launch=-1
      emit('landed')
@@ -428,6 +429,7 @@ export function flight(host,opts={}){
    if(!enabled)return Promise.resolve(false)
    return audio.unlock()
  }
+ function lift(on=true){hover=!!on;if(hover&&z===1&&landed&&!pass&&loaded)ignition()}
  function steer(x=0,y=0){aimX=clamp(Number(x)||0,-1,1);aimY=clamp(Number(y)||0,-1,1)}
  function summon(){return world.summon(z)}
  function tour(value=true){rolling=!!value;target=z;anticip=null;if(!rolling)cancelIgnition()}
@@ -451,9 +453,9 @@ export function flight(host,opts={}){
  window.addEventListener('pagehide',()=>{hidden=true;sync()},{signal})
  window.addEventListener('pageshow',visible,{signal})
  if(keyboard)window.addEventListener('keydown',key,{signal})
- const art=paintShip===pioneer?Promise.all(['Pioneer.png','FO-F03-0-common.png'].map(n=>loadImage(new URL('Art/'+n,root),cache,signal))).then(a=>{[hull,jet]=a}):Promise.resolve()
+ const art=paintShip?Promise.all(['Pioneer.png','FO-F03-0-common.png'].map(n=>loadImage(new URL('Art/'+n,root),cache,signal))).then(a=>{[hull,jet]=a}):Promise.resolve()
  art.catch(()=>{}) // also observed by jump, including early disposal
  const ready=jump(z,true)
- return {ready,element:stage,go,jump,predict,steer,tour,pause,summon,sound:toggleSound,
+ return {ready,element:stage,go,jump,predict,steer,lift,tour,pause,summon,sound:toggleSound,
    monitor:panel.toggle,clearCache:cache.clear,dispose,stats,get zone(){return z}}
 }

@@ -284,25 +284,39 @@ $('#sound').onclick=()=>{sound=!sound;ls.set('fo-sound',sound);if(sound&&!ac)try
 function setSoundIcon(){$('#waves').setAttribute('d',sound?'M13 6q4 4 0 8M16 3q6 7 0 14':'M12 7l6 6m0-6-6 6');$('#sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on')}
 // Points -> zone. 350 points is exactly halfway through the 13 zones and 700 reaches Last Light.
 // Lower scores get an extra push so normal answers still move you along.
-function zoneFor(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x;return Math.min(13,Math.floor(y*12+1e-9)+1)}
-let deck=null,deckLib=null,deckZone=1;
+function zpos(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x;return y*12} // 0 … 12 through the zones
+function zoneFor(pts){return Math.min(13,Math.floor(zpos(pts)+1e-9)+1)}
+let deck=null,deckLib=null,shipLib=null,ship=null,deckZone=1,engineZone=1,lifted=false;
 async function openDeck(zone,opts={}){
   closeDeck();
   const box=$('#deck');box.hidden=false;const fit=document.createElement('div');fit.className='fit';box.append(fit);
   deckZone=zone;setSector(zone,true);
   try{
-    deckLib=deckLib||await import('/far-out-deck/Game/pulse.mjs');
+    [deckLib,shipLib]=await Promise.all([deckLib||import('/far-out-deck/Game/pulse.mjs'),shipLib||import('/far-out-deck/Game/flames.mjs')]);
     if(!fit.isConnected)return;
-    const v=deckLib.flight(fit,{zone,keyboard:false,adaptive:true,cacheMiB:56,win:!!opts.win,
+    const prevTier=ship?ship.tier:0;ship=shipLib.tieredShip();if(opts.win)ship.fire(prevTier);
+    engineZone=zone;lifted=false;
+    const v=deckLib.flight(fit,{zone,keyboard:false,adaptive:true,cacheMiB:56,win:!!opts.win,paintShip:ship.paint,
       compact:matchMedia('(max-width:700px)').matches||(navigator.deviceMemory||8)<4,
-      onEvent(e){if(e.type==='enter'&&e.zone)setSector(e.zone);if(e.type==='error')console.warn('Far Out map:',e.message)}});
+      onEvent(e){if(e.type==='enter'&&e.zone){engineZone=e.zone;setSector(e.zone)}if(e.type==='error')console.warn('Far Out map:',e.message)}});
     deck=v;
     await v.ready;
     if(sound)v.sound(true).catch(()=>{});
   }catch(e){if(e&&e.name!=='AbortError'){console.warn('Far Out map failed',e);box.classList.add('nomap')}}
 }
 function closeDeck(){if(deck){try{deck.dispose()}catch(e){}deck=null}const b=$('#deck');b.innerHTML='';b.classList.remove('nomap')}
-function deckGo(z){if(z===deckZone)return;deckZone=z;if(deck)try{deck.go(z)}catch(e){}}
+// Smooth climb: the rocket rises inside each zone as the points count up, rides at the top edge while the
+// scene crosses into the next zone, then settles at the height the score has reached in that zone.
+function deckTrack(){
+  if(!deck||mode==='home')return;
+  const P=zpos(h),zt=Math.min(13,Math.floor(P+1e-9)+1),frac=zt>=13?1:P-(zt-1);
+  try{
+    if(zt!==deckZone){deckZone=zt;deck.go(zt)}
+    if(h>0&&deck.lift)deck.lift(true);
+    const aim=engineZone<zt?-.95:.2-1.15*frac; // +0.2 low on screen … -0.95 near the top
+    deck.steer(0,aim);
+  }catch(e){}
+}
 function setSector(z,quiet){
   if(sector===z)return;sector=z;
   $('#sector').textContent='SECTOR '+String(z).padStart(2,'0');$('#secname').textContent=ZONES[z-1].toUpperCase();
@@ -312,7 +326,7 @@ const ruler=Array.from({length:23},()=>{const b=document.createElement('b');$('#
 function frame(ms){
   const dt=last?Math.min(.1,(ms-last)/1000):0;last=ms;t+=dt;
   if(flight){const u=Math.min(1,(t-flight.at)/flight.duration);h=flight.from+(flight.to-flight.from)*u*u*(3-2*u);if(u>=1){const f=flight;flight=null;f.done&&f.done()}}
-  if(mode!=='home')hud();
+  if(mode!=='home'){hud();deckTrack()}
   requestAnimationFrame(frame);
 }
 function hud(){
@@ -450,11 +464,11 @@ async function send(timeout,passed){
   $('#dock').hidden=true;
   G.last={pts,tier:r.tier,matched:r.matched,typed:answer,passed:!!passed,reason:r.reason};
   const after=()=>result(r);
+  if(ship)ship.fire(pts?r.tier:-1);
   if(pts){
     $('#lift').hidden=false;$('#lift').textContent='+'+pts+' PTS   ↑   '+num(pts*1000)+' KM';
     ping(490);
     flight={from:h,to:G.score,at:t,duration:reduce?.3:1.2+pts*.025,done:after};
-    deckGo(zoneFor(G.score));
   }else{ping(190);after()}
   $('#points').textContent=num(G.score);
 }
