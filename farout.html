@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:19px/1.45 "Patrick Hand",system-ui,sans-serif;overflow-x:clip}
-#sky{position:fixed;inset:0;width:100vw;height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;z-index:-1;display:block}
+
 #zone{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:5;font:800 16px Sniglet,system-ui,sans-serif;color:#16182b;background:var(--sun);border:3px solid #16182b;border-radius:999px;padding:4px 16px;white-space:nowrap;box-shadow:0 4px 0 #16182b}
 @media(max-width:700px){#zone{top:auto;bottom:12px;font-size:15px}}
 .window{height:max(190px,38vh)}
@@ -141,8 +141,11 @@ button.go,.go{background:linear-gradient(#ffe56b,#ffc21a);border-radius:8px;font
 
 /* ===== Long Signal map + flight HUD (Far Out Wildlife art pack) ===== */
 @font-face{font-family:p;src:url(/fo-pixel.woff2) format("woff2");font-display:swap}
-#sky{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;object-position:50% 50%;image-rendering:pixelated;z-index:-1;display:block;background:#030915}
-.hero #sky{position:absolute;z-index:0;width:100%;height:100%;object-position:50% 30%}
+/* the filmed map covers the screen (16:9 world, cropped like "cover") */
+#deck{position:fixed;inset:0;overflow:hidden;z-index:-1;background:#040b1a url(/far-out-deck/Art/dawn-pier.jpg) center/cover}
+#deck .fit{position:absolute;left:50%;top:50%;width:max(100vw,177.7vh);transform:translate(-50%,-50%)}
+#deck.nomap .fit{display:none}
+.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:0}
 .hero .logo{z-index:2}
 .hero:after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,#0b0d2acc);z-index:1;pointer-events:none}
 body.flying{overflow:hidden;background:transparent}
@@ -229,7 +232,7 @@ body.flying header.site,body.flying #app{display:none}
   <a class="back" href="/">← Squad Arcade</a>
   <div id="sa-account"></div>
 </header>
-<canvas id="sky" width="1086" height="612" aria-hidden="true"></canvas>
+<div id="deck" hidden aria-hidden="true"></div>
 <main id="app"><section class="card"><h2>Loading…</h2></section></main>
 <div id="hud" hidden>
   <div class="hdr">
@@ -254,11 +257,10 @@ body.flying header.site,body.flying #app{display:none}
 <div id="toast" hidden></div>
 
 <script src="/account.js"></script>
-<script src="/farout-skylane.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const app=$('#app'),sky=$('#sky');
+const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)};
@@ -271,34 +273,51 @@ const api=(path,body)=>window.SA?SA.api(path,body):fetch(path,{method:body?'POST
 const catName=c=>{c=String(c||'');const m={'People & Entertainment':'PEOPLE','Country / Geography / Places':'PLACES','Food & Drink':'FOOD & DRINK','Sports & Games':'SPORTS','Objects, Tools & Materials':'STUFF','Animals & Nature':'NATURE','Brands / Companies / Apps':'BRANDS','Work, Money & Society':'SOCIETY','Science, Space & Tech':'SCIENCE','Words, Language & Numbers':'WORDS','Body, Health & Medicine':'BODY','Classics':'CLASSIC','Other / Abstract':'WILDCARD','Music':'MUSIC','Video games':'GAMES','Sports':'SPORTS'};return m[c]||c.split(/[\/,]/)[0].trim().toUpperCase()||'FAR OUT'};
 let status=null,G=null;
 
-/* ---------- the sky (Long Signal map) ---------- */
-// h = map height (8 units per point). The camera eases from the old height to the new one on each answer.
-let draw=null,h=0,t=0,last=0,flight=null,mode='home',sector=-1,sound=false,ac=null;
-const stops=window.Skylane?Skylane.stops:[[0,'Dawn Pier']];
+/* ---------- the map: Far Out Flight Deck (filmed zones, /far-out-deck/) ---------- */
+// The quiz owns the score; the map just flies to the zone that score has reached. h = points shown on the HUD,
+// counted up smoothly during each boost (1 point = 1,000 km).
+let h=0,t=0,last=0,flight=null,mode='home',sector=0,sound=false,ac=null;
+const ZONES=['Dawn Pier','Cloud Sea','High Blue','Relay Nine','Earthrise','The Tether','Red Limb','The Quarry','The Crossing','The Caldera','Drift Gardens','The Sleeper','Last Light'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ping(n){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}
-$('#sound').onclick=()=>{sound=!sound;ls.set('fo-sound',sound);if(sound&&!ac)try{ac=new AudioContext()}catch(e){}setSoundIcon();ping(640)};
+$('#sound').onclick=()=>{sound=!sound;ls.set('fo-sound',sound);if(sound&&!ac)try{ac=new AudioContext()}catch(e){}setSoundIcon();ping(640);if(deck)deck.sound(sound).catch(()=>{})};
 function setSoundIcon(){$('#waves').setAttribute('d',sound?'M13 6q4 4 0 8M16 3q6 7 0 14':'M12 7l6 6m0-6-6 6');$('#sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on')}
-// Points -> map height. Measured in zones, not raw distance: 350 points is exactly halfway through the 13 zones and
-// 700 reaches the top of Last Light. Lower scores get an extra push so normal answers still cover real ground.
-const ZH=stops.map(s=>s[0]),ZN=ZH.length-1;
-function toH(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x,p=y*ZN,i=Math.floor(p);return i>=ZN?ZH[ZN]:ZH[i]+(p-i)*(ZH[i+1]-ZH[i])}
-function toPts(hh){let lo=0,hi=700;for(let k=0;k<30;k++){const m=(lo+hi)/2;if(toH(m)<hh)lo=m;else hi=m}return(lo+hi)/2}
+// Points -> zone. 350 points is exactly halfway through the 13 zones and 700 reaches Last Light.
+// Lower scores get an extra push so normal answers still move you along.
+function zoneFor(pts){const x=Math.max(0,Math.min(1,pts/700)),y=x<.5?.5*Math.pow(2*x,.72):x;return Math.min(13,Math.floor(y*12+1e-9)+1)}
+let deck=null,deckLib=null,deckZone=1;
+async function openDeck(zone,opts={}){
+  closeDeck();
+  const box=$('#deck');box.hidden=false;const fit=document.createElement('div');fit.className='fit';box.append(fit);
+  deckZone=zone;setSector(zone,true);
+  try{
+    deckLib=deckLib||await import('/far-out-deck/Game/pulse.mjs');
+    if(!fit.isConnected)return;
+    const v=deckLib.flight(fit,{zone,keyboard:false,adaptive:true,cacheMiB:56,win:!!opts.win,
+      compact:matchMedia('(max-width:700px)').matches||(navigator.deviceMemory||8)<4,
+      onEvent(e){if(e.type==='enter'&&e.zone)setSector(e.zone);if(e.type==='error')console.warn('Far Out map:',e.message)}});
+    deck=v;
+    await v.ready;
+    if(sound)v.sound(true).catch(()=>{});
+  }catch(e){if(e&&e.name!=='AbortError'){console.warn('Far Out map failed',e);box.classList.add('nomap')}}
+}
+function closeDeck(){if(deck){try{deck.dispose()}catch(e){}deck=null}const b=$('#deck');b.innerHTML='';b.classList.remove('nomap')}
+function deckGo(z){if(z===deckZone)return;deckZone=z;if(deck)try{deck.go(z)}catch(e){}}
+function setSector(z,quiet){
+  if(sector===z)return;sector=z;
+  $('#sector').textContent='SECTOR '+String(z).padStart(2,'0');$('#secname').textContent=ZONES[z-1].toUpperCase();
+  if(!quiet){const s=$('#seclabel');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');ping(880)}
+}
 const ruler=Array.from({length:23},()=>{const b=document.createElement('b');$('#scale').append(b);return b});
 function frame(ms){
   const dt=last?Math.min(.1,(ms-last)/1000):0;last=ms;t+=dt;
-  let thrust=0,burn=h>0?.75:0;
-  if(flight){const u=Math.min(1,(t-flight.at)/flight.duration);h=flight.from+(flight.to-flight.from)*u*u*(3-2*u);thrust=Math.sin(Math.PI*u);burn=1;if(u>=1){const f=flight;flight=null;f.done&&f.done()}}
-  if(draw&&!document.hidden)draw(h,t,burn,thrust,true);
+  if(flight){const u=Math.min(1,(t-flight.at)/flight.duration);h=flight.from+(flight.to-flight.from)*u*u*(3-2*u);if(u>=1){const f=flight;flight=null;f.done&&f.done()}}
   if(mode!=='home')hud();
   requestAnimationFrame(frame);
 }
 function hud(){
-  const kmv=toPts(h)*1000;
+  const kmv=h*1000;
   $('#alt').textContent=num(kmv)+' KM';$('#dist').textContent=fmt(kmv)+' km';
-  let i=0;while(i+1<stops.length&&h>=(stops[i][0]+stops[i+1][0])/2)i++;
-  if(sector!==i){const first=sector<0;sector=i;$('#sector').textContent='SECTOR '+String(i+1).padStart(2,'0');$('#secname').textContent=stops[i][1].toUpperCase();
-    if(!first){const s=$('#seclabel');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');ping(880)}}
   ruler.forEach((b,j)=>{const mark=(Math.floor(kmv/5000)+j-11)*5000,off=(kmv-mark)/1000;
     const hide=mark<0||mark>700000;b.style.display=hide?'none':'flex';b.style.top='calc('+(50+off)+'% - 7px)';
     b.className=mark%25000?'minor':'';b.textContent=mark%25000||Math.abs(off)<4?'':fmt(mark)});
@@ -306,14 +325,13 @@ function hud(){
     $('#time').textContent=Math.ceil(left/1000)+'s';$('#line').style.transform='scaleX('+left/(s*1000)+')';$('#clock').style.color=left<=5000?'var(--rose)':'var(--sun)';
     if(left<=0&&!G.busy)send(true)}
 }
-if(window.Skylane)Skylane.attach(sky,'/').then(fn=>{draw=fn}).catch(()=>{});
 requestAnimationFrame(frame);
 sound=ls.get('fo-sound',false);setSoundIcon();
 document.addEventListener('pointerdown',()=>{if(sound&&!ac)try{ac=new AudioContext()}catch(e){}},{once:true});
 
 /* ---------- home ---------- */
 async function home(){
-  mode='home';G=null;flight=null;h=0;sector=-1;
+  mode='home';G=null;flight=null;h=0;sector=0;closeDeck();$('#deck').hidden=true;
   document.body.classList.remove('flying');$('#hud').hidden=true;
   try{if(window.SA)await SA.ready;status=await api('/api/farout/status',{})}catch(e){status={error:true}}
   const me=window.SA&&SA.user();
@@ -361,7 +379,7 @@ async function home(){
   ${status.accounts&&!me?`<p class="how">🔑 <b>Log in</b> (top right) to get on the leaderboards and save your high score.</p>`:''}
   <div class="tiers">${TIERS.map((n,i)=>`<span class="tier t${i}">${n} · ${PTS[i]}</span>`).join('')}</div>
   <p class="how"><b>How to play:</b> type any right answer before time runs out. If we don't know it, try another, or pass. Every point flies you 1,000 km. Common answers nudge you up, rare ones blast you past whole sectors of the Long Signal. 350 points gets you halfway through the 13 zones, and a perfect 700 takes you to the top of Last Light. Unlimited gives you 7 random prompts and you can play again as many times as you like. Your best score is saved.</p>`;
-  $('.hero').prepend(sky);
+  {const im=new Image();im.className='poster';im.alt='';im.src='/far-out-deck/Art/dawn-pier.jpg';$('.hero').prepend(im)}
   document.querySelectorAll('.btabs [data-b]').forEach(b=>b.onclick=()=>{ls.set('fo-boards',b.dataset.b);document.querySelectorAll('.btabs [data-b]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.boards[data-show]').forEach(d=>d.hidden=d.dataset.show!==b.dataset.b)});
   const d=$('#daily');if(d)d.onclick=()=>start('daily');
   $('#unl').onclick=()=>start('unlimited');
@@ -375,10 +393,9 @@ async function start(m){
   const r=await api('/api/farout/start',{mode:m,recent:seenList()}).catch(()=>({error:'Could not reach the server.'}));
   if(r.error){toast(r.error);return home()}
   document.body.classList.remove('home-mode');document.body.classList.add('flying');
-  document.body.prepend(sky);
   markSeen(r.prompt);
   G={run:r.run,mode:m,i:0,score:0,total:r.total,seconds:r.seconds,prompt:r.prompt,hint:r.hint||'',cat:r.cat||'',busy:false,scores:[],ready:true};
-  h=0;flight=null;sector=-1;
+  h=0;flight=null;sector=0;openDeck(1);
   $('#hud').hidden=false;$('#summary').hidden=true;$('#lift').hidden=true;
   $('#points').textContent='0';
   ask();
@@ -436,7 +453,8 @@ async function send(timeout,passed){
   if(pts){
     $('#lift').hidden=false;$('#lift').textContent='+'+pts+' PTS   ↑   '+num(pts*1000)+' KM';
     ping(490);
-    flight={from:h,to:toH(G.score),at:t,duration:reduce?.3:1.2+pts*.025,done:after};
+    flight={from:h,to:G.score,at:t,duration:reduce?.3:1.2+pts*.025,done:after};
+    deckGo(zoneFor(G.score));
   }else{ping(190);after()}
   $('#points').textContent=num(G.score);
 }
@@ -472,11 +490,12 @@ function finish(s){
   const isBest=s.score>0&&(s.newBest||(s.mode==='unlimited'&&!me&&s.score>best));
   const share=`Far Out ${s.mode==='daily'?'Daily '+(status&&status.day||''):'Unlimited'}: ${s.score} pts 🚀 ${s.results.map(r=>['⬜','🟦','🟩','🟩','🟨','⭐'][r.tier]||'✖️').join('')}`;
   const saveNote=!status||!status.accounts?'':s.saved?(s.mode==='daily'?'Saved to today\'s leaderboard!':'New high score saved to your account!'):s.already?'You already have a Daily score today.':me?'':'Log in to save scores and get on the leaderboard.';
-  let i=0;while(i+1<stops.length&&h>=(stops[i][0]+stops[i+1][0])/2)i++;
+  const zEnd=zoneFor(s.score);
+  if(s.score>=700)openDeck(13,{win:true}); // a perfect flight: Last Light's special ending
   $('#dock').hidden=true;$('#lift').hidden=true;
   const S=$('#summary');S.hidden=false;
   S.innerHTML=`<span class="kicker">${s.mode==='daily'?'DAILY':'UNLIMITED'} · FLIGHT COMPLETE</span>
-    <h2>${isBest?'NEW BEST! ':''}REACHED ${esc(stops[i][1].toUpperCase())}</h2>
+    <h2>${isBest?'NEW BEST! ':''}REACHED ${esc(ZONES[zEnd-1].toUpperCase())}</h2>
     <div class="total">${num(s.score*1000)} KM</div>
     <p class="sub">${s.score} points · ${s.results.filter(r=>r.tier>=0).length} of ${s.results.length} answered</p>
     <table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span style="color:#8aa0b8">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span style="color:${TCOL[r.tier]}">${TIERS[r.tier].toUpperCase()}</span> +${r.pts}`:'<span style="color:#fa7386">+0</span>'}</td></tr>`).join('')}</tbody></table>

@@ -36,6 +36,32 @@ const PWA = {};
 for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+json', 'no-cache'], ['sw.js', 'text/javascript', 'no-cache'], ['offline.html', 'text/html; charset=utf-8', 'no-cache'],
   ['icon-192.png', 'image/png', 'public, max-age=604800'], ['icon-512.png', 'image/png', 'public, max-age=604800'], ['icon-maskable-512.png', 'image/png', 'public, max-age=604800'], ['apple-touch-icon.png', 'image/png', 'public, max-age=604800']])
   if (fs.existsSync(path.join(__dirname, f))) PWA['/' + f] = { type, cache, body: fs.readFileSync(path.join(__dirname, f)) };
+const DECK_DIR = path.join(__dirname, 'far-out-deck');
+const DECK_TYPES = { '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.webp': 'image/webp', '.png': 'image/png', '.mjs': 'text/javascript; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+function serveDeck(req, res, pathname) {
+  let rel; try { rel = decodeURIComponent(pathname.slice('/far-out-deck/'.length)); } catch (e) { res.writeHead(400); return res.end(); }
+  const file = path.join(DECK_DIR, rel), type = DECK_TYPES[path.extname(file).toLowerCase()];
+  if (!type || !file.startsWith(DECK_DIR + path.sep) || !/^(Game|Art)[\\/]/.test(rel)) { res.writeHead(404); return res.end('Not found'); }
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
+    const tag = '"' + st.size.toString(36) + '-' + st.mtimeMs.toString(36) + '"';
+    const head = { 'content-type': type, 'accept-ranges': 'bytes', etag: tag,
+      'cache-control': /\.(mjs|js|csv)$/.test(file) ? 'no-cache' : 'public, max-age=86400' };
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, head); return res.end(); }
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? +m[1] : st.size - +m[2], end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+      if (start >= st.size || start > end) { res.writeHead(416, { 'content-range': 'bytes */' + st.size }); return res.end(); }
+      res.writeHead(206, { ...head, 'content-range': `bytes ${start}-${end}/${st.size}`, 'content-length': end - start + 1 });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'content-length': st.size });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
 const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFileSync(path.join(__dirname, 'favicon.svg')) : null;
 // Static files served as-is (scripts and images next to this file).
 const STATIC = { '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
@@ -44,10 +70,9 @@ STATIC['/sfx.js'] = 'text/javascript';
 // Joke Jam art and the example prompt bank
 for (const f of ['art-scamhammer.webp', 'art-jokejam.webp', 'jj-logo.webp', 'jj-berry.webp', 'jj-stage.webp']) STATIC['/' + f] = 'image/webp';
 STATIC['/jokejam-example-bank.csv'] = 'text/csv; charset=utf-8';
-// Far Out "Long Signal" map (fo-*.webp art, pixel font, renderer) and Scam & Hammer art (sh-*.png/webp)
+// Far Out pixel font (fo-*) and Scam & Hammer art (sh-*.png/webp)
 const TYPES = { webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', json: 'application/json' };
 for (const f of fs.readdirSync(__dirname)) { const m = f.match(/^(?:fo|sh)-[a-z0-9-]+\.(webp|png|woff2|json)$/); if (m) STATIC['/' + f] = TYPES[m[1]]; }
-STATIC['/farout-skylane.js'] = 'text/javascript';
 for (const [route, type] of Object.entries(STATIC)) { const f = path.join(__dirname, route.slice(1)); if (fs.existsSync(f)) STATIC_CACHE[route] = { type, body: fs.readFileSync(f) }; else console.warn('Missing ' + route.slice(1)); }
 const ACCOUNT_JS = fs.existsSync(path.join(__dirname, 'account.js')) ? fs.readFileSync(path.join(__dirname, 'account.js')) : Buffer.from('');
 // After Google sign-in, Supabase sends people here with a token in the address; this page trades it for a Squad Arcade login.
@@ -306,6 +331,8 @@ http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
+  // Far Out Flight Deck: films, sprite strips and modules streamed from disk (far-out-deck/), with byte ranges for video.
+  if (url.pathname.startsWith('/far-out-deck/')) return serveDeck(req, res, url.pathname);
   // Installable app (PWA) files
   if (PWA[url.pathname]) { const f = PWA[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.cache, ...(url.pathname === '/sw.js' ? { 'service-worker-allowed': '/' } : {}) }); res.end(f.body); return; }
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
