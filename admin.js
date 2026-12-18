@@ -148,6 +148,19 @@ async function handle(op, body, user, rooms) {
         players: Object.values(g.players || {}).filter(p => !p.left && !p.watcher).map(p => p.name), watchers: Object.values(g.players || {}).filter(p => p.watcher && !p.left).length, idle: t - (g.touched || t) });
       return { rooms: out.sort((a, b) => a.idle - b.idle) };
     }
+    // ---- suggestion box ----
+    case 'suggestions': {
+      const st = ['new', 'done', 'all'].includes(body.status) ? body.status : 'new';
+      const rows = await db('suggestions?select=id,created_at,name,game,kind,body,status' + (st === 'all' ? '' : '&status=eq.' + st) + '&order=created_at.desc&limit=300');
+      const fresh = st === 'new' ? rows : await db('suggestions?select=id&status=eq.new&limit=1000').catch(() => []);
+      return { suggestions: rows, newCount: fresh.length };
+    }
+    case 'suggestion': {
+      const id = parseInt(body.id, 10); if (!id) return err('Pick a suggestion.');
+      if (body.action === 'delete') { await db('suggestions?id=eq.' + id, { method: 'DELETE' }); return { ok: true }; }
+      if (['new', 'done'].includes(body.action)) { await db('suggestions?id=eq.' + id, { method: 'PATCH', body: { status: body.action } }); return { ok: true }; }
+      return err('Unknown action.');
+    }
     case 'closeRoom': {
       const m = rooms[body.game], code = String(body.code || '').toUpperCase();
       if (!m || !m.has(code)) return err('That room is already gone.');

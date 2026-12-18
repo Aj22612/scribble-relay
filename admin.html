@@ -69,11 +69,30 @@ async function boot(){
   if(!SA.user()){app.innerHTML=`<div class="card"><h2 style="margin-top:0">Log in with the admin account</h2><button class="go" id="li">Log in</button></div>`;$('#li').onclick=()=>SA.login();return}
   const c=await A('check');
   if(c.error){app.innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(c.error)}</h2><p>This page is only for admin accounts.</p></div>`;return}
-  app.innerHTML=`<div class="tabs" role="tablist">${[['stats','📊 Stats'],['players','👥 Players'],['boards','🏆 Leaderboards'],['missed','❓ Missed answers'],['rooms','🎮 Live rooms'],['announce','📣 Announcement']].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div id="pane" class="card"></div>`;
+  app.innerHTML=`<div class="tabs" role="tablist">${[['stats','📊 Stats'],['players','👥 Players'],['boards','🏆 Leaderboards'],['missed','❓ Missed answers'],['rooms','🎮 Live rooms'],['suggestions','💡 Suggestions'],['announce','📣 Announcement']].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div id="pane" class="card"></div>`;
   $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'','#'+tab);$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));show()});
   show();
 }
-function show(){({stats,players,boards,missed,rooms,announce})[tab]()}
+function show(){(({stats,players,boards,missed,rooms,suggestions,announce})[tab]||stats)()}
+
+/* ---------- suggestion box ---------- */
+async function suggestions(status){
+  status=status||'new';
+  const pane=$('#pane');pane.innerHTML='Loading…';
+  const d=await A('suggestions',{status});if(d.error){pane.textContent=d.error;return}
+  const G={site:'Whole site',scribble:'Scribble Relay',farout:'Far Out',jokejam:'Joke Jam',scamhammer:'Scam & Hammer',new:'New game idea'},K={idea:'💡 Idea',bug:'🐛 Bug',game:'🎮 New game'};
+  pane.innerHTML=`<div class="row"><b>Show</b>${[['new',`New (${d.newCount})`],['done','Done'],['all','All']].map(([k,l])=>`<button data-st="${k}" class="${k===status?'go':''}">${l}</button>`).join('')}</div>
+    ${d.suggestions.length?`<div class="wrap"><table><thead><tr><th>When</th><th>From</th><th>About</th><th>Suggestion</th><th></th></tr></thead><tbody>
+    ${d.suggestions.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td>
+      <td>${esc(x.name||'Anonymous')}</td><td style="white-space:nowrap">${K[x.kind]||esc(x.kind)}<br><small class="muted">${esc(G[x.game]||x.game)}</small></td>
+      <td style="white-space:pre-wrap;min-width:240px">${esc(x.body)}</td>
+      <td class="acts">${x.status==='new'?`<button data-sa="done" data-id="${x.id}">✓ Done</button>`:`<button data-sa="new" data-id="${x.id}">Mark new</button>`}<button class="danger" data-sa="delete" data-id="${x.id}">Delete</button></td></tr>`).join('')}
+    </tbody></table></div>`:`<p class="muted">${status==='new'?'No new suggestions. 🎉':'Nothing here yet.'}</p>`}`;
+  $$('#pane [data-st]').forEach(b=>b.onclick=()=>suggestions(b.dataset.st));
+  $$('#pane [data-sa]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.sa==='delete'&&!confirm('Delete this suggestion?'))return;
+    b.disabled=true;const r=await A('suggestion',{id:+b.dataset.id,action:b.dataset.sa});if(r.error){toast(r.error);b.disabled=false;return}suggestions(status)});
+}
 
 /* ---------- players ---------- */
 async function players(search){

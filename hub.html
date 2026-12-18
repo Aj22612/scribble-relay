@@ -62,6 +62,7 @@ h1 em{font-style:normal;color:var(--sun)}
       <h1>Squad <em>Arcade</em></h1>
     </div>
     <p class="sub">Play solo or bring the whole squad.</p>
+    <button id="suggest" style="margin:14px 0 0 6px">💡 Suggestions</button>
     <button id="getapp" class="go" hidden style="margin:14px 0 0 6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Get the app</button>
   </div>
   <section class="join" aria-labelledby="jl">
@@ -110,6 +111,11 @@ h1 em{font-style:normal;color:var(--sun)}
 .howto a:hover{text-decoration:underline}
 .howto svg{width:26px;height:26px}
 footer{text-align:center;color:#fff;font-size:14px;font-weight:700;opacity:.9;padding:0 20px 30px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.sg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg-row label{font-weight:800;display:grid;gap:4px}
+.modal select,.modal textarea,.modal input{font:700 16px Nunito,system-ui,sans-serif;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+.modal textarea{resize:vertical;min-height:110px}
+.sg-count{text-align:right;font-size:13px;opacity:.7}.sg-err{color:#c0392b;min-height:1.2em;margin:6px 0 0;font-weight:800}
+@media(max-width:480px){.sg-row{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;background:rgba(22,24,43,.6);display:grid;place-items:center;padding:16px;z-index:20}
 .modal .box{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 9px 0 var(--ink);padding:24px;width:min(560px,100%);max-height:88vh;overflow:auto}
 .modal h2{margin:0 0 10px;font-size:32px}
@@ -178,6 +184,38 @@ box.innerHTML=GAMES.map((g,gi)=>`<article class="game" data-mode="${g.mode}">
   </div></article>`).join('');
 
 // "?" on each card: a short description of the game
+// Suggestion box: ideas, bug reports and new game ideas go straight to the admin page.
+function suggestBox(){
+  const m=document.createElement('div');m.className='modal';
+  const user=window.SA&&SA.user&&SA.user();
+  const games=[['site','Whole site'],['scribble','Scribble Relay'],['farout','Far Out'],['jokejam','Joke Jam'],['scamhammer','Scam & Hammer'],['new','A new game']];
+  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="sgt"><h2 id="sgt">💡 Suggestions</h2>
+    <p style="margin:0 0 12px">Got an idea, found a bug, or want a new game? Tell us. Every suggestion gets read.</p>
+    <div class="sg-row"><label>What kind?<select id="sgk"><option value="idea">💡 Idea</option><option value="bug">🐛 Bug</option><option value="game">🎮 New game idea</option></select></label>
+      <label>About<select id="sgg">${games.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('')}</select></label></div>
+    <label for="sgx" style="display:block;margin-top:10px;font-weight:800">Your suggestion</label>
+    <textarea id="sgx" maxlength="1000" rows="5" placeholder="e.g. Add a timer option to Joke Jam"></textarea>
+    <div class="sg-count" id="sgc">0 / 1000</div>
+    ${user?`<p class="small" style="margin:4px 0 0">Sending as <b>${esc(user.username?'@'+user.username:user.name||'you')}</b>.</p>`:`<label for="sgn" style="display:block;margin-top:8px;font-weight:800">Your name <span style="font-weight:600;opacity:.7">(optional)</span></label><input id="sgn" maxlength="30" autocomplete="off" placeholder="Anonymous">`}
+    <p class="sg-err" id="sge" role="alert"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn go" id="sgs">Send</button><button class="btn" id="sgx2">Close</button></div></div>`;
+  document.body.appendChild(m);const t=m.querySelector('#sgx');t.focus();
+  t.oninput=()=>{m.querySelector('#sgc').textContent=t.value.length+' / 1000'};
+  m.querySelector('#sgk').onchange=e=>{if(e.target.value==='game')m.querySelector('#sgg').value='new'};
+  const close=()=>m.remove();m.querySelector('#sgx2').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+  m.querySelector('#sgs').onclick=async()=>{
+    const b=m.querySelector('#sgs'),err=m.querySelector('#sge');err.textContent='';
+    if(t.value.trim().length<3){err.textContent='Write a little more first.';t.focus();return}
+    b.disabled=true;b.textContent='Sending…';
+    const n=m.querySelector('#sgn');
+    const r=await fetch('/api/suggest',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),
+      body:JSON.stringify({text:t.value,kind:m.querySelector('#sgk').value,game:m.querySelector('#sgg').value,name:n?n.value:''})}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server. Try again.'}));
+    if(r.error){err.textContent=r.error;b.disabled=false;b.textContent='Send';return}
+    m.querySelector('.box').innerHTML=`<h2>Thanks! 🙌</h2><p>Your suggestion was sent.</p><button class="btn go" id="sgok">Close</button>`;
+    const ok=m.querySelector('#sgok');ok.focus();ok.onclick=close;
+  };
+}
+document.getElementById('suggest').onclick=suggestBox;
 function aboutGame(g){
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box about" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">${esc(g.name)}</h2>

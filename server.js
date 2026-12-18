@@ -28,6 +28,7 @@ const scamhammer = require('./scamhammer');
 const admin = require('./admin');
 const invites = require('./invites');
 const persist = require('./persist');
+const suggest = require('./suggest');
 invites.setRoomCheck((game, code) => (game === 'scribble' ? games : game === 'jokejam' ? jokejam._rooms : game === 'scamhammer' ? scamhammer._rooms : new Map()).has(code));
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
@@ -350,6 +351,14 @@ http.createServer((req, res) => {
       if (!a) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); return; }
       res.writeHead(200, { 'content-type': a.type, 'cache-control': 'public, max-age=31536000, immutable' }); res.end(a.body);
     }).catch(() => { res.writeHead(500); res.end(); });
+    return;
+  }
+  if (url.pathname === '/api/suggest' && req.method === 'POST') {
+    (async () => {
+      const body = await readBody(req, 8000);
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0];
+      json(res, 200, await suggest.send(body, accounts.userFromReq(req), ip));
+    })().catch(() => json(res, 200, { error: 'Couldn’t send that. Try again.' }));
     return;
   }
   const am = url.pathname.match(/^\/api\/(auth|farout|admin)\/([a-zA-Z]+)$/);
