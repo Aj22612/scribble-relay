@@ -80,10 +80,11 @@
       const open = el.querySelector('.sa-menu');
       if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
       const m = document.createElement('div'); m.className = 'sa-menu';
-      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
+      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}${isApp() ? '' : '<button id="sa-app">📲 Get the app</button>'}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
       el.querySelector('.sa-wrap').appendChild(m); b.setAttribute('aria-expanded', 'true');
       m.querySelector('#sa-out').onclick = () => setSession(null);
       m.querySelector('#sa-rn').onclick = () => { m.remove(); openRename(); };
+      const ga = m.querySelector('#sa-app'); if (ga) ga.onclick = () => { m.remove(); b.setAttribute('aria-expanded', 'false'); getApp(); };
       setTimeout(() => document.addEventListener('click', function away(e) { if (!el.contains(e.target)) { m.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', away); } }), 0);
     };
   }
@@ -160,6 +161,22 @@
         setSession(d); close();
       } catch (x) { er.textContent = 'Could not reach the server. Try again.'; s.disabled = false; }
     };
+  }
+
+  // "Get the app" in the account menu: installs Squad Arcade to the home screen / desktop (PWA).
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', e => { installEvt = e; });
+  addEventListener('appinstalled', () => { installEvt = null; });
+  function isApp() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  async function getApp() {
+    if (installEvt) { const p = installEvt; installEvt = null; try { await p.prompt(); return; } catch (e) {} }
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const steps = ios ? ['Open this page in <b>Safari</b> and tap <b>Share</b>.', 'Choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']
+      : ['Open your browser menu <span aria-hidden="true">(⋮ or ☰ in the corner)</span>.', 'Choose <b>Install app</b>, <b>Install Squad Arcade</b> or <b>Add to Home screen</b>.', 'Confirm. Squad Arcade shows up with your other apps.'];
+    const { ov, close } = modal(`<div class="sa-row"><h2>Get the app</h2><button class="sa-btn" id="sa-x" aria-label="Close">✕</button></div>
+      <ol style="margin:0;padding-left:22px;display:grid;gap:6px">${steps.map(t => '<li>' + t + '</li>').join('')}</ol>
+      <p class="sa-note">${ios ? 'This only works in Safari.' : 'In Chrome, Edge or Opera you may also see an install icon in the address bar.'}</p>`);
+    ov.querySelector('#sa-x').onclick = close;
   }
 
   function openRename() {
