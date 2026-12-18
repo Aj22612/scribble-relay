@@ -1,6 +1,7 @@
 // Squad Arcade game server: plain Node.js, no packages needed.
 // Uses ordinary HTTP requests (no WebSockets) so it works on strict networks.
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -96,6 +97,20 @@ try{const r=await fetch('/api/auth/google',{method:'POST',headers:{'content-type
 if(d.error)throw d.error;localStorage.setItem('sa-session',d.token);localStorage.setItem('sa-user',JSON.stringify(d.user));location.replace(back)}
 catch(e){document.getElementById('m').textContent=(typeof e==='string'?e:'Sign-in failed.')+' Taking you back…';setTimeout(()=>location.replace(back),3000)}})();
 </script></body></html>`;
+// Direct Google sign-in: /auth/google → Google → /auth/google/callback → signed in, back where you were.
+const G_DONE = (token, user, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><p>Signing you in…</p>
+<script>try{localStorage.setItem('sa-session',${JSON.stringify(token).replace(/</g, '\\u003c')});localStorage.setItem('sa-user',${JSON.stringify(JSON.stringify(user)).replace(/</g, '\\u003c')})}catch(e){}
+location.replace(${JSON.stringify(back).replace(/</g, '\\u003c')});</script></body></html>`;
+const G_FAIL = (msg, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sign-in failed</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px"><p>${String(msg).replace(/[<>&]/g, '')}<br>Taking you back…</p>
+<script>setTimeout(()=>location.replace(${JSON.stringify(back).replace(/</g, '\\u003c')}),3000)</script></body></html>`;
+const cookieOf = (req, name) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+const safeBack = p => (typeof p === 'string' && /^\/(?!\/)[^\s]*$/.test(p) && !p.startsWith('/auth/')) ? p.slice(0, 300) : '/';
+function googleRedirectUri(req) {
+  const host = process.env.PRIMARY_HOST || String(req.headers.host || '').split(':')[0];
+  return (host === 'localhost' || host === '127.0.0.1' ? 'http://' + req.headers.host : 'https://' + host) + '/auth/google/callback';
+}
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     let body = '', size = 0;
@@ -355,8 +370,27 @@ http.createServer((req, res) => {
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
+  if (url.pathname === '/auth/google' && req.method === 'GET') {
+    if (!accounts.googleDirect()) { res.writeHead(302, { location: '/' }); res.end(); return; }
+    const state = crypto.randomBytes(16).toString('hex'), back = safeBack(url.searchParams.get('next'));
+    const secure = !/^http:/.test(googleRedirectUri(req)) ? '; Secure' : '';
+    res.writeHead(302, { location: accounts.googleAuthUrl(googleRedirectUri(req), state), 'cache-control': 'no-store',
+      'set-cookie': ['sa_gs=' + state + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure, 'sa_gb=' + encodeURIComponent(back) + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure] });
+    res.end(); return;
+  }
+  if (url.pathname === '/auth/google/callback' && req.method === 'GET') {
+    const back = safeBack(cookieOf(req, 'sa_gb')), html = b => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
+      'set-cookie': ['sa_gs=; Path=/auth/google; Max-Age=0', 'sa_gb=; Path=/auth/google; Max-Age=0'] }); res.end(b); };
+    const state = cookieOf(req, 'sa_gs');
+    if (url.searchParams.get('error')) return html(G_FAIL('Google sign-in was cancelled.', back));
+    if (!state || state !== url.searchParams.get('state')) return html(G_FAIL('Google sign-in expired. Please try again.', back));
+    accounts.googleCode({ code: url.searchParams.get('code'), redirectUri: googleRedirectUri(req) })
+      .then(r => html(r.error ? G_FAIL(r.error, back) : G_DONE(r.token, r.user, back)))
+      .catch(e => { console.error('[google]', e.message); html(G_FAIL('Google sign-in failed. Try again.', back)); });
+    return;
+  }
   if (url.pathname === '/auth/callback') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(CALLBACK_PAGE); return; }
-  if (url.pathname === '/api/config') { admin.announcement().then(a => json(res, 200, { announcement: a, accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', supabaseUrl: accounts.enabled ? accounts.SB_URL : null, pictures: accounts.picturesOn(), emojis: accounts.EMOJIS }), () => json(res, 200, { accounts: accounts.enabled })); return; }
+  if (url.pathname === '/api/config') { admin.announcement().then(a => json(res, 200, { announcement: a, accounts: accounts.enabled, google: accounts.enabled && process.env.GOOGLE_LOGIN !== 'off', googleDirect: accounts.googleDirect(), supabaseUrl: accounts.enabled ? accounts.SB_URL : null, pictures: accounts.picturesOn(), emojis: accounts.EMOJIS }), () => json(res, 200, { accounts: accounts.enabled })); return; }
   const avm = url.pathname.match(/^\/api\/avatar\/([0-9a-f-]{36})$/);
   if (avm) {
     accounts.avatarImage(avm[1]).then(a => {

@@ -63,10 +63,10 @@ function checkPassword(pw, stored) {
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 20);
 // avatar_v > 0 means there is a picture; it goes up on every upload (so browsers fetch the new one) and turns negative on removal.
 const avatarUrl = u => u.avatar_v > 0 ? '/api/avatar/' + u.id + '?v=' + u.avatar_v : null;
-const publicUser = u => ({ id: u.id, name: u.display_name, username: u.username || null, google: !!u.google_id,
+const publicUser = u => ({ id: u.id, name: u.display_name, username: u.username || null, google: !!(u.google_id || u.google_sub),
   emoji: u.avatar_emoji || null, avatar: avatarUrl(u), needsUsername: !u.username, admin: !!u.is_admin });
 // Columns to read for profiles, without pulling the picture itself.
-const PCOLS = 'id,username,display_name,google_id,avatar_emoji,avatar_v,created_at,is_admin,banned';
+const PCOLS = 'id,username,display_name,google_id,google_sub,avatar_emoji,avatar_v,created_at,is_admin,banned';
 const err = msg => ({ error: msg });
 
 // Simple brute-force guard for logins.
@@ -112,13 +112,44 @@ async function google({ access_token }) {
   const g = await r.json();
   if (!g || !g.id) return err('Google sign-in failed. Try again.');
   const meta = g.user_metadata || {};
+  const gi = (g.identities || []).find(i => i.provider === 'google');
+  const sub = gi && (gi.id || (gi.identity_data && gi.identity_data.sub)) || null;
   let [row] = await db('profiles?select=*&google_id=eq.' + q(g.id));
   if (!row) {
     let first = cleanName((meta.full_name || meta.name || g.email || 'Player').split(/[ @]/)[0]);
     if (words.isBad(first)) first = 'Player';
     // New Google accounts get a username picker on their first page load (needsUsername).
-    try { [row] = await db('profiles', { method: 'POST', body: { google_id: g.id, display_name: first || 'Player' } }); }
+    try { [row] = await db('profiles', { method: 'POST', body: { google_id: g.id, google_sub: sub, display_name: first || 'Player' } }); }
     catch (e) { if (e.status === 409) [row] = await db('profiles?select=*&google_id=eq.' + q(g.id)); else throw e; }
+  }
+  if (row.banned) return err('This account has been banned.');
+  return { token: makeToken(row), user: publicUser(row) };
+}
+
+// Google sign-in straight from our own site (so Google's screen says "continue to squadarcade.net").
+// The server does the OAuth code exchange; accounts are matched by the Google account ID (sub).
+const G_ID = process.env.GOOGLE_CLIENT_ID, G_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const googleDirect = () => !!(enabled && G_ID && G_SECRET);
+function googleAuthUrl(redirectUri, state) {
+  return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: G_ID, redirect_uri: redirectUri, response_type: 'code',
+    scope: 'openid email profile', state, prompt: 'select_account' });
+}
+async function googleCode({ code, redirectUri }) {
+  if (!googleDirect()) return err('Google sign-in isn’t set up.');
+  if (!code) return err('Google sign-in didn’t finish. Try again.');
+  const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ code, client_id: G_ID, client_secret: G_SECRET, redirect_uri: redirectUri, grant_type: 'authorization_code' }) });
+  const t = await tr.json().catch(() => ({}));
+  if (!tr.ok || !t.access_token) { console.error('[google] token exchange failed', tr.status, t.error); return err('Google sign-in failed. Try again.'); }
+  const ur = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + t.access_token } });
+  const gu = await ur.json().catch(() => ({}));
+  if (!ur.ok || !gu.sub) return err('Google sign-in failed. Try again.');
+  let [row] = await db('profiles?select=*&google_sub=eq.' + q(gu.sub));
+  if (!row) {
+    let first = cleanName(String(gu.given_name || gu.name || gu.email || 'Player').split(/[ @]/)[0]);
+    if (words.isBad(first)) first = 'Player';
+    try { [row] = await db('profiles', { method: 'POST', body: { google_sub: gu.sub, display_name: first || 'Player' } }); }
+    catch (e) { if (e.status === 409) [row] = await db('profiles?select=*&google_sub=eq.' + q(gu.sub)); else throw e; }
   }
   if (row.banned) return err('This account has been banned.');
   return { token: makeToken(row), user: publicUser(row) };
@@ -415,5 +446,5 @@ async function active(user) {
   return !!(row && !row.banned);
 }
 
-module.exports = { enabled, SB_URL, db, q, userFromReq, active, deleteSelf, signup, login, google, me, rename,
+module.exports = { enabled, SB_URL, db, q, userFromReq, active, deleteSelf, signup, login, google, googleDirect, googleAuthUrl, googleCode, me, rename,
   setUsername, setEmoji, uploadAvatar, removeAvatar, avatarImage, picturesOn, cards, recordResults, friendIds, friendsAction, profile, EMOJIS, GAMES };

@@ -144,6 +144,7 @@
     const gb = ov.querySelector('#sa-google');
     if (gb) gb.onclick = () => {
       ls.set('sa-return', location.pathname + location.hash);
+      if (cfg.googleDirect) { location.href = '/auth/google?next=' + encodeURIComponent(location.pathname + location.search); return; }
       location.href = cfg.supabaseUrl + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/auth/callback');
     };
     ov.querySelector('#sa-u').focus();
