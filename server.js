@@ -126,6 +126,17 @@ const G_FAIL = (msg, back) => `<!DOCTYPE html><html><head><meta charset="utf-8">
 <body><p>${String(msg).replace(/[<>&]/g, '')}<br>Taking you back…</p>
 <script>setTimeout(()=>location.replace(${JSON.stringify(back).replace(/</g, '\\u003c')}),3000)</script></body></html>`;
 const cookieOf = (req, name) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+
+// Desktop-app Google sign-in. Google refuses to sign in inside app windows, so the app
+// opens the normal browser: the app holds a secret poll key, the browser carries only a
+// public id, and the player confirms a matching 4-letter code before the app is signed in.
+const APP_LOGINS = new Map(); // id -> { keyHash, code, exp, confirm, token, user, ready }
+const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
+const appLoginSweep = () => { const now = Date.now(); for (const [k, v] of APP_LOGINS) if (v.exp < now) APP_LOGINS.delete(k); };
+const appLogin = id => { appLoginSweep(); return /^[0-9a-f]{32}$/.test(id || '') ? APP_LOGINS.get(id) : null; };
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const APP_PAGE = (title, body) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)} · Squad Arcade</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">${AUTH_STYLE}
+<style>p{line-height:1.45}.code{display:block;font:900 2.6rem/1.1 "Barlow Condensed",sans-serif;letter-spacing:.18em;margin:12px 0 4px}button,.btn{font:800 1.05rem Nunito,sans-serif;padding:10px 20px;border:2px solid #141d38;border-radius:12px;background:#ffcb38;color:#141d38;box-shadow:3px 4px 0 #141d38;cursor:pointer;text-decoration:none;display:inline-block;margin:14px 6px 0}.ghost{background:#fffcf2}</style></head><body><p>${body}</p></body></html>`;
 const safeBack = p => (typeof p === 'string' && /^\/(?!\/)[^\s]*$/.test(p) && !p.startsWith('/auth/')) ? p.slice(0, 300) : '/';
 function googleRedirectUri(req) {
   const host = process.env.PRIMARY_HOST || String(req.headers.host || '').split(':')[0];
@@ -427,6 +438,49 @@ http.createServer((req, res) => {
     res.writeHead(302, { location: 'https://github.com/Aj22612/scribble-relay/releases/latest/download/Squad-Arcade-Setup.exe', 'cache-control': 'no-store' });
     res.end(); return;
   }
+  if (url.pathname === '/api/app-login/start' && req.method === 'POST') {
+    readBody(req, 2000).then(m => {
+      if (!accounts.enabled) return json(res, 200, { error: 'Accounts are off.' });
+      if (!m || typeof m.key !== 'string' || !/^[0-9a-f]{64}$/.test(m.key)) return json(res, 400, { error: 'Bad request.' });
+      appLoginSweep();
+      if (APP_LOGINS.size > 500) return json(res, 429, { error: 'Too many sign-ins right now. Try again in a minute.' });
+      const id = crypto.randomBytes(16).toString('hex');
+      const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[crypto.randomInt(24)]).join('');
+      APP_LOGINS.set(id, { keyHash: sha(m.key), code, exp: Date.now() + 10 * 60 * 1000 });
+      json(res, 200, { id, code, url: 'https://' + (process.env.PRIMARY_HOST || req.headers.host) + '/auth/app?n=' + id });
+    }).catch(() => json(res, 400, { error: 'Bad request.' }));
+    return;
+  }
+  if (url.pathname === '/api/app-login/poll' && req.method === 'POST') {
+    readBody(req, 2000).then(m => {
+      const e = appLogin(m && m.id);
+      if (!e || typeof m.key !== 'string' || sha(m.key) !== e.keyHash) return json(res, 200, { error: 'expired' });
+      if (!e.ready) return json(res, 200, { pending: true });
+      APP_LOGINS.delete(m.id);
+      json(res, 200, { token: e.token, user: e.user });
+    }).catch(() => json(res, 400, { error: 'Bad request.' }));
+    return;
+  }
+  if (url.pathname === '/auth/app' && req.method === 'GET') {
+    const id = url.searchParams.get('n'), e = appLogin(id);
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(!e ? APP_PAGE('Sign-in expired', 'This sign-in link has expired.<br>Click <b>Continue with Google</b> in the Squad Arcade app again.')
+      : APP_PAGE('Sign in the app', 'Signing in to the <b>Squad Arcade app</b>.<br>Your app should be showing this code:<span class="code">' + esc(e.code) + '</span><a class="btn" href="/auth/google?app=' + id + '">Continue with Google</a>'));
+    return;
+  }
+  if (url.pathname === '/auth/app/confirm' && req.method === 'POST') {
+    let raw = '';
+    req.on('data', c => { raw += c; if (raw.length > 2000) req.destroy(); });
+    req.on('end', () => {
+      const f = new URLSearchParams(raw), e = appLogin(f.get('n'));
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      if (!e || !e.confirm || f.get('c') !== e.confirm) return res.end(APP_PAGE('Sign-in expired', 'This sign-in has expired.<br>Click <b>Continue with Google</b> in the Squad Arcade app again.'));
+      if (f.get('ok') !== '1') { APP_LOGINS.delete(f.get('n')); return res.end(APP_PAGE('Cancelled', 'Cancelled. The app was <b>not</b> signed in. You can close this tab.')); }
+      e.ready = true; e.confirm = null;
+      res.end(APP_PAGE('Signed in', '<b>Done!</b> Go back to the Squad Arcade app. You’re signed in there.<br>You can close this tab.'));
+    });
+    return;
+  }
   if (url.pathname === '/auth/google' && req.method === 'GET') {
     if (!accounts.googleDirect()) {
       const host = process.env.PRIMARY_HOST || String(req.headers.host || '');
@@ -434,21 +488,32 @@ http.createServer((req, res) => {
       res.end(); return;
     }
     const state = crypto.randomBytes(16).toString('hex'), back = safeBack(url.searchParams.get('next'));
+    const appId = appLogin(url.searchParams.get('app')) ? url.searchParams.get('app') : '';
     console.log('[google] start', String(req.headers['user-agent'] || '').slice(0, 80));
     const secure = !/^http:/.test(googleRedirectUri(req)) ? '; Secure' : '';
     res.writeHead(302, { location: accounts.googleAuthUrl(googleRedirectUri(req), state), 'cache-control': 'no-store',
-      'set-cookie': ['sa_gs=' + state + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure, 'sa_gb=' + encodeURIComponent(back) + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure] });
+      'set-cookie': ['sa_gs=' + state + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure, 'sa_gb=' + encodeURIComponent(back) + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure, 'sa_ga=' + appId + '; Path=/auth/google; Max-Age=' + (appId ? 600 : 0) + '; HttpOnly; SameSite=Lax' + secure] });
     res.end(); return;
   }
   if (url.pathname === '/auth/google/callback' && req.method === 'GET') {
     const back = safeBack(cookieOf(req, 'sa_gb')), html = b => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
-      'set-cookie': ['sa_gs=; Path=/auth/google; Max-Age=0', 'sa_gb=; Path=/auth/google; Max-Age=0'] }); res.end(b); };
+      'set-cookie': ['sa_gs=; Path=/auth/google; Max-Age=0', 'sa_gb=; Path=/auth/google; Max-Age=0', 'sa_ga=; Path=/auth/google; Max-Age=0'] }); res.end(b); };
+    const appId = cookieOf(req, 'sa_ga'), appEntry = appLogin(appId);
     const state = cookieOf(req, 'sa_gs');
     console.log('[google] callback', JSON.stringify({ hasState: !!state, stateOk: !!state && state === url.searchParams.get('state'), error: url.searchParams.get('error') || null, hasCode: !!url.searchParams.get('code'), ua: String(req.headers['user-agent'] || '').slice(0, 80) }));
     if (url.searchParams.get('error')) return html(G_FAIL('Google sign-in was cancelled.', back));
     if (!state || state !== url.searchParams.get('state')) return html(G_FAIL('Google sign-in expired. Please try again.', back));
     accounts.googleCode({ code: url.searchParams.get('code'), redirectUri: googleRedirectUri(req) })
-      .then(r => { if (r.error) console.log('[google] refused:', r.error); else console.log('[google] signed in', r.user && r.user.username); html(r.error ? G_FAIL(r.error, back) : G_DONE(r.token, r.user, back)); })
+      .then(r => {
+        if (r.error) console.log('[google] refused:', r.error); else console.log('[google] signed in', r.user && r.user.username, appEntry ? '(desktop app)' : '');
+        if (r.error) return html(G_FAIL(r.error, back));
+        if (!appEntry) return html(G_DONE(r.token, r.user, back));
+        appEntry.token = r.token; appEntry.user = r.user; appEntry.confirm = crypto.randomBytes(16).toString('hex');
+        const who = r.user && r.user.username ? '@' + r.user.username : (r.user && r.user.name) || 'your account';
+        html(APP_PAGE('Sign in the app', 'Sign in to the <b>Squad Arcade app</b> as <b>' + esc(who) + '</b>?<br>Only continue if your app shows this code:<span class="code">' + esc(appEntry.code) + '</span>'
+          + '<form method="post" action="/auth/app/confirm" style="margin:0"><input type="hidden" name="n" value="' + appId + '"><input type="hidden" name="c" value="' + appEntry.confirm + '">'
+          + '<button name="ok" value="1">Yes, sign in the app</button><button class="ghost" name="ok" value="0">Cancel</button></form>'));
+      })
       .catch(e => { console.error('[google]', e.message); html(G_FAIL('Google sign-in failed. Try again.', back)); });
     return;
   }

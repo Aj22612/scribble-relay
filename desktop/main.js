@@ -1,12 +1,15 @@
 // Squad Arcade for Windows: a desktop window around https://squadarcade.net.
 // The games always come live from the site, so site updates show up here without reinstalling.
 const { app, BrowserWindow, shell, session, Menu, screen, dialog, net } = require('electron');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 
 const HOME = 'https://squadarcade.net/?app=1';
 // Sites allowed inside the app window: the arcade itself and the sign-in pages it uses.
-const INSIDE = [/^https:\/\/(www\.)?squadarcade\.net(\/|$)/, /^https:\/\/accounts\.google\.com\//, /^https:\/\/[a-z0-9-]+\.supabase\.co\//, /^file:/];
+const INSIDE = [/^https:\/\/(www\.)?squadarcade\.net(\/|$)/, /^file:/];
+// Google refuses to sign in inside app windows, so sign-in goes through the normal browser.
+const isGoogleLogin = url => /^https:\/\/(www\.)?squadarcade\.net\/auth\/google(\?|$)/.test(url) || /^https:\/\/accounts\.google\.com\//.test(url) || /^https:\/\/[a-z0-9-]+\.supabase\.co\/auth\//.test(url);
 const inside = url => INSIDE.some(r => r.test(url));
 
 app.setAppUserModelId('net.squadarcade.app');
@@ -43,12 +46,25 @@ function createWindow() {
 
   // Links to other sites (Discord, Krillion credits, etc.) open in the normal browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isGoogleLogin(url)) { browserSignIn(); return { action: 'deny' }; }
     if (inside(url)) { win.loadURL(url); return { action: 'deny' }; }
     if (/^https?:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  const guard = (e, url) => { if (isGoogleLogin(url)) { e.preventDefault(); browserSignIn(); return true; } return false; };
+  win.webContents.on('will-redirect', (e, url) => { guard(e, url); });
   win.webContents.on('will-navigate', (e, url) => {
+    if (guard(e, url)) return;
+    if (/^https:\/\/(www\.)?squadarcade\.net\/auth\/app\?/.test(url)) { e.preventDefault(); shell.openExternal(url); return; }
     if (!inside(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); }
+  });
+
+  // Finish a browser sign-in: store the session on the site's own origin, then reload.
+  win.webContents.on('did-finish-load', () => {
+    if (!pendingSession || !SITE.test(win.webContents.getURL())) return;
+    const res = pendingSession; pendingSession = null;
+    win.webContents.executeJavaScript('try{localStorage.setItem("sa-session",' + JSON.stringify(res.token) + ');localStorage.setItem("sa-user",' + JSON.stringify(JSON.stringify(res.user)) + ')}catch(e){}')
+      .then(() => win.webContents.reload()).catch(() => { pendingSession = res; });
   });
 
   // No internet / server asleep: show a friendly screen with Try again.
@@ -71,6 +87,44 @@ function createWindow() {
   });
 
   win.loadURL(HOME);
+}
+
+// Google sign-in through the normal browser: the app keeps a secret key, the browser
+// shows a matching code, and once the player confirms there the app collects the login.
+let pendingLogin = null, pendingSession = null;
+const SITE = /^https:\/\/(www\.)?squadarcade\.net\//;
+async function browserSignIn() {
+  if (!win) return;
+  const key = crypto.randomBytes(32).toString('hex');
+  let start;
+  try {
+    const r = await net.fetch('https://squadarcade.net/api/app-login/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) });
+    start = await r.json();
+  } catch (e) { start = { error: 'Could not reach Squad Arcade.' }; }
+  if (!start || start.error || !start.id) { dialog.showMessageBox(win, { type: 'error', title: 'Sign-in', message: (start && start.error) || 'Sign-in failed. Try again.' }); return; }
+  const login = pendingLogin = { id: start.id, key, url: start.url };
+  shell.openExternal(start.url);
+  await win.loadFile(path.join(__dirname, 'signin.html'), { query: { code: start.code, url: start.url } });
+  const until = Date.now() + 10 * 60 * 1000;
+  while (pendingLogin === login && Date.now() < until) {
+    await new Promise(r => setTimeout(r, 2000));
+    if (pendingLogin !== login || !win || win.isDestroyed() || !/signin\.html/.test(win.webContents.getURL())) break;
+    let res;
+    try {
+      const r = await net.fetch('https://squadarcade.net/api/app-login/poll', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: login.id, key: login.key }) });
+      res = await r.json();
+    } catch (e) { continue; }
+    if (res.pending) continue;
+    if (res.token) {
+      pendingLogin = null;
+      pendingSession = res; // applied as soon as a squadarcade.net page has loaded (see did-finish-load)
+      win.loadURL(HOME).catch(() => {});
+      win.focus();
+      return;
+    }
+    break; // expired or cancelled
+  }
+  if (pendingLogin === login) { pendingLogin = null; if (win && !win.isDestroyed() && /signin\.html/.test(win.webContents.getURL())) win.loadURL(HOME); }
 }
 
 // Update check: squadarcade.net/app-version.json says which desktop version is newest.
