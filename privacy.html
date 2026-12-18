@@ -21,27 +21,40 @@
 <!-- /seo -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/arcade/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squad Arcade">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/arcade/app.svg" type="image/svg+xml">
+<meta name="theme-color" content="#141d38">
+<link rel="stylesheet" href="/arcade/base.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<script src="/arcade/shell.js"></script>
 <style>
-body{margin:0;background:#fff6d6;color:#16182b;font:600 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:32px 20px 60px}
-h1{font-size:34px;margin:0 0 4px}h2{font-size:22px;margin:28px 0 6px}
-a{color:#1d3dff}.muted{opacity:.7}
+.privacy{max-width:1060px;display:grid;grid-template-columns:minmax(218px,28%) 1fr;gap:clamp(24px,4.5vw,68px);padding-top:46px;align-items:start}
+.policy{min-width:0;line-height:1.75;font-weight:500;font-size:1.0625rem}
+.policy p{margin:14px 0}
+.policy h1{font-size:clamp(3.2rem,6vw,4.8rem);transform:skew(-6deg);display:inline-block;position:relative}
+.policy h1:before{content:"";position:absolute;z-index:-1;bottom:-2px;left:-3px;right:-8px;height:17px;background:var(--sun);clip-path:polygon(2% 20%,98% 0,100% 84%,0 100%)}
+.policy h2{margin:32px 0 10px;font-size:2rem;padding-top:24px;border-top:2px solid var(--ink)}
+.policy p.date{font-size:.95rem;font-weight:700;color:var(--muted);margin:14px 0 24px}
+.policy ul{padding-left:22px;margin:14px 0;display:grid;gap:12px}
+.policy li::marker{color:#c8452e}
+.privacy aside{position:sticky;top:24px;background:var(--paper);border:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.privacy aside img{display:block;width:100%;border-bottom:var(--line)}
+.privacy aside nav{display:grid;padding:12px}
+.privacy aside a{padding:10px 12px;text-decoration:none;border-radius:8px;font-size:.97rem}
+.privacy aside a:hover,.privacy aside a:focus-visible{background:var(--sun)}
+@media(max-width:720px){.privacy{grid-template-columns:1fr;padding-top:24px}.privacy aside{position:static}.privacy aside img{height:110px;object-fit:cover;object-position:50% 58%}.privacy aside nav{grid-template-columns:1fr 1fr;padding:8px}.privacy aside a{font-size:.9rem;padding:8px 5px}.policy{font-size:1rem}}
 </style>
-</head>
-<body>
-<main>
-<p><a href="/">← Squad Arcade</a></p>
-<h1>Privacy</h1>
-<p class="muted">Last updated December 17, 2026</p>
+</head><body><header id="masthead"></header>
+<main class="site-width privacy">
+<aside><img src="/arcade/club.webp" alt=""><nav aria-label="Privacy topics"><a href="#storage">What we store</a><a href="#visibility">Who can see it</a><a href="#services">Services we use</a><a href="#deletion">Deleting your data</a></nav></aside>
+<article class="policy"><h1>Privacy</h1><p class="date">Last updated December 17, 2026</p>
 <p>Squad Arcade is a small, just-for-fun party game website made for a group of friends. It has no ads, doesn't sell anything and doesn't sell or share your information.</p>
 
-<h2>What we store</h2>
+<h2 id="storage">What we store</h2>
 <ul>
 <li><b>Your account:</b> your username, display name, avatar emoji, and a scrambled (hashed) password. If you sign in with Google, we store your Google account ID instead of a password. We never get your Google password.</li>
 <li><b>Profile picture</b> (if you upload one): a small square copy of the picture.</li>
@@ -54,10 +67,10 @@ a{color:#1d3dff}.muted{opacity:.7}
 <li><b>In your browser:</b> your nickname, saved colors, custom prompt banks, sound setting and login session are kept in your own browser's storage.</li>
 </ul>
 
-<h2>Who can see it</h2>
+<h2 id="visibility">Who can see it</h2>
 <p>Your display name, username, avatar, stats and achievements are on your public profile page, and your scores show on the leaderboards. Friends can see when you’re online and send you game invites. The site owner (admin) can see the list of accounts and remove pictures, names, scores or accounts that break the rules.</p>
 
-<h2>Services we use</h2>
+<h2 id="services">Services we use</h2>
 <ul>
 <li><b>Render</b> runs the website.</li>
 <li><b>Supabase</b> stores accounts, scores, stats and saved game rooms.</li>
@@ -65,8 +78,8 @@ a{color:#1d3dff}.muted{opacity:.7}
 <li><b>OpenAI</b> (if turned on) automatically checks uploaded profile pictures for inappropriate content. The picture is sent to OpenAI’s moderation service only for that check.</li>
 </ul>
 
-<h2>Deleting your data</h2>
+<h2 id="deletion">Deleting your data</h2>
 <p>You can delete your account any time: go to your profile, choose <b>Edit profile</b>, then <b>Delete my account</b>. That permanently deletes your account, picture, friends, stats, achievements and scores. You can also ask the site owner to do it for you.</p>
-</main>
-</body>
-</html>
+</article></main><footer id="site-foot"></footer>
+<script src="/account.js"></script><script src="/arcade/account-ui.js"></script>
+</body></html>

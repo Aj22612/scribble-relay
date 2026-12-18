@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 132">
+<title>Join a lobby</title>
+<defs>
+<path id="o" fill-rule="evenodd" d="M1 43C1 14 8 0 32 0c24 0 29 13 28 41C59 70 53 83 28 83S0 69 1 43Zm23 2c0 15 1 19 6 19s7-6 7-22c1-19 0-23-6-23s-7 8-7 26Z"/>
+<path id="b" fill-rule="evenodd" d="M0 2Q8 1 29 1C49 0 55 8 55 22Q55 34 44 40Q58 42 57 59C56 79 42 83 21 82L0 81Zm22 15v16c8 0 11-2 11-9q0-8-11-7Zm0 32v16c10 0 12-2 12-8 0-7-4-8-12-8Z"/>
+<g id="join">
+<path d="M11 3 53 1l-1 51C52 75 45 83 25 83 5 83-1 74 1 46l19 2q-1 16 5 16c4 0 5-4 5-11l-1-31H11Z"/>
+<use href="#o" x="56"/>
+<path d="m119 2 24-1-1 80-24 1Z"/>
+<path d="m148 2 25-1 15 41-2-41 21-1 1 81-23 1-16-40 1 40-22-1Z"/>
+<path fill-rule="evenodd" transform="translate(13)" d="m225 82 16-81 34-1 13 81-24 1-1-14h-14l-2 13Zm26-30h11l-5-35Z"/>
+</g>
+<g id="lobby" transform="translate(29)">
+<path d="m302 0 24 1-1 59 22-1-1 22-44 1Z"/>
+<use href="#o" x="348"/><use href="#b" x="411"/><use href="#b" x="470"/>
+<path d="m526 1 25-1 8 28 7-27 24-1-20 51-1 31h-24l1-31Z"/>
+</g>
+<g id="letters"><use href="#join"/><use href="#lobby"/></g>
+</defs>
+<g stroke-linejoin="round" transform="translate(23 26) rotate(-2 310 42) skewX(-8)">
+<use href="#letters" stroke="#fff9dc" stroke-width="15" y="4"/>
+<use href="#letters" stroke="#141d38" stroke-width="10" y="6" x="-1" fill="#141d38"/>
+<use href="#letters" stroke="#141d38" stroke-width="10" fill="#141d38"/>
+<use href="#join" fill="#fff9de"/>
+<use href="#lobby" fill="#fd5233"/>
+<path transform="translate(29)" d="m306 6 14-1M366 11q7-7 20-5m30 1 18-1m41 1 15-1m45 1 10-1" stroke="#ffad61" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g></svg>

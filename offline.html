@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offline · Squad Arcade</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#ff5a3c">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#ff5a3c;color:#16182b;font:700 18px/1.5 system-ui,sans-serif;padding:20px;text-align:center}
-.c{background:#fffdf7;border:3px solid #16182b;border-radius:20px;box-shadow:0 7px 0 #16182b;padding:24px;max-width:400px}
-img{width:96px;border-radius:20px}h1{margin:10px 0;font-size:28px}
-button{font:800 18px system-ui,sans-serif;min-height:48px;padding:8px 22px;border-radius:14px;border:3px solid #16182b;background:#ffd23f;box-shadow:0 5px 0 #16182b;cursor:pointer}</style></head>
-<body><div class="c"><img src="/icon-192.png" alt=""><h1>You’re offline</h1><p>Squad Arcade needs the internet to play with friends. Check your connection and try again.</p><p class="s">If you just opened the app, the server may be waking up. That can take up to a minute.</p><button onclick="location.reload()">Try again</button></div></body></html>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#141d38">
+<link rel="stylesheet" href="/arcade/base.css">
+<style>body{display:grid;place-items:center;padding:22px;text-align:center}
+main{max-width:465px;background:var(--paper);border:var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+img{width:100%;display:block;border-bottom:var(--line)}h1{font-size:2.6rem}section{padding:24px 26px 30px}p{margin:14px 0 20px}small{color:var(--muted);display:block;font-size:.9rem;margin-top:18px}</style></head>
+<body><main><img src="/arcade/offline.webp" alt="The arcade cat tries to plug a cable back in."><section>
+<h1>You’re offline</h1><p>Squad Arcade needs an internet connection. Check yours and try again.</p>
+<button class="btn go" onclick="location.reload()">Try again</button>
+<small>If you just opened the app, the server may take up to a minute to wake up.</small>
+</section></main></body></html>

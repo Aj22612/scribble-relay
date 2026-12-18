@@ -4,192 +4,792 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/arcade/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squad Arcade">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Admin · Squad Arcade</title>
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Sniglet:wght@400;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/arcade/app.svg">
+<link rel="stylesheet" href="/arcade/base.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<script src="/arcade/shell.js"></script>
 <style>
-:root{--paper:#fffdf7;--ink:#16182b;--sun:#ffd23f;--blue:#1d3dff;--muted:#4a4e66;--red:#e63946}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:#2b2f4a;color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif}
-h1,h2,button,.tab{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-weight:400}
-a{color:inherit}
-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;min-height:36px;padding:4px 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
-button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.danger{background:var(--red);color:#fff}.go{background:var(--sun)}
-input{font:800 16px Nunito,system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);min-height:40px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;color:#fff}
-.top h1{margin:0;font-size:28px}.top a{text-decoration:none;font:400 18px "Lilita One",sans-serif}
-main{max-width:1100px;margin:0 auto;padding:0 16px 40px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tab{background:#3d4266;color:#fff;border-color:#000;box-shadow:0 3px 0 #000;font-size:17px}
-.tab[aria-selected=true]{background:var(--sun);color:var(--ink)}
-.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 #000;padding:16px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font:400 15px "Lilita One",sans-serif;padding:6px;border-bottom:2px solid var(--ink)}
-td{padding:6px;border-bottom:1px solid #0002;vertical-align:middle}
-td.acts{text-align:right}td.acts button{margin:2px 0 2px 4px}
-.wrap{overflow-x:auto}
-.who{display:flex;align-items:center;gap:8px}
-.av{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);background:var(--blue);color:#fff;display:grid;place-items:center;overflow:hidden;flex:none;font-size:17px}
-.av img{width:100%;height:100%;object-fit:cover}
-.tag{font-size:12px;border-radius:6px;padding:0 6px;border:1px solid var(--ink);margin-left:4px}
-.tag.ban{background:var(--red);color:#fff}.tag.adm{background:var(--sun)}
-.muted{color:var(--muted)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:90}
+/* Keep the operator tools scoped away from the shared account menu. */
+#app {
+  --rule: #141d3833;
+  --sea: #007960;
+  --alert: #a82722;
+  margin-block: clamp(20px,3vw,38px) 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#app :is(h1,h2,h3,p,figure,dl,dd) {margin:0}
+#app :is(.frame,.stack,.stats,.gate,.plot,.rail,.mail,.row,.kpis,.titles)>* {min-width:0}
+#app h1 {font-size:clamp(36px,4vw,50px);line-height:1}
+#app h2 {font-size:26px;line-height:1.07}
+#app h3 {font-size:22px;line-height:1.1}
+#app .paper {
+  background:var(--paper);
+  border:var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+#app .pad {padding:clamp(16px,2vw,24px)}
+#app .stack {display:grid;gap:18px;align-content:start}
+#app .row {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#app .between {justify-content:space-between}
+#app .muted {color:var(--muted);font-size:14px;font-weight:700}
+#app .micro {
+  font:700 12px/1.3 var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.07em;
+}
+#app .grow {flex:1 1 200px}
+#app .quiet {
+  appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  background:none;
+  border:none;
+  border-radius:7px;
+  min-height:40px;
+  padding:5px 8px;
+  font-size:14px;
+  font-weight:900;
+}
+#app .quiet:hover {background:#141d380c;text-decoration:underline}
+#app .danger {color:var(--alert)}
+#app .danger:hover {background:#ffdfd5}
+#app button:disabled {opacity:.55;cursor:not-allowed}
+#app .btn.small {font-size:14px;padding-inline:12px}
+#app .field {max-width:100%;font-size:16px}
+#app .load {padding:42px 20px;text-align:center}
+#app .empty {text-align:center;justify-items:center;padding:38px 18px}
+#app .empty>.ico {width:34px;height:34px}
+#app .gate {display:grid;grid-template-columns:44% 1fr;overflow:hidden;max-width:810px;margin:7vh auto}
+#app .gate img {width:100%;height:100%;object-fit:cover;object-position:72% center;border-right:var(--line)}
+#app .gate .stack {padding:clamp(20px,4vw,42px);justify-items:start;align-content:center}
+#app .frame {display:grid;grid-template-columns:234px minmax(0,1fr);gap:clamp(24px,2.5vw,36px);align-items:start}
+#app .rail {align-self:start;overflow:hidden}
+#app .crest {background:var(--ink);color:var(--paper)}
+#app .crest img {display:block;aspect-ratio:2;width:100%;height:auto}
+#app .crest strong {font-size:24px;line-height:1;padding:12px 16px 14px;display:flex;gap:8px;align-items:center}
+#app .crest .ico {color:var(--sun);width:24px;height:24px}
+#app .rail nav {padding:8px 10px 14px}
+#app .rail .micro {color:var(--muted);margin:14px 12px 5px}
+#app .rail a {
+  display:flex;
+  align-items:center;
+  font-weight:850;
+  text-decoration:none;
+  color:var(--ink);
+  gap:10px;
+  font-size:15px;
+  min-height:44px;
+  padding:6px 10px;
+  border:2px solid transparent;
+  border-radius:9px;
+}
+#app .rail a:hover {background:var(--bg)}
+#app .rail [aria-current] {background:var(--sun);border-color:var(--ink);font-weight:900}
+#app .rail [aria-current]:after {content:"";border:5px solid transparent;border-left:6px solid var(--ink);margin-left:auto}
+#app .rail select {display:none}
+#app .heading {margin:0 0 20px}
+#app .heading h1:focus {outline:none}
+#app .heading .muted {margin-top:5px}
+#app .heading .btn {gap:6px}
+#app .kpis {display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}
+#app .kpis>div {display:flex;flex-direction:column;justify-content:space-between;padding:0 clamp(12px,1.4vw,22px)}
+#app .kpis>div+div {border-left:1px dashed #141d3866}
+#app .kpis dt {font-weight:900;font-size:15px}
+#app .kpis dd:first-of-type {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0 5px}
+#app .kpis .display {font-size:clamp(34px,3vw,44px);line-height:1.05}
+#app .stamp {
+  --spot:var(--sun);
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:37px;
+  height:37px;
+  transform:rotate(-7deg);
+}
+#app .stamp:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-color:var(--spot);
+  border:var(--line);
+  border-radius:50% 55% 45% 53% / 47% 52% 52% 50%;
+}
+#app .stamp .ico {width:22px;height:22px}
+#app .kpis>div:nth-child(2) .stamp {--spot:var(--mint);transform:rotate(6deg)}
+#app .kpis>div:nth-child(3) .stamp {--spot:#ff9777}
+#app .kpis>div:nth-child(4) .stamp {--spot:#a6d5ff;transform:rotate(5deg)}
+#app .stats {display:grid;gap:20px;grid-template-columns:1.45fr 1fr}
+#app .plot {
+  display:flex;
+  margin:22px 0 8px;
+  height:182px;
+  background:linear-gradient(to bottom, var(--rule) 1px, transparent 1px) 0 0 / 100% 25%;
+  border-bottom:var(--line);
+}
+#app .col {
+  display:flex;
+  flex:1;
+  position:relative;
+  align-items:end;
+  justify-content:center;
+  border:0;
+  background:transparent;
+  padding:0;
+}
+#app .col:hover {background:#ffcb382b}
+#app .col:after {
+  content:"";
+  height:var(--height);
+  width:75%;
+  background:var(--blue) repeating-linear-gradient(-45deg,transparent 0 5px,#ffffff25 5px 6px);
+  border:2px solid var(--ink);
+  border-bottom:0;
+  border-radius:5px 5px 0 0;
+  box-sizing:border-box;
+}
+#app .col[aria-pressed=true]:after {background:var(--sun)}
+#app .col.zero:after {border:0}
+#app .col span {
+  white-space:nowrap;width:max-content;min-width:max-content;
+  position:absolute;
+  bottom:calc(var(--height) + 5px);
+  font:700 12px/1 var(--mono);
+}
+#app .col[aria-pressed=true] span {background:var(--ink);color:var(--paper);border-radius:5px;padding:5px;z-index:1}
+#app .axis {font:500 12px/1.3 var(--mono);color:var(--muted)}
+#app #day-focus {display:block;margin-top:18px;font-weight:850;font-size:15px}
+#app .titles {display:grid;gap:15px;margin-top:20px}
+#app .titles>div {display:grid;grid-template-columns:68px 1fr;gap:10px;align-items:center}
+#app .titles img {display:block;border:1.5px solid var(--ink);border-radius:7px;width:100%;height:auto;aspect-ratio:1.65;object-fit:cover}
+#app .titles .row {font-weight:850;font-size:14px;gap:5px}
+#app .track {margin-top:5px;height:7px;border-radius:8px;background:#141d3814;overflow:hidden}
+#app .track:before {content:"";display:block;width:var(--share);height:100%;background:var(--color);border-radius:8px}
+#app .note {display:flex;align-items:flex-start;gap:8px}
+#app .note .ico {flex:none}
+#app .split {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+#app .tools {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#app .tools .field {width:auto}
+#app .tools button[aria-pressed=true] {background:var(--sun)}
+#app #sf .field {flex:1 1 180px}
+#app .sheet {overflow:hidden}
+#app .sheet .cap {padding:18px 18px 14px}
+#app table {width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+#app th {background:#f8e9c8;font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+#app th,#app td {padding:11px 12px}
+#app th:first-child,#app td:first-child {padding-left:18px}
+#app th:last-child,#app td:last-child {padding-right:18px;text-align:right}
+#app tbody tr+tr {border-top:1px solid var(--rule)}
+#app tbody tr:hover {background:#ffcb3810}
+#app .tools.end {justify-content:flex-end}
+#app .who {display:flex;align-items:center;gap:12px}
+#app .who .sa-av {flex:none}
+#app .who a {color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#141d3855}
+#app .who a:hover {color:var(--blue)}
+#app .who small,#app td small {display:block;color:var(--muted);font-size:13px}
+#app .tag {display:inline-block;padding:3px 7px;border-radius:6px;font-size:12px;font-weight:900;background:#f7e5be;color:var(--ink)}
+#app .tag.alert {background:#ffdfd5;color:var(--alert)}
+#app .tag.good {background:#c8f4dc;color:#075641}
+#app .rank td {padding-inline:7px}
+#app .rank td:first-child {width:38px;text-align:center;font:700 14px var(--mono);padding-left:14px;color:var(--muted)}
+#app .rank td:last-child {width:54px;text-align:right;padding-right:12px}
+#app .rank td:nth-child(3) {font-weight:900;text-align:right}
+#app .rank td:nth-child(2) {max-width:195px}
+#app .rank tr:first-child td:first-child {color:var(--ink);background:linear-gradient(90deg,var(--sun) 5px,transparent 5px)}
+#app details {margin-top:3px;font-size:13px}
+#app summary {cursor:pointer;color:var(--blue);font-weight:850}
+#app .room-code {font:700 16px var(--mono);letter-spacing:.08em}
+#app .room-players {max-width:265px}
+#app .review .field {width:100%;min-height:40px;padding:6px 10px}
+#app .review input.field {min-width:125px}
+#app .review select.field {width:auto;font-size:14px;padding-right:30px}
+#app .review td:nth-child(2) {width:22%}
+#app .review td:last-child {width:330px}
+#app .mail {display:grid;grid-template-columns:1fr auto;gap:12px}
+#app .mail p {white-space:pre-wrap}
+#app .mail .tools {justify-self:end}
+#app .mail .row {gap:7px}
+#app .mail p {grid-column:1/-1}
+#app #af textarea {width:100%;resize:vertical;line-height:1.5;min-height:112px}
+#app .preview {display:flex;align-items:flex-start;gap:10px;padding:16px;background:var(--sun);border-radius:10px;border:var(--line);font-weight:850}
+#app .preview .ico {flex:none}
+#app dialog {
+  margin:auto;
+  background:var(--paper);
+  color:var(--ink);
+  padding:24px;
+  width:min(425px,calc(100% - 36px));
+  max-height:88vh;
+}
+#app dialog::backdrop {background:#111932ab}
+#app dialog .action {width:100%;justify-content:flex-start}
+#app dialog .danger.btn.go {color:#fff;background:var(--alert)}
+#app dialog .close {margin-left:auto}
+#app dialog p {font-size:15px}
+#app #toast {
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 40px);
+  padding:12px 20px;
+  background:var(--ink);
+  color:white;
+  border-radius:10px;
+  z-index:80;
+  font-size:15px;
+  box-shadow:0 3px 0 #0003;
+}
+#app #toast:empty {display:none}
+@media(min-width:901px) and (min-height:710px) {
+  #app .rail {position:sticky;top:18px}
+}
+@media(max-width:1140px) {
+  #app .stats,#app .split {grid-template-columns:1fr}
+  #app .titles {grid-template-columns:1fr 1fr;gap:18px 22px}
+  #app .review .tools {gap:6px}
+  #app .review td:last-child {width:260px}
+  #app .kpis .stamp {width:29px;height:29px}
+  #app .kpis .stamp .ico {width:18px;height:18px}
+  #app .kpis dt {font-size:14px}
+}
+@media(max-width:900px) {
+  #app .frame {grid-template-columns:minmax(0,1fr);gap:22px}
+  #app .rail {display:flex;align-items:center;gap:10px;padding-right:12px}
+  #app .crest {display:flex;align-items:center;flex:1}
+  #app .crest img {width:126px}
+  #app .rail nav {display:none}
+  #app .rail select {display:block;width:auto;flex:1;max-width:300px}
+  #app .rail strong {line-height:1.05;font-size:21px}
+}
+@media(max-width:720px),(min-width:901px) and (max-width:985px) {
+  #app .gate {grid-template-columns:1fr;margin:0 auto}
+  #app .gate img {height:auto;max-height:200px;aspect-ratio:2.5;border-right:none;border-bottom:var(--line)}
+  #app .kpis {grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0}
+  #app .kpis>div {padding:16px}
+  #app .kpis>div:nth-child(3) {border-left:none}
+  #app .kpis>div:nth-child(n+3) {border-top:1px dashed #141d3866}
+  #app .titles {grid-template-columns:1fr}
+  #app .heading {gap:10px;margin-bottom:16px}
+  #app .heading .btn.small {padding-inline:9px}
+  #app .plot {height:154px}
+  #app .col:not([aria-pressed=true]) span {display:none}
+  #app .room-players {max-width:none}
+  #app .compact,#app .compact tbody,#app .compact tr {display:block}
+  #app .compact thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #app .compact tr {padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  #app .compact td {display:block;border:none;padding:0;font-size:14px}
+  #app .compact td:first-child {flex:1 1 100%;font-size:16px;font-weight:900}
+  #app .compact td:last-child {margin-left:auto;text-align:left}
+  #app .compact td[data-label]:before {content:attr(data-label) ' ';color:var(--muted);font-size:13px}
+  #app .compact .tools {justify-content:flex-start}
+  #app .review td:nth-child(2) {flex:1}
+  #app .review td:last-child {flex:1 1 100%}
+  #app .review select.field {flex:1;min-width:90px}
+  #app .compact .btn.small,#app .review .field {min-height:42px}
+  #app .mail {grid-template-columns:1fr}
+  #app .mail .tools {justify-self:stretch;justify-content:space-between}
+}
+@media(max-width:565px) {
+  #app .crest img {width:100%;height:66px;object-fit:cover;object-position:80% center}
+  #app .crest {flex:1 1 30%;max-width:155px}
+  #app .crest strong {display:none}
+  #app .rail select {flex:1 1 185px;padding-left:9px}
+  #app .axis {font-size:11px}
+  #app .heading .btn span {display:none}
+  #app .heading .btn.small {min-width:42px;min-height:42px}
+  #app .kpis dt {font-size:13px}
+  #app .kpis dd:first-of-type {gap:6px}
+  #app .kpis .muted {font-size:13px}
+  #app input.field {padding-inline:9px}
+  #app .mail time {font-size:12px}
+  #app .rank td:first-child {padding-left:9px;width:29px}
+  #app .rank td {padding-inline:4px}
+  #app .rank td:last-child {padding-right:8px}
+  #app .quiet {min-height:42px}
+}
 </style>
 </head>
 <body>
-<div class="top"><div><a href="/">← Squad Arcade</a><h1>🛠️ Admin</h1></div><div id="sa-account"></div></div>
-<main id="app"><div class="card">Loading…</div></main>
+<header id="masthead"></header>
+<main id="app" class="site-width">
+  <div id="workspace"><p role="status" class="paper load">Checking admin access…</p></div>
+  <dialog class="paper" id="action" aria-labelledby="action-name"></dialog>
+  <div id="toast" role="status"></div>
+</main>
+<footer id="site-foot"></footer>
 <script src="/account.js"></script>
+<script src="/arcade/account-ui.js"></script>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
-const A=(op,body)=>SA.api('/api/admin/'+op,body||{}).catch(()=>({error:'Could not reach the server.'}));
-const av=u=>`<span class="av">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc(u.emoji||(u.name||'?')[0].toUpperCase())}</span>`;
-const ago=ms=>ms<60e3?Math.round(ms/1e3)+'s':ms<3600e3?Math.round(ms/60e3)+'m':Math.round(ms/3600e3)+'h';
-const app=$('#app');let tab=location.hash.slice(1)||'stats';
-
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const work = $('#workspace'), modal = $('#action'), icon = Arcade.icon;
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n || 0).toLocaleString();
+const count = (n,label) => num(n)+' '+label+(n===1?'':'s');
+const dayLabel = day => new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+const date = d => new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const thumbnail = k => `<img src="/arcade/${k}-sm.webp" alt="" width="82" height="41">`;
+const names = {scribble:'Scribble Relay',jokejam:'Joke Jam',scamhammer:'Scam & Hammer',farout:'Far Out'};
+const art = '<img src="/arcade/desk.webp" alt="" width="600" height="300">';
+const api = (op,body={}) => SA.api('/api/admin/'+op,body).catch(()=>({error:'Could not reach the server.'}));
+const sections = [
+  ['Arcade', [['stats','Overview','chart',stats],['players','Players','users',players],['rooms','Live rooms','game',rooms]]],
+  ['Far Out', [['boards','Leaderboards','trophy',boards],['missed','Missed answers','help',missed]]],
+  ['Community', [['suggestions','Suggestions','message',suggestions],['announce','Announcement','bell',announce]]]
+];
+const routes = sections.flatMap(([,items])=>items);
+let session = 0, view = 0, poll, toastTimer, tab, refresh, announcement;
+const route = () => routes.find(([id])=>id===location.hash.slice(1)) || routes[0];
+const loading = '<p role="status" class="paper load">Loading…</p>';
+const empty = (symbol,title,detail='') => `<div class="empty stack">${icon(symbol)}<h3>${esc(title)}</h3>${detail?`<p class="muted">${esc(detail)}</p>`:''}</div>`;
+function toast(text){
+  clearTimeout(toastTimer);
+  $('#toast').textContent=text;
+  toastTimer=setTimeout(()=>$('#toast').textContent='',3600);
+}
+function gate(title,detail,canLogin=false){
+  work.innerHTML=`<div class="gate paper">${art}<div class="stack">
+    <span class="micro row">${icon('shield')} Admin</span><h1>${esc(title)}</h1><p>${esc(detail)}</p>
+    <div class="row">${canLogin?'<button id="li" class="btn go">Log in</button>':'<button class="btn" id="retry">Try again</button>'}<a class="quiet" href="/">Back to arcade </a></div>
+  </div></div>`;
+  if(canLogin) $('#li').onclick=()=>SA.login(); else $('#retry').onclick=boot;
+}
 async function boot(){
-  await SA.ready;
-  if(!SA.user()){app.innerHTML=`<div class="card"><h2 style="margin-top:0">Log in with the admin account</h2><button class="go" id="li">Log in</button></div>`;$('#li').onclick=()=>SA.login();return}
-  const c=await A('check');
-  if(c.error){app.innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(c.error)}</h2><p>This page is only for admin accounts.</p></div>`;return}
-  app.innerHTML=`<div class="tabs" role="tablist">${[['stats','📊 Stats'],['players','👥 Players'],['boards','🏆 Leaderboards'],['missed','❓ Missed answers'],['rooms','🎮 Live rooms'],['suggestions','💡 Suggestions'],['announce','📣 Announcement']].map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div><div id="pane" class="card"></div>`;
-  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'','#'+tab);$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));show()});
+  const ticket=++session;
+  ++view; clearTimeout(poll); modal.close(); announcement=undefined; $('#toast').textContent='';
+  work.innerHTML=loading;
+  const cfg=await SA.ready;
+  if(ticket!==session) return;
+  if(!SA.user()){
+    if(cfg?.accounts===false) gate('Accounts unavailable','Check your connection or try again later.');
+    else gate('Staff login','Log in with an admin account to manage the arcade.',true);
+    return;
+  }
+  const check=await api('check');
+  if(ticket!==session) return;
+  if(!check.ok) return gate('Admin access required',check.error==='Admins only.'?'Only administrators can open this page.':check.error||'Could not verify access.');
+  work.innerHTML=`<div class="frame">
+    <aside class="paper rail">
+      <div class="crest">${art}<strong class="display">${icon('shield')} Admin panel</strong></div>
+      <nav aria-label="Admin sections">${sections.map(([name,items])=>`<div class="micro">${name}</div>${items.map(([k,label,sym])=>`<a href="#${k}" data-t="${k}" class="tab">${icon(sym)}${label}</a>`).join('')}`).join('')}</nav>
+      <select class="field" id="sections" aria-label="Admin section">${sections.map(([name,items])=>`<optgroup label="${name}">${items.map(([k,label])=>`<option value="${k}">${label}</option>`).join('')}</optgroup>`).join('')}</select>
+    </aside>
+    <section aria-labelledby="heading">
+      <div class="row between heading"><h1 id="heading" tabindex="-1"></h1><button class="btn small" id="refresh" aria-label="Refresh data">${icon('refresh')}<span>Refresh</span></button></div>
+      <div id="pane"></div>
+    </section>
+  </div>`;
+  $('#sections').onchange=e=>location.hash=e.target.value;
   show();
 }
-function show(){(({stats,players,boards,missed,rooms,suggestions,announce})[tab]||stats)()}
+function show(move=false){
+  if(!$('#pane')) return;
+  const [id,title,,render]=route();
+  modal.close(); tab=id;
+  $$('.rail .tab').forEach(el=>el.dataset.t===tab?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+  $('#sections').value=tab;
+  $('#heading').textContent=title;
+  document.title=title+' · Admin · Squad Arcade';
+  $('#refresh').hidden=tab==='announce';
+  $('#refresh').onclick=()=>refresh();
+  if(move){
+    $('#heading').focus({preventScroll:true});
+    if(work.getBoundingClientRect().top<0) work.scrollIntoView({block:'start'});
+  }
+  render();
+}
+addEventListener('hashchange',()=>{if(location.hash!=='#app') show(true)});
 
-/* ---------- suggestion box ---------- */
-async function suggestions(status){
-  status=status||'new';
-  const pane=$('#pane');pane.innerHTML='Loading…';
-  const d=await A('suggestions',{status});if(d.error){pane.textContent=d.error;return}
-  const G={site:'Whole site',scribble:'Scribble Relay',farout:'Far Out',jokejam:'Joke Jam',scamhammer:'Scam & Hammer',new:'New game idea'},K={idea:'💡 Idea',bug:'🐛 Bug',game:'🎮 New game'};
-  pane.innerHTML=`<div class="row"><b>Show</b>${[['new',`New (${d.newCount})`],['done','Done'],['all','All']].map(([k,l])=>`<button data-st="${k}" class="${k===status?'go':''}">${l}</button>`).join('')}</div>
-    ${d.suggestions.length?`<div class="wrap"><table><thead><tr><th>When</th><th>From</th><th>About</th><th>Suggestion</th><th></th></tr></thead><tbody>
-    ${d.suggestions.map(x=>`<tr><td style="white-space:nowrap">${new Date(x.created_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td>
-      <td>${esc(x.name||'Anonymous')}</td><td style="white-space:nowrap">${K[x.kind]||esc(x.kind)}<br><small class="muted">${esc(G[x.game]||x.game)}</small></td>
-      <td style="white-space:pre-wrap;min-width:240px">${esc(x.body)}</td>
-      <td class="acts">${x.status==='new'?`<button data-sa="done" data-id="${x.id}">✓ Done</button>`:`<button data-sa="new" data-id="${x.id}">Mark new</button>`}<button class="danger" data-sa="delete" data-id="${x.id}">Delete</button></td></tr>`).join('')}
-    </tbody></table></div>`:`<p class="muted">${status==='new'?'No new suggestions. 🎉':'Nothing here yet.'}</p>`}`;
-  $$('#pane [data-st]').forEach(b=>b.onclick=()=>suggestions(b.dataset.st));
-  $$('#pane [data-sa]').forEach(b=>b.onclick=async()=>{
-    if(b.dataset.sa==='delete'&&!confirm('Delete this suggestion?'))return;
-    b.disabled=true;const r=await A('suggestion',{id:+b.dataset.id,action:b.dataset.sa});if(r.error){toast(r.error);b.disabled=false;return}suggestions(status)});
+// A view gets a unique ticket so slow responses can't replace a newer screen.
+async function load(render,op,args,silent=false){
+  clearTimeout(poll);
+  refresh=render;
+  const pane=$('#pane'), ticket=++view;
+  if(!silent) pane.innerHTML=loading;
+  const data=await api(op,args);
+  if(ticket!==view) return null;
+  if(data.error){
+    if(data.error==='Admins only.') {boot();return null}
+    pane.innerHTML=`<div class="paper pad stack"><p role="alert">${esc(data.error)}</p><div><button class="btn small" id="retry">Try again</button></div></div>`;
+    $('#retry').onclick=()=>refresh();
+    return null;
+  }
+  return data;
+}
+function confirmAction(title,detail,label,critical=true){
+  return new Promise(resolve=>{
+    modal.returnValue='';
+    modal.innerHTML=`<form method="dialog" class="stack">
+      <h2 id="action-name">${esc(title)}</h2><p>${esc(detail)}</p>
+      <div class="row between"><button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn go ${critical?'danger':''}" value="ok">${esc(label)}</button></div>
+    </form>`;
+    modal.addEventListener('close',()=>resolve(modal.returnValue==='ok'),{once:true});
+    if(!modal.open) modal.showModal();
+    else modal.querySelector('[autofocus]').focus();
+  });
+}
+async function mutate(button,op,body,message,done=refresh){
+  const ticket=view;
+  button.disabled=true;
+  const res=await api(op,body);
+  if(ticket!==view) return;
+  button.disabled=false;
+  if(!res.ok){toast(res.error||'Could not save changes.');return}
+  toast(message); done();
+}
+function sheet(header,rows,options='compact'){
+  return `<table class="${options}"><thead><tr>${header.map(k=>`<th scope="col">${k||'<span class="sr-only">Actions</span>'}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function pager(page,total,size,key){
+  if(total<=size) return '';
+  return `<div class="tools between"><button class="btn small" data-page="${key}" data-n="${page-1}" ${page===0?'disabled':''}> Previous</button>
+    <span class="muted">${page+1} / ${Math.ceil(total/size)}</span>
+    <button class="btn small" data-page="${key}" data-n="${page+1}" ${(page+1)*size>=total?'disabled':''}>Next </button></div>`;
+}
+function pages(key,fn){
+  $$(`[data-page="${key}"]`).forEach(b=>b.onclick=()=>fn(+b.dataset.n));
+}
+function bounded(page,length,size){return Math.max(0,Math.min(page,Math.ceil(length/size)-1))}
+
+
+async function stats(){
+  const d=await load(stats,'stats');
+  if(!d) return;
+  const totalOpen=Object.values(d.openRooms).reduce((a,b)=>a+b,0);
+  const volume=Object.values(d.gamesThisWeek).reduce((a,b)=>a+b,0);
+  const max=Math.max(1,...d.days.map(x=>x.games));
+  const points=d.days, latest=points.length-1;
+  const palette={farout:'#6259bb',scribble:'var(--blue)',jokejam:'#d93860',scamhammer:'var(--sea)'};
+  const cards=[['Accounts',d.accounts,'users','All time'],['New accounts',d.newThisWeek,'plus','Last 7 days'],['Active players',d.activeThisWeek,'game','Last 7 days'],['Open rooms',totalOpen,'bolt','Right now']];
+  $('#pane').innerHTML=`<div class="stack">
+    <dl class="paper kpis">${cards.map(([title,n,symbol,period])=>`<div>
+      <dt>${title}</dt><dd><span class="stamp">${icon(symbol)}</span><span class="display">${num(n)}</span></dd>
+      <dd class="muted">${period}</dd></div>`).join('')}</dl>
+    <div class="stats">
+      <section class="paper pad"><div class="row between"><h2>Games by day</h2><span class="muted">Last 14 days</span></div>
+      ${points.length?`<figure>
+        <div class="plot">${points.map((x,i)=>`<button class="col${x.games?'':' zero'}" style="--height:${x.games?Math.max(2,x.games/max*83):0}%" data-day="${i}" aria-pressed="${i===latest}" aria-label="${dayLabel(x.day)}, ${count(x.games,'game')}"><span ${max>=1000&&i!==latest?'hidden':''}>${num(x.games)}</span></button>`).join('')}</div>
+        <div class="axis row between" aria-hidden="true">${[...new Set([0,Math.floor(latest/2),latest])].map(i=>`<span>${dayLabel(points[i].day)}</span>`).join('')}</div>
+        <figcaption id="day-focus" aria-live="polite"></figcaption></figure>`:empty('chart','No activity yet')}</section>
+      <section class="paper pad"><div class="row between"><h2>By game</h2><span class="muted">Last 7 days</span></div>
+        <div class="titles">${Object.keys(names).sort((a,b)=>(d.gamesThisWeek[b]||0)-(d.gamesThisWeek[a]||0)).map(k=>{
+          const n=d.gamesThisWeek[k]||0;
+          return `<div>${thumbnail(k)}<div><div class="row between"><span>${names[k]}</span><b>${num(n)}</b></div>
+          <div class="track" style="--share:${volume?n/volume*100:0}%;--color:${palette[k]}"></div></div></div>`;
+        }).join('')}</div>
+      </section>
+    </div>
+    <p class="muted note">${icon('info')} Only games finished by signed-in players count. Daily totals use Eastern time.</p>
+  </div>`;
+  const select=i=>{
+    const day=points[i];
+    $('#day-focus').textContent=dayLabel(day.day)+' · '+count(day.games,'game')+' finished';
+    $$('[data-day]').forEach(b=>{
+      const on=+b.dataset.day===i;
+      b.setAttribute('aria-pressed',String(on));
+      b.querySelector('span').hidden=!on&&max>=1000;
+    });
+  };
+  if(points.length) select(latest);
+  $$('[data-day]').forEach(b=>b.onclick=()=>select(+b.dataset.day));
 }
 
-/* ---------- players ---------- */
-async function players(search){
-  const pane=$('#pane');pane.innerHTML='Loading…';
-  const d=await A('players',{search:search||''});if(d.error){pane.textContent=d.error;return}
-  pane.innerHTML=`<form class="row" id="sf"><input id="sq" placeholder="Search name or username" value="${esc(search||'')}" aria-label="Search players"><button class="go">Search</button><span class="muted">${d.players.length} shown (newest first)</span></form>
-    <div class="wrap"><table><thead><tr><th>Player</th><th>Joined</th><th>Games</th><th></th></tr></thead><tbody>
-    ${d.players.map(p=>`<tr><td><div class="who">${av(p)}<span>${p.username?`<a href="/u/${esc(p.username)}" target="_blank">${esc(p.name)}</a>`:esc(p.name)}<br><small class="muted">${p.username?'@'+esc(p.username):'(no username yet)'}${p.google?' · Google':''}</small>${p.admin?'<span class="tag adm">ADMIN</span>':''}${p.banned?'<span class="tag ban">BANNED</span>':''}</span></div></td>
-      <td>${new Date(p.joined).toLocaleDateString()}</td><td>${p.games}</td>
-      <td class="acts">${p.avatar?`<button data-a="removePicture" data-id="${p.id}">Remove picture</button>`:''}<button data-a="resetName" data-id="${p.id}" title="Sets their display name back to their username">Reset name</button>
-        ${p.admin?'':`${p.banned?`<button data-a="unban" data-id="${p.id}">Unban</button>`:`<button class="danger" data-a="ban" data-id="${p.id}">Ban</button>`}<button class="danger" data-a="delete" data-id="${p.id}" data-n="${esc(p.username||p.name)}">Delete</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No players found.</td></tr>'}
-    </tbody></table></div>`;
-  $('#sf').onsubmit=e=>{e.preventDefault();players($('#sq').value)};
-  $$('#pane [data-a]').forEach(b=>b.onclick=async()=>{
-    const a=b.dataset.a;
-    if(a==='delete'&&!confirm(`Delete ${b.dataset.n}’s account forever? Their scores, stats, friends and achievements are deleted too. This can’t be undone.`))return;
-    if(a==='ban'&&!confirm('Ban this player? They get logged out and can’t log in until you unban them.'))return;
-    b.disabled=true;const r=await A('player',{id:b.dataset.id,action:a});
-    if(r.error){toast(r.error);b.disabled=false;return}
-    toast({removePicture:'Picture removed.',resetName:'Name reset.',ban:'Player banned.',unban:'Player unbanned.',delete:'Account deleted.'}[a]);players($('#sq').value);
+function person(p){
+  return `<div class="who">${SA.avatar(p,38)}
+    <div>${p.username?`<a href="/u/${encodeURIComponent(p.username)}" target="_blank" rel="noopener">${esc(p.name)}</a>`:`<b>${esc(p.name)}</b>`}
+    <small>${p.username?'@'+esc(p.username):'No username'}${p.google?' · Google':''}</small></div>
+    ${p.admin?'<span class="tag">Admin</span>':''}${p.banned?'<span class="tag alert">Banned</span>':''}
+  </div>`;
+}
+function managePlayer(p,button){
+  const actions={
+    removePicture:['Remove picture','Remove this profile image permanently?','Picture removed.','user'],
+    resetName:['Reset name','The new display name will be '+(p.username||'Player')+'.','Name reset.','edit'],
+    ban:['Ban player','They will be signed out and cannot log back in until unbanned.','Player banned.','lock'],
+    unban:['Unban player','They will be able to log in again.','Player unbanned.','check'],
+    delete:['Delete account','Their scores, stats, friends and achievements will also be deleted. This cannot be undone.','Account deleted.','trash']
+  };
+  const available=[...(p.avatar?['removePicture']:[]),'resetName',...(p.admin?[]:[p.banned?'unban':'ban','delete'])];
+  modal.innerHTML=`<div class="stack">
+    <div class="row"><h2 id="action-name">Manage player</h2><button id="dismiss" class="quiet close" aria-label="Close" autofocus>${icon('close')}</button></div>
+    ${person(p)}
+    ${available.map(k=>`<button class="btn action ${['delete','ban'].includes(k)?'danger':''}" data-a="${k}" data-id="${esc(p.id)}">${icon(actions[k][3])}${actions[k][0]}</button>`).join('')}
+  </div>`;
+  $('#dismiss').onclick=()=>modal.close();
+  $$('#action [data-a]').forEach(b=>b.onclick=async()=>{
+    const action=b.dataset.a,[label,detail,message]=actions[action];
+    if(await confirmAction(label+'?',(p.username?'@'+p.username:p.name)+' · '+detail,label,action!=='unban')){
+      mutate(button,'player',{id:p.id,action},message);
+    }
+  });
+  modal.showModal();
+}
+async function players(search='',page=0){
+  const d=await load(()=>players(search,page),'players',{search}); if(!d) return;
+  const size=20, rows=d.players;
+  function display(i){
+    page=bounded(i,rows.length,size);
+    const start=page*size;
+    $('#pane').innerHTML=`<div class="stack">
+      <form id="sf" class="tools"><input type="search" id="sq" class="field" placeholder="Search name or username" aria-label="Player name or username" value="${esc(search)}" autocomplete="off">
+        <button class="btn go">${icon('search')} Search</button>${search?'<button type="button" class="quiet" id="all">Clear</button>':''}
+      </form>
+      <section class="paper sheet">${rows.length?`<p class="muted cap">${num(rows.length)} shown · Newest first${rows.length===100?' · Search to find older accounts':''}</p>`+
+        sheet(['Player','Joined','Games',''],rows.slice(start,start+size).map((p,i)=>`<tr>
+          <td>${person(p)}</td><td data-label="Joined">${date(p.joined)}</td><td data-label="Games">${num(p.games)}</td>
+          <td><button class="btn small" data-manage="${start+i}" aria-label="Manage ${esc(p.name)}">Manage ${icon('settings')}</button></td>
+        </tr>`).join('')):empty('users','No players found','Try a shorter name or a username.')}</section>
+      ${pager(page,rows.length,size,'players')}</div>`;
+    $('#sf').onsubmit=e=>{e.preventDefault();players($('#sq').value.trim())};
+    if(search) $('#all').onclick=()=>players();
+    $$('[data-manage]').forEach(b=>b.onclick=()=>managePlayer(rows[+b.dataset.manage],b));
+    pages('players',next=>{display(next);$('#sf').scrollIntoView({block:'start'})});
+  }
+  display(page);
+}
+
+async function boards(day){
+  const d=await load(()=>boards(day),'boards',{day}); if(!d) return;
+  day=d.day;
+  function board(key,title,points){
+    const rows=d[key];
+    return `<section class="paper sheet"><h2 class="cap">${title}</h2>${rows.length?
+      sheet(['#','Player','Score',''],rows.map((r,i)=>`<tr>
+        <td>${i+1}</td><td><b>${esc(r.name)}</b>${r.username?`<small>@${esc(r.username)}</small>`:''}
+        ${key==='daily'&&r.answers?.length?`<details><summary>Answers</summary>${r.answers.map(a=>esc(a[0]||'—')).join(' · ')}</details>`:''}</td>
+        <td>${num(r[points])}</td><td><button class="quiet danger" data-b="${key}" data-index="${i}" data-u="${esc(r.user_id)}" aria-label="Remove ${esc(r.name)}’s score" title="Remove score">${icon('trash')}</button></td>
+      </tr>`).join(''),'rank'):empty('trophy','No scores yet')}</section>`;
+  }
+  $('#pane').innerHTML=`<div class="stack">
+    <form id="df" class="tools"><label for="dd">Daily scores</label><input id="dd" class="field" type="date" value="${esc(day)}" required><button class="btn go">Show</button></form>
+    <div class="split">${board('daily','Daily · '+dayLabel(day),'score')}${board('best','Unlimited · All time','best')}</div></div>`;
+  $('#df').onsubmit=e=>{e.preventDefault();boards($('#dd').value)};
+  $$('[data-b]').forEach(b=>b.onclick=async()=>{
+    const board=b.dataset.b,r=d[board][+b.dataset.index],label=board==='daily'?day+' Daily':'all-time Unlimited';
+    if(await confirmAction('Remove score?',r.name+'’s score will be removed from the '+label+' leaderboard. This cannot be undone.','Remove')){
+      mutate(b,'removeScore',{board,user_id:r.user_id,day},'Score removed.');
+    }
   });
 }
 
-/* ---------- leaderboards ---------- */
-async function boards(day){
-  const pane=$('#pane');pane.innerHTML='Loading…';
-  const d=await A('boards',{day});if(d.error){pane.textContent=d.error;return}
-  const tbl=(rows,key,board)=>`<table><thead><tr><th>#</th><th>Player</th><th>Score</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}${r.username?` <small class="muted">@${esc(r.username)}</small>`:''}${board==='daily'&&r.answers?`<br><small class="muted">${r.answers.map(a=>esc(a[0]||'—')).join(' · ')}</small>`:''}</td><td><b>${r[key]}</b></td><td class="acts"><button class="danger" data-b="${board}" data-u="${r.user_id}">Remove</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">No scores.</td></tr>'}</tbody></table>`;
-  pane.innerHTML=`<form class="row" id="df"><label for="dd"><b>Daily for</b></label><input type="date" id="dd" value="${d.day}"><button class="go">Show</button></form>
-    <div class="grid2"><div><h2 style="margin:0 0 6px">Daily · ${esc(d.day)}</h2><div class="wrap">${tbl(d.daily,'score','daily')}</div></div><div><h2 style="margin:0 0 6px">Unlimited all-time</h2><div class="wrap">${tbl(d.best,'best','best')}</div></div></div>`;
-  $('#df').onsubmit=e=>{e.preventDefault();boards($('#dd').value)};
-  $$('#pane [data-b]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this score from the leaderboard? This can’t be undone.'))return;b.disabled=true;
-    const r=await A('removeScore',{board:b.dataset.b,user_id:b.dataset.u,day:d.day});if(r.error){toast(r.error);b.disabled=false;return}toast('Score removed.');boards(d.day)});
+const tiers=['Common · 10','Uncommon · 25','Rare · 45','Very rare · 65','Ultra rare · 85','Stellar · 100'];
+async function missed(page=0,addedPage=0,drafts=new Map()){
+  const ticket=view+1;
+  const [d,x]=await Promise.all([load(()=>missed(page,addedPage,drafts),'missed'),api('extras')]);
+  if(!d||ticket!==view) return;
+  const size=15, groups=d.groups, extras=x.extras||[];
+  function display(){
+    page=bounded(page,groups.length,size); addedPage=bounded(addedPage,extras.length,size);
+    const start=page*size, extraStart=addedPage*size;
+    $('#pane').innerHTML=`<div class="stack">
+      <div class="row between">
+        <p class="grow">${count(d.total,'response')} didn't match Far Out's word bank. Edit the answer and choose a rarity to accept it, or clear it from the list.</p>
+        <button id="copy" class="btn small" ${!groups.length?'disabled':''}>${icon('copy')} Copy list</button>
+      </div>
+      <section class="paper sheet" id="unmatched">${groups.length?
+        sheet(['Prompt','Answer','Times',''],groups.slice(start,start+size).map((g,j)=>{
+          const i=start+j, draft=drafts.get(g.ids[0]);
+          return `<tr><td>${esc(g.prompt)}</td>
+            <td><input class="field" data-ans="${i}" aria-label="Answer for ${esc(g.prompt)}" value="${esc(draft?.answer??g.answer)}" maxlength="60"></td>
+            <td data-label="Times">${num(g.count)}</td>
+            <td><div class="tools end">
+              <select class="field" data-t="${i}" aria-label="Rarity of ${esc(g.answer)}"><option value="">Rarity</option>
+              ${tiers.map((label,k)=>`<option value="${k}" ${draft?.tier===String(k)?'selected':''}>${label}</option>`).join('')}</select>
+              <button class="btn go small" data-add="${i}">Add</button>
+              <button class="quiet" data-i="${i}">Clear</button></div>
+            </td></tr>`;
+        }).join(''),'compact review'):empty('check','No missed answers')}</section>
+      ${pager(page,groups.length,size,'review')}
+      <section class="paper sheet" id="accepted"><h2 class="cap">Added answers${x.error?'':' · '+num(extras.length)}</h2>
+      ${x.error?`<p class="cap" role="alert">${esc(x.error)}</p>`:extras.length?
+        sheet(['Prompt','Answer','Rarity',''],extras.slice(extraStart,extraStart+size).map(e=>`<tr><td>${esc(e.prompt)}</td><td><b>${esc(e.answer)}</b></td>
+        <td>${esc(tiers[e.tier])}</td><td><button class="quiet danger" data-rm="${esc(e.id)}">${icon('trash')} Remove</button></td></tr>`).join('')):empty('star','No answers added yet')}</section>
+      ${pager(addedPage,extras.length,size,'extras')}
+    </div>`;
+    pages('review',i=>{page=i;display();$('#unmatched').scrollIntoView()});
+    pages('extras',i=>{addedPage=i;display();$('#accepted').scrollIntoView()});
+    $('#copy').onclick=async()=>{
+      const text=groups.map(g=>[g.prompt,g.answer,g.count].join('\t')).join('\n');
+      try{await navigator.clipboard.writeText(text);toast('List copied.')}
+      catch{toast('Could not copy. Check clipboard permissions.')}
+    };
+    $$('#pane [data-add]').forEach(b=>{
+      const i=+b.dataset.add,g=groups[i],input=$(`[data-ans="${i}"]`),select=$(`#pane [data-t="${i}"]`);
+      const draft=()=>({answer:input.value,tier:select.value});
+      input.oninput=select.onchange=()=>drafts.set(g.ids[0],draft());
+      b.onclick=async()=>{
+        const answer=input.value.trim();
+        if(!answer){input.focus();toast('Enter an answer.');return}
+        if(select.value===''){select.focus();toast('Pick a rarity first.');return}
+        const tier=+select.value;
+        if(await confirmAction('Accept answer?',answer+' will count in Far Out right away for “'+g.prompt+'” at '+tiers[tier]+'.','Add answer',false)){
+          mutate(b,'addAnswer',{prompt:g.prompt,answer,tier,ids:g.ids},'Answer added to Far Out.');
+        }
+      };
+    });
+    $$('#pane [data-i]').forEach(b=>b.onclick=async()=>{
+      const g=groups[+b.dataset.i];
+      if(await confirmAction('Clear this answer?','Remove '+count(Math.min(500,g.count),'response')+' for “'+g.answer+'” from the review list.','Clear')){
+        mutate(b,'clearMissed',{ids:g.ids},'Cleared from the list.');
+      }
+    });
+    $$('#pane [data-rm]').forEach(b=>b.onclick=async()=>{
+      if(await confirmAction('Remove answer?','This removes “'+b.closest('tr').querySelector('b').textContent+'” from the Far Out word bank.','Remove')){
+        mutate(b,'removeAnswer',{id:+b.dataset.rm},'Answer removed.');
+      }
+    });
+  }
+  display();
 }
 
-/* ---------- missed answers + word bank ---------- */
-const TIERS=[['10','Common (10)'],['25','Uncommon (25)'],['45','Rare (45)'],['65','Very rare (65)'],['85','Ultra rare (85)'],['100','Stellar (100)']];
-async function missed(){
-  const pane=$('#pane');pane.innerHTML='Loading…';
-  const [d,x]=await Promise.all([A('missed'),A('extras')]);if(d.error){pane.textContent=d.error;return}
-  pane.innerHTML=`<p style="margin-top:0">Answers players typed that Far Out didn’t recognize (${d.total} total, most common first). If one is a real answer, pick how rare it is and press <b>Add</b>: it counts in games right away. <b>Clear</b> removes the ones that are wrong.</p>
-    <div class="row"><button id="copy">Copy list</button></div>
-    <div class="wrap"><table><thead><tr><th>Prompt</th><th>Answer typed</th><th>Times</th><th></th></tr></thead><tbody>
-    ${d.groups.map((g,i)=>`<tr><td>${esc(g.prompt)}</td><td><input data-ans="${i}" value="${esc(g.answer)}" aria-label="Answer" style="min-height:34px;width:100%;font-size:15px"></td><td>${g.count}</td>
-      <td class="acts"><select data-t="${i}" aria-label="Rarity" style="font:800 14px Nunito;min-height:34px;border:2px solid #16182b;border-radius:8px"><option value="">Rarity…</option>${TIERS.map((t,k)=>`<option value="${k}">${t[1]}</option>`).join('')}</select><button class="go" data-add="${i}">Add</button><button data-i="${i}">Clear</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing here. Nice!</td></tr>'}
-    </tbody></table></div>
-    <h2 style="margin:22px 0 6px">Answers you’ve added (${(x.extras||[]).length})</h2>
-    <div class="wrap"><table><tbody>${(x.extras||[]).map(e=>`<tr><td>${esc(e.prompt)}</td><td><b>${esc(e.answer)}</b></td><td>${TIERS[e.tier][1]}</td><td class="acts"><button data-rm="${e.id}">Remove</button></td></tr>`).join('')||'<tr><td class="muted">None yet.</td></tr>'}</tbody></table></div>`;
-  $('#copy').onclick=()=>{const t=d.groups.map(g=>`${g.prompt}\t${g.answer}\t${g.count}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Copied!'),()=>toast('Couldn’t copy.'))};
-  $$('#pane [data-i]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await A('clearMissed',{ids:d.groups[+b.dataset.i].ids});if(r.error){toast(r.error);b.disabled=false;return}b.closest('tr').remove()});
-  $$('#pane [data-add]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.add,t=$(`[data-t="${i}"]`).value;if(t===''){toast('Pick a rarity first.');return}
-    b.disabled=true;const g=d.groups[i];const r=await A('addAnswer',{prompt:g.prompt,answer:$(`[data-ans="${i}"]`).value,tier:+t,ids:g.ids});
-    if(r.error){toast(r.error);b.disabled=false;return}toast('Added! It counts in Far Out now.');missed()});
-  $$('#pane [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this answer from Far Out?'))return;const r=await A('removeAnswer',{id:+b.dataset.rm});if(r.error)toast(r.error);missed()});
+
+function since(ms){
+  if(ms<10000) return 'Just now';
+  if(ms<60000) return Math.floor(ms/1000)+'s ago';
+  if(ms<3600000) return Math.floor(ms/60000)+'m ago';
+  return Math.floor(ms/3600000)+'h ago';
+}
+async function rooms(silent=false){
+  const active=$('#rooms')?.contains(document.activeElement)?document.activeElement.dataset.c:null;
+  const d=await load(()=>rooms(),'rooms',{},silent); if(!d) return;
+  const pane=$('#pane');
+  if(!silent) pane.innerHTML=`<div class="stack">
+    <div class="row between"><b id="room-count"></b><span class="muted row">${icon('refresh')} Updates every 5 seconds</span></div>
+    <div id="rooms" class="paper sheet"></div>
+    <p class="muted note">${icon('timer')} Rooms close automatically after several hours of inactivity.</p>
+  </div>`;
+  if(!modal.open){
+    $('#room-count').textContent=count(d.rooms.length,'open room');
+    $('#rooms').innerHTML=d.rooms.length?
+      sheet(['Game','Code','Phase','Players','Activity',''],d.rooms.map(r=>`<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td><span class="room-code">${esc(r.code)}</span></td>
+        <td><span class="tag ${r.phase==='lobby'?'':'good'}">${esc(r.phase)}</span></td>
+        <td class="room-players">${r.players.map(esc).join(', ')||'—'}${r.watchers?`<small>+${num(r.watchers)} watching</small>`:''}</td>
+        <td data-label="Activity">${since(r.idle)}</td>
+        <td><button class="quiet danger" data-g="${esc(r.game)}" data-c="${esc(r.code)}" aria-label="Close room ${esc(r.code)}">Close</button></td></tr>`).join('')):empty('game','No open rooms');
+    $$('#rooms [data-g]').forEach(b=>{
+      if(active===b.dataset.c) b.focus({preventScroll:true});
+      b.onclick=async()=>{
+        if(!await confirmAction('Close room '+b.dataset.c+'?','Everyone in this room will return to the menu.','Close room')) return;
+        // Keep the polling loop out of the way while this mutation is in flight.
+        clearTimeout(poll);
+        const ticket=++view;
+        b.disabled=true;
+        const res=await api('closeRoom',{game:b.dataset.g,code:b.dataset.c});
+        if(ticket!==view) return;
+        toast(res.error||'Room closed.');
+        rooms(true);
+      };
+    });
+  }
+  const again=()=>{
+    if(tab!=='rooms'||!$('#rooms')) return;
+    if(document.hidden||modal.open) poll=setTimeout(again,5000);
+    else rooms(true);
+  };
+  poll=setTimeout(again,5000);
+}
+async function suggestions(status='new',page=0){
+  const d=await load(()=>suggestions(status,page),'suggestions',{status});
+  if(!d) return;
+  const size=12, rows=d.suggestions;
+  const games={...names,site:'Whole site',new:'New game idea'},kinds={idea:'Idea',bug:'Bug',game:'New game'};
+  function display(i){
+    page=bounded(i,rows.length,size);
+    const start=page*size;
+    $('#pane').innerHTML=`<div class="stack">
+      <div class="tools" role="group" aria-label="Filter suggestions">
+        ${[['new',`New (${num(d.newCount)})`],['done','Done'],['all','All']].map(([k,l])=>`<button class="btn small" data-st="${k}" aria-pressed="${k===status}">${l}</button>`).join('')}
+      </div>
+      ${rows.length?rows.slice(start,start+size).map(x=>`<article class="paper pad mail">
+        <div class="row"><span class="tag ${x.kind==='bug'?'alert':''}">${esc(kinds[x.kind]||x.kind)}</span>
+          <b>${esc(games[x.game]||x.game)}</b>${x.status==='done'?'<span class="tag good">Done</span>':''}</div>
+        <time class="muted" datetime="${esc(x.created_at)}">${new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</time>
+        <p>${esc(x.body)}</p>
+        <span class="muted">From ${esc(x.name||'Anonymous')}</span>
+        <div class="tools">
+          ${x.status==='new'?`<button class="btn small" data-sa="done" data-id="${esc(x.id)}">${icon('check')} Mark done</button>`:`<button class="btn small" data-sa="new" data-id="${esc(x.id)}">Mark new</button>`}
+          <button class="quiet danger" data-sa="delete" data-id="${esc(x.id)}">${icon('trash')} Delete</button></div>
+      </article>`).join(''):`<div class="paper">${empty('mail',status==='new'?'No new suggestions':'No suggestions here yet')}</div>`}
+      ${pager(page,rows.length,size,'mail')}</div>`;
+    pages('mail',i=>{display(i);$('#heading').scrollIntoView()});
+    $$('[data-st]').forEach(b=>b.onclick=()=>suggestions(b.dataset.st));
+    $$('#pane [data-sa]').forEach(b=>b.onclick=async()=>{
+      const action=b.dataset.sa;
+      if(action==='delete'&&!await confirmAction('Delete suggestion?','The message will be removed permanently.','Delete')) return;
+      mutate(b,'suggestion',{action,id:+b.dataset.id},{new:'Marked new.',done:'Marked done.',delete:'Suggestion deleted.'}[action]);
+    });
+  }
+  display(page);
 }
 
-/* ---------- stats ---------- */
-async function stats(){
-  const pane=$('#pane');pane.innerHTML='Loading…';
-  const d=await A('stats');if(d.error){pane.textContent=d.error;return}
-  const names={farout:'Far Out',scribble:'Scribble Relay',jokejam:'Joke Jam',scamhammer:'Scam & Hammer'};
-  const max=Math.max(1,...d.days.map(x=>x.games));
-  const box=(n,l)=>`<div style="background:#fff;border:2px solid #16182b;border-radius:12px;padding:10px 14px"><div style="font:400 30px 'Lilita One'">${n}</div><div class="muted">${l}</div></div>`;
-  pane.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${box(d.accounts,'accounts')}${box(d.newThisWeek,'new this week')}${box(d.activeThisWeek,'played this week')}${box(Object.values(d.openRooms).reduce((a,b)=>a+b,0),'rooms open now')}</div>
-    <h2 style="margin:18px 0 6px">Games finished this week (logged-in players)</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${Object.keys(names).map(k=>box(d.gamesThisWeek[k]||0,names[k])).join('')}</div>
-    <h2 style="margin:18px 0 6px">Games per day (last 14 days)</h2>
-    <div style="display:flex;align-items:flex-end;gap:6px;height:160px;border-bottom:2px solid #16182b;padding-top:10px" role="img" aria-label="Games per day chart">${d.days.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" title="${x.day}: ${x.games}"><small>${x.games||''}</small><div style="width:100%;background:#1d3dff;border-radius:6px 6px 0 0;height:${Math.round(x.games/max*120)}px;min-height:${x.games?3:0}px"></div></div>`).join('')}</div>
-    <div style="display:flex;gap:6px">${d.days.map(x=>`<small style="flex:1;text-align:center" class="muted">${x.day.slice(5).replace('-','/')}</small>`).join('')}</div>
-    <p class="muted" style="font-size:14px">Only games finished by logged-in players count. Guests aren’t tracked.</p>`;
+function announce(){
+  clearTimeout(poll);
+  refresh=announce;
+  const ticket=++view;
+  announcement??=SA.config().announcement?.text||'';
+  $('#pane').innerHTML=`<form class="paper pad stack" id="af">
+    <div class="row between"><h2>Site-wide banner</h2><span class="tag ${announcement?'good':''}">${announcement?'Live':'Off'}</span></div>
+    <p>Players see this message at the top of every page and can dismiss it. Changes can take up to 30 seconds to appear.</p>
+    <label for="at" class="row between">Message <span id="length" class="muted"></span></label>
+    <textarea id="at" class="field" maxlength="200" rows="3" placeholder="Game night starts on Friday at 8 PM.">${esc(announcement)}</textarea>
+    <div class="micro">Preview</div>
+    <div class="preview" id="sample">${icon('bell')}<span></span></div>
+    <p id="no-message" class="muted">No banner will appear.</p>
+    <div class="row between">
+      <button class="btn go" id="post"></button>
+      <button type="button" class="quiet danger" id="aoff">Turn off banner</button>
+    </div>
+  </form>`;
+  const input=$('#at'), post=$('#post'), off=$('#aoff');
+  const text=()=>input.value.replace(/\s+/g,' ').trim();
+  function preview(){
+    $('#length').textContent=input.value.length+' / 200';
+    $('#sample span').textContent=text();
+    $('#sample').hidden=!text();
+    $('#no-message').hidden=!!text();
+    post.textContent=text()?'Post announcement':'Turn off banner';
+    post.disabled=!text()&&!announcement;
+    off.hidden=!announcement||!text();
+  }
+  async function send(value){
+    if(!await confirmAction(value?'Post announcement?':'Turn off banner?',value?'All players will see “'+value+'”':'The current message will disappear from the site.',value?'Post':'Turn off',!value)) return;
+    post.disabled=off.disabled=input.disabled=true;
+    const res=await api('announce',{text:value});
+    if(ticket!==view) return;
+    if(res.error){toast(res.error);post.disabled=off.disabled=input.disabled=false;return}
+    announcement=value;
+    document.querySelector('.sa-ann')?.remove();
+    toast(value?'Announcement posted.':'Announcement turned off.');
+    announce();
+  }
+  input.oninput=preview;
+  $('#af').onsubmit=e=>{e.preventDefault();send(text())};
+  off.onclick=()=>send('');
+  preview();
 }
 
-/* ---------- announcement ---------- */
-async function announce(){
-  const pane=$('#pane');const cur=(SA.config().announcement||{}).text||'';
-  pane.innerHTML=`<p style="margin-top:0">Shows a banner at the top of every page (players can close it). Leave it empty to turn it off.</p>
-    <form id="af" class="row"><input id="at" maxlength="200" value="${esc(cur)}" placeholder="e.g. Game night Friday at 8! 🎉" style="flex:1;min-width:240px" aria-label="Announcement"><button class="go">Post</button><button type="button" id="aoff">Turn off</button></form>
-    <p class="muted" style="font-size:14px">It can take up to 30 seconds to show everywhere.</p>`;
-  const send=async t=>{const r=await A('announce',{text:t});if(r.error){toast(r.error);return}toast(t?'Announcement posted!':'Announcement turned off.')};
-  $('#af').onsubmit=e=>{e.preventDefault();send($('#at').value)};$('#aoff').onclick=()=>{$('#at').value='';send('')};
-}
-
-/* ---------- live rooms ---------- */
-let roomT=null;
-async function rooms(){
-  clearTimeout(roomT);
-  const pane=$('#pane');if(!pane.innerHTML||!pane.querySelector('#rooms'))pane.innerHTML='<div id="rooms">Loading…</div>';
-  const d=await A('rooms');if(tab!=='rooms')return;if(d.error){pane.textContent=d.error;return}
-  $('#rooms').innerHTML=`<p style="margin-top:0">Every open game room right now. Rooms close on their own after a few hours of no activity. Updates every 5 seconds.</p>
-    <div class="wrap"><table><thead><tr><th>Game</th><th>Code</th><th>Phase</th><th>Players</th><th>Last activity</th><th></th></tr></thead><tbody>
-    ${d.rooms.map(r=>`<tr><td>${esc(r.name)}</td><td><b>${esc(r.code)}</b></td><td>${esc(r.phase)}</td><td>${r.players.map(esc).join(', ')||'—'}${r.watchers?` <small class="muted">+${r.watchers} watching</small>`:''}</td><td>${ago(r.idle)} ago</td><td class="acts"><button class="danger" data-g="${r.game}" data-c="${esc(r.code)}">Close</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No rooms open.</td></tr>'}
-    </tbody></table></div>`;
-  $$('#rooms [data-g]').forEach(b=>b.onclick=async()=>{if(!confirm(`Close room ${b.dataset.c}? Everyone in it gets sent back to the menu.`))return;b.disabled=true;const r=await A('closeRoom',{game:b.dataset.g,code:b.dataset.c});if(r.error)toast(r.error);else toast('Room closed.');rooms()});
-  roomT=setTimeout(()=>{if(tab==='rooms')rooms()},5000);
-}
-let who=SA.user()&&SA.user().id;SA.onChange(u=>{const id=u&&u.id;if(id!==who){who=id;boot()}});
+let who=SA.user()?.id;
+SA.onChange(u=>{if(u?.id!==who){who=u?.id;boot()}});
 boot();
+})();
 </script>
 </body>
 </html>

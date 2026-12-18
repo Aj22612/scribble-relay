@@ -73,6 +73,13 @@ const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFile
 // Static files served as-is (scripts and images next to this file).
 const STATIC = { '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
 const STATIC_CACHE = {};
+// Non-game pages only. Serve files in this directory through the same static cache.
+const siteTypes = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
+  svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2' };
+for (const f of fs.readdirSync(path.join(__dirname, 'arcade'))) {
+  const m = f.match(/^[a-zA-Z0-9_-]+\.(css|js|svg|png|webp|woff2)$/);
+  if (m) STATIC['/arcade/' + f] = siteTypes[m[1]];
+}
 STATIC['/sfx.js'] = 'text/javascript';
 // SEO: robots.txt, sitemap.xml and link-preview images (og-*.jpg)
 STATIC['/robots.txt'] = 'text/plain; charset=utf-8';
@@ -86,9 +93,11 @@ const TYPES = { webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', json:
 for (const f of fs.readdirSync(__dirname)) { const m = f.match(/^(?:fo|sh)-[a-z0-9-]+\.(webp|png|woff2|json)$/); if (m) STATIC['/' + f] = TYPES[m[1]]; }
 for (const [route, type] of Object.entries(STATIC)) { const f = path.join(__dirname, route.slice(1)); if (fs.existsSync(f)) STATIC_CACHE[route] = { type, body: fs.readFileSync(f) }; else console.warn('Missing ' + route.slice(1)); }
 const ACCOUNT_JS = fs.existsSync(path.join(__dirname, 'account.js')) ? fs.readFileSync(path.join(__dirname, 'account.js')) : Buffer.from('');
+// Shared presentation for the brief hand-off during both kinds of Google sign-in.
+const AUTH_STYLE = '<link rel="stylesheet" href="/arcade/base.css"><style>body{display:grid;place-content:center;padding:24px;text-align:center}p{max-width:430px;background:var(--paper);border:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;font-size:1.15rem}p:before{content:"";display:block;margin:0 auto 16px;width:78px;height:64px;background:url(/arcade/pad.svg) center/contain no-repeat}</style>';
 // After Google sign-in, Supabase sends people here with a token in the address; this page trades it for a Squad Arcade login.
-const CALLBACK_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><p id="m">Signing you in…</p>
+const CALLBACK_PAGE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1">${AUTH_STYLE}</head>
+<body><p id="m">Signing you in…</p>
 <script>
 (async()=>{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
 const back=(()=>{try{return localStorage.getItem('sa-return')||'/'}catch(e){return '/'}})();
@@ -99,12 +108,12 @@ if(d.error)throw d.error;localStorage.setItem('sa-session',d.token);localStorage
 catch(e){document.getElementById('m').textContent=(typeof e==='string'?e:'Sign-in failed.')+' Taking you back…';setTimeout(()=>location.replace(back),3000)}})();
 </script></body></html>`;
 // Direct Google sign-in: /auth/google → Google → /auth/google/callback → signed in, back where you were.
-const G_DONE = (token, user, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><p>Signing you in…</p>
+const G_DONE = (token, user, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signing in…</title><meta name="viewport" content="width=device-width,initial-scale=1">${AUTH_STYLE}</head>
+<body><p>Signing you in…</p>
 <script>try{localStorage.setItem('sa-session',${JSON.stringify(token).replace(/</g, '\\u003c')});localStorage.setItem('sa-user',${JSON.stringify(JSON.stringify(user)).replace(/</g, '\\u003c')})}catch(e){}
 location.replace(${JSON.stringify(back).replace(/</g, '\\u003c')});</script></body></html>`;
-const G_FAIL = (msg, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sign-in failed</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="font:20px system-ui;background:#ff5a3c;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px"><p>${String(msg).replace(/[<>&]/g, '')}<br>Taking you back…</p>
+const G_FAIL = (msg, back) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sign-in failed</title><meta name="viewport" content="width=device-width,initial-scale=1">${AUTH_STYLE}</head>
+<body><p>${String(msg).replace(/[<>&]/g, '')}<br>Taking you back…</p>
 <script>setTimeout(()=>location.replace(${JSON.stringify(back).replace(/</g, '\\u003c')}),3000)</script></body></html>`;
 const cookieOf = (req, name) => { const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
 const safeBack = p => (typeof p === 'string' && /^\/(?!\/)[^\s]*$/.test(p) && !p.startsWith('/auth/')) ? p.slice(0, 300) : '/';

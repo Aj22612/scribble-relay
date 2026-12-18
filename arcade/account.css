@@ -1,0 +1,312 @@
+/* The shared /account.js also runs in games. These overrides load on the main site only. */
+#sa-account { display:flex; align-items:center; flex:none; position:relative; z-index:4 }
+#sa-account:empty { display:none }
+#sa-account .sa-wrap { display:flex }
+#sa-account .sa-btn, .sa-dialog .sa-btn, .sa-inv .sa-acts .sa-btn, .sa-dialog .sa-fr .sa-btn {
+  justify-content:center;
+  min-height:44px;
+  gap:8px;
+  padding:8px 16px;
+  background:var(--paper);
+  color:var(--ink);
+  border:var(--line);
+  border-radius:10px;
+  box-shadow:0 3px var(--ink);
+  font:900 16px/1.15 var(--body);
+  white-space:nowrap;
+  transition:background .14s, box-shadow .14s, transform .14s;
+}
+#sa-account #sa-open { background:var(--sun); box-shadow:0 3px #cf671e; border-color:var(--sun); min-height:39px }
+#sa-account #sa-open:hover { border-color:#ffdf78; background:#ffdf78 }
+#sa-account #sa-open .ico { transform:rotate(-16deg) }
+#sa-account #sa-me {
+  color:var(--paper);
+  border-color:var(--paper);
+  background:var(--ink);
+  box-shadow:none;
+  padding:4px 10px 4px 5px;
+  min-height:42px;
+}
+#sa-account #sa-me:hover, #sa-account #sa-me[aria-expanded=true] { background:#2f3d5d; color:var(--sun); border-color:var(--sun) }
+#sa-account #sa-me > span:not(.sa-av) { max-width:106px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#sa-account #sa-me .ico { width:16px; height:16px }
+#sa-account #sa-me[aria-expanded=true] .ico { transform:rotate(180deg) }
+#sa-account .sa-btn:focus-visible { outline:3px solid var(--mint); outline-offset:5px }
+#sa-account #sa-open:active { transform:translateY(2px); box-shadow:0 1px #cf671e }
+body .sa-av {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:30px;
+  height:30px;
+  background:var(--mint);
+  color:var(--ink);
+  border:var(--line);
+  font:900 16px/1 var(--body);
+}
+#sa-account .sa-av { border:0; border-radius:7px }
+#sa-account .sa-menu {
+  top:calc(100% + 13px);
+  right:0;
+  width:min(267px,calc(100vw - 32px));
+  min-width:0;
+  max-height:calc(100vh - 95px);
+  max-height:calc(100dvh - 95px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  gap:1px;
+  padding:7px;
+  text-align:left;
+  background:var(--paper);
+  color:var(--ink);
+  border:var(--line);
+  border-radius:13px;
+  box-shadow:var(--shadow),0 12px 24px #141d3826;
+}
+#sa-account .sa-menu .sa-note {
+  padding:8px 11px 12px !important;
+  margin:0 0 3px;
+  color:var(--muted);
+  border-bottom:1px dashed #141d3850;
+  font:700 13px/1.4 var(--body);
+  opacity:1;
+  overflow-wrap:anywhere;
+}
+#sa-account .sa-menu :is(a,button) {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-height:43px;
+  gap:12px;
+  padding:8px 11px;
+  text-align:left;
+  font:800 16px/1.3 var(--body);
+  text-transform:none;
+  color:var(--ink);
+  background:transparent;
+  border:0;
+  border-radius:7px;
+  box-shadow:none;
+}
+#sa-account .sa-menu #sa-out { color:#ad2f1d }
+#sa-account .sa-menu :is(a,button):is(:hover,:focus-visible) { background:#ffe59a; outline-offset:-2px; outline-color:var(--blue) }
+#sa-account .sa-menu #sa-out:is(:hover,:focus-visible) { background:#ffe5da }
+#sa-account .sa-menu .ico { flex:none }
+
+/* Player access */
+body:has(> .sa-dialog) { overflow:hidden }
+body .sa-ov.sa-dialog {
+  z-index:1100;
+  padding:14px;
+  background:#0b122fba;
+  overscroll-behavior:contain;
+  backdrop-filter:blur(3px);
+}
+.sa-dialog .sa-card {
+  --gutter:clamp(16px,5vw,25px);
+  position:relative;
+  width:min(430px,100%);
+  max-height:calc(100vh - 38px);
+  max-height:calc(100dvh - 38px);
+  padding:0 var(--gutter) var(--gutter);
+  grid-template-columns:minmax(0,1fr);
+  grid-auto-rows:max-content;
+  gap:14px;
+  background:var(--paper);
+  color:var(--ink);
+  border:3px solid var(--ink);
+  border-radius:var(--radius);
+  box-shadow:4px 6px var(--ink);
+  font:700 16px/1.4 var(--body);
+  overscroll-behavior:contain;
+  animation:ink-in .22s ease-out;
+}
+.sa-dialog .sa-card::before {
+  content:'';
+  margin-inline:calc(-1 * var(--gutter));
+  height:clamp(88px,16vh,126px);
+  background:var(--ink) url('/arcade/club.webp') center 48% / cover;
+  border-bottom:var(--line);
+}
+.sa-dialog .sa-card h2 {
+  font:900 clamp(31px,5vw,37px)/1 var(--display);
+  letter-spacing:-.015em;
+  text-transform:uppercase;
+}
+.sa-dialog #sa-x, body .sa-ann button {
+  display:grid;
+  place-items:center;
+  width:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  background:var(--paper);
+  border:var(--line);
+  color:var(--ink);
+  border-radius:50%;
+  box-shadow:1px 2px var(--ink);
+}
+.sa-dialog #sa-x { position:absolute; right:12px; top:12px }
+.sa-dialog #sa-x:hover, body .sa-ann button:hover { background:var(--sun) }
+.sa-dialog .sa-card .sa-btn.sa-g { background:#fff; box-shadow:0 2px #141d38 }
+.sa-dialog .sa-note {
+  font:700 14px/1.42 var(--body);
+  color:var(--muted);
+  opacity:1;
+}
+.sa-dialog .sa-or {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  color:var(--muted);
+  font:700 14px/1.3 var(--body);
+  opacity:1;
+}
+.sa-dialog .sa-or::before, .sa-dialog .sa-or::after { content:''; flex:1; border-top:1px dashed #141d385e }
+.sa-dialog .sa-tabs {
+  display:flex;
+  gap:0;
+  padding:3px;
+  background:var(--bg);
+  border:var(--line);
+  border-radius:10px;
+}
+.sa-dialog .sa-tabs button.sa-btn {
+  min-height:36px;
+  padding:6px 10px;
+  border-radius:6px;
+  color:var(--muted);
+  background:none;
+  border:0;
+  box-shadow:none;
+}
+.sa-dialog .sa-tabs button.sa-btn[aria-pressed=true] { background:var(--ink); color:var(--paper); cursor:default }
+.sa-dialog .sa-tabs button.sa-btn[aria-pressed=false]:hover { color:var(--ink) }
+.sa-dialog .sa-tabs button.sa-btn:focus-visible { outline-offset:1px }
+.sa-dialog #sa-f { grid-template-columns:minmax(0,1fr); gap:11px !important }
+.sa-dialog #sa-f label {
+  padding:0;
+  margin:0 0 -6px;
+  font:900 14px/1.2 var(--body);
+  text-align:left;
+  color:var(--ink);
+}
+.sa-dialog .sa-in {
+  min-width:0;
+  min-height:46px;
+  padding:9px 12px;
+  border:2px solid #737884;
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  font:700 16px/1.3 var(--body);
+}
+.sa-dialog .sa-in::placeholder { font-weight:600; color:#626a7d; opacity:1 }
+.sa-dialog .sa-in:focus { border-color:var(--ink); outline:3px solid var(--mint); outline-offset:0 }
+.sa-dialog .sa-password { position:relative }
+.sa-dialog #sa-p { padding-right:48px }
+.sa-dialog .sa-password button {
+  position:absolute;
+  inset:3px 3px 3px auto;
+  display:grid;
+  place-items:center;
+  width:41px;
+  padding:0;
+  background:none;
+  color:var(--muted);
+  border:none;
+  border-radius:6px;
+  box-shadow:none;
+}
+.sa-dialog .sa-password button:hover { color:var(--ink); background:var(--bg) }
+.sa-dialog .sa-password svg { width:21px; height:21px }
+.sa-dialog #sa-p[type=password] + button path:last-child { display:none }
+.sa-dialog .sa-err { color:#ad2f1d; min-height:0; font:800 15px/1.3 var(--body) }
+.sa-dialog .sa-err:empty { position:absolute; width:1px; height:1px; overflow:hidden }
+.sa-dialog #sa-f .sa-go { margin:4px 0 2px }
+.sa-dialog .sa-btn.sa-go, .sa-dialog .sa-fr .sa-btn.sa-go, .sa-inv .sa-acts .sa-btn.sa-go { background:var(--sun) }
+.sa-dialog .sa-btn:not(.sa-go,.sa-tabs button):hover, .sa-inv .sa-acts .sa-btn:hover { background:var(--bg) }
+.sa-dialog .sa-btn.sa-go:hover, .sa-inv .sa-acts .sa-btn.sa-go:hover { background:#ffdf78 }
+.sa-dialog .sa-btn:disabled { opacity:.62; cursor:default; transform:none; box-shadow:none }
+.sa-dialog .sa-btn:active:not(:disabled,.sa-tabs button), .sa-inv .sa-acts .sa-btn:active { transform:translateY(2px); box-shadow:0 1px var(--ink) }
+
+/* Room invitations, friend picker and dismissible broadcasts */
+.sa-dialog .sa-fr { gap:0; max-height:46vh; padding:1px 4px }
+.sa-dialog .sa-fr li { gap:9px; padding:10px 0; border:none; border-radius:0; background:none }
+.sa-dialog .sa-fr li + li { border-top:1px dashed #141d3850 }
+.sa-dialog .sa-fr li .nm { min-width:0; overflow-wrap:anywhere; font:900 16px/1.25 var(--body) }
+.sa-dialog .sa-fr li small { color:var(--muted); font-size:13px; opacity:1 }
+.sa-dialog .sa-fr .sa-btn, .sa-inv .sa-acts .sa-btn { min-height:38px; padding:6px 13px; font-size:15px }
+.sa-dialog .sa-fr .sa-dot { background:#13875b }
+body .sa-inv {
+  z-index:220;
+  left:10px;
+  bottom:max(8px,env(safe-area-inset-bottom));
+  max-width:min(378px,calc(100vw - 20px));
+  max-height:52vh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  gap:14px;
+  padding:4px 8px 8px 4px;
+}
+body .sa-inv:empty { display:none }
+body .sa-inv > div {
+  grid-template-columns:auto minmax(0,1fr);
+  gap:8px 12px;
+  padding:15px;
+  border:var(--line);
+  border-radius:14px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:var(--shadow);
+  overflow-wrap:anywhere;
+  font:700 16px/1.3 var(--body);
+}
+body .sa-inv small { display:inline-block; margin-top:3px; color:var(--muted); font:700 14px/1.25 var(--mono) }
+body .sa-inv .sa-acts { padding-top:11px; border-top:1px dashed #141d3850; gap:10px }
+body .sa-inv .sa-acts .sa-btn { flex:1 }
+body .sa-ann {
+  position:relative;
+  inset:auto;
+  transform:none;
+  z-index:1;
+  width:100%;
+  max-width:none;
+  max-height:34vh;
+  overflow:auto;
+  justify-content:center;
+  padding:8px 14px;
+  color:var(--ink);
+  background:var(--sun);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font:800 16px/1.3 var(--body);
+}
+body .sa-ann span { max-width:72ch; overflow-wrap:anywhere; min-width:0 }
+body .sa-ann > .ico { flex:none }
+body .sa-ann button { min-width:32px; width:32px; min-height:32px; font-size:14px }
+@media(max-width:720px) {
+  #sa-account #sa-me > span:not(.sa-av) { display:none }
+  #sa-account #sa-me { padding-right:6px; gap:4px }
+  #sa-account #sa-open { font-size:15px; gap:6px; padding:7px 10px }
+  #sa-account #sa-open .ico { display:none }
+  body .sa-ann { font-size:14px; padding-inline:10px }
+}
+/* Align with the mobile header edge beyond the navigation toggle. */
+@media(max-width:640px) {
+  #sa-account .sa-menu { right:-42px }
+}
+@media(max-height:760px) {
+  .sa-dialog .sa-card { gap:10px; padding-bottom:18px }
+  .sa-dialog .sa-card::before { height:84px }
+  .sa-dialog .sa-card h2 { font-size:30px }
+  .sa-dialog #sa-f { gap:9px !important }
+}
+@media(max-height:540px) {
+  .sa-dialog .sa-card::before { display:none }
+  .sa-dialog .sa-card { padding-top:20px }
+  .sa-dialog .sa-row { padding-right:34px }
+  .sa-dialog .sa-row h2 { font-size:27px }
+}

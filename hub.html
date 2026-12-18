@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/arcade/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squad Arcade">
@@ -28,299 +28,57 @@
 <meta name="twitter:image" content="https://squadarcade.net/og-hub.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Squad Arcade", "url": "https://squadarcade.net/", "description": "Free browser party games for friends: draw-and-guess, comedy, art auctions and trivia. Play together on your phones, no downloads or sign-up needed."}, {"@type": "ItemList", "name": "Squad Arcade games", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://squadarcade.net/scribble-relay", "name": "Scribble Relay"}, {"@type": "ListItem", "position": 2, "url": "https://squadarcade.net/joke-jam", "name": "Joke Jam"}, {"@type": "ListItem", "position": 3, "url": "https://squadarcade.net/scam-hammer", "name": "Scam & Hammer"}, {"@type": "ListItem", "position": 4, "url": "https://squadarcade.net/far-out", "name": "Far Out"}]}]}</script>
 <!-- /seo -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="theme-color" content="#ff5a3c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&family=Sniglet:wght@400;800&family=Patrick+Hand&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#ff5a3c;--paper:#fffdf7;--ink:#16182b;--sun:#ffd23f;--blue:#1d3dff;--muted:#4a4e66;--chip:#efeaff;--chip2:#fff1c2}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 1.5px,transparent 0);background-size:26px 26px}
-h1,h2,h3,.btn,button{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-weight:400}
-a{color:inherit}
-.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:19px;letter-spacing:.2px;min-height:48px;padding:8px 20px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink);text-decoration:none;transition:transform .08s,box-shadow .08s}
-.btn:active,button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.go{background:var(--sun)}
-.btn svg,button svg{width:20px;height:20px;flex:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="icon" type="image/svg+xml" href="/arcade/app.svg">
+<meta name="theme-color" content="#141d38">
+<link rel="stylesheet" href="/arcade/base.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<link rel="stylesheet" href="/arcade/hub.css">
+<script src="/arcade/shell.js"></script>
 </head>
 <body>
-<style>
-#sa-account{position:absolute;top:14px;right:16px;z-index:3}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:56px 0 18px}
-@media(max-width:820px){header.top{grid-template-columns:minmax(0,1fr);padding-top:64px}}
-.brand{display:flex;align-items:center;gap:14px}
-.brand svg{width:clamp(78px,9vw,112px);height:auto;flex:none;filter:drop-shadow(0 5px 0 var(--ink))}
-h1{margin:0;font-size:clamp(46px,7.5vw,86px);line-height:.95;color:#fff;letter-spacing:.5px;
- text-shadow:-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),3px 3px 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 8px 0 var(--ink)}
-h1 em{font-style:normal;color:var(--sun)}
-.sub{margin:14px 0 0 6px;font-size:21px;font-weight:700}
-.join{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);padding:16px 18px 18px;width:min(410px,100%)}
-.join h2{margin:0 0 10px;font-size:23px;display:flex;align-items:center;gap:8px}
-.join h2 svg{width:24px;height:24px}
-.join form{display:flex;gap:10px}
-.join input{flex:1;font:800 18px Nunito,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;padding:10px 14px;border-radius:12px;border:3px solid #8a8d9e;background:#efece4;color:var(--ink);min-height:48px;width:100%}
-.join input::placeholder{color:#8a8d9e}
-.join p{margin:8px 0 0;font-size:15px;color:var(--muted)}
-.spark{position:absolute;top:-30px;right:-26px;width:54px;height:54px;animation:twinkle 2.6s ease-in-out infinite}
-@keyframes twinkle{50%{transform:scale(.82) rotate(14deg)}}
-</style>
-<div id="sa-account"></div>
-<div class="wrap">
-<header class="top">
-  <div>
-    <div class="brand">
-      <svg viewBox="0 0 120 84" aria-hidden="true"><path d="M58 14c2-8 10-12 18-9" fill="none" stroke="#16182b" stroke-width="5" stroke-linecap="round"/><path d="M26 20h68a22 22 0 0 1 22 22v6a22 22 0 0 1-38 15l-6-6H48l-6 6A22 22 0 0 1 4 48v-6a22 22 0 0 1 22-22z" fill="#fff" stroke="#16182b" stroke-width="5" stroke-linejoin="round"/><path d="M22 40h18M31 31v18" stroke="#16182b" stroke-width="7" stroke-linecap="round"/><circle cx="84" cy="36" r="7" fill="#ff5a3c" stroke="#16182b" stroke-width="3"/><circle cx="97" cy="48" r="7" fill="#ffd23f" stroke="#16182b" stroke-width="3"/><path d="M53 45h12" stroke="#16182b" stroke-width="4" stroke-linecap="round"/></svg>
-      <h1>Squad <em>Arcade</em></h1>
+<header id="masthead"></header>
+<main id="site-content">
+  <section class="marquee" aria-labelledby="lobby-title">
+    <div class="mural"><img src="/arcade/banner.webp" width="1983" height="793" alt="" fetchpriority="high"></div>
+    <div class="site-width">
+      <div class="join">
+        <h1 id="lobby-title"><img src="/arcade/join.svg" width="657" height="132" alt="Join a lobby"></h1>
+        <p>Enter your squad’s four-letter room code.</p>
+        <form id="qform">
+          <input id="qcode" type="text" maxlength="4" placeholder="CODE" aria-label="Four-letter lobby code" spellcheck="false" autocapitalize="characters" autocorrect="off" autocomplete="off" aria-describedby="qmsg" enterkeyhint="go">
+          <button class="btn" type="submit">Join</button>
+        </form>
+        <div id="qmsg" role="alert"></div>
+      </div>
     </div>
-    <p class="sub">Play solo or bring the whole squad.</p>
-    <button id="suggest" style="margin:14px 0 0 6px">💡 Suggestions</button>
-    <button id="getapp" class="go" hidden style="margin:14px 0 0 6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Get the app</button>
-  </div>
-  <section class="join" aria-labelledby="jl">
-    <svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2c2 10 8 16 18 18-10 2-16 8-18 18-2-10-8-16-18-18C12 18 18 12 20 2z" fill="#ffd23f" stroke="#16182b" stroke-width="2.5" stroke-linejoin="round"/></svg>
-    <h2 id="jl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.6 2.3 5 5.3"/></svg>Join a lobby</h2>
-    <form id="qform"><input id="qcode" type="text" maxlength="4" placeholder="Code" autocomplete="off" aria-label="Lobby code"><button class="go">Join <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
-    <p id="qmsg" hidden></p>
   </section>
-</header>
-</div>
-
-<style>
-.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:26px 0 22px}
-.bar h2{margin:0;font-size:clamp(32px,4vw,42px);color:#fff;position:relative;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 5px 0 var(--ink)}
-.bar h2 svg{position:absolute;right:-34px;top:-10px;width:30px;height:30px}
-.filters{display:flex;gap:10px;flex-wrap:wrap}
-.filters button{font-size:16px;min-height:42px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 0 var(--ink)}
-.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
-.games{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}
-.games>.game{flex:0 1 calc((100% - 56px)/3);min-width:290px}
-@media(max-width:700px){.games>.game{flex-basis:100%}}
-.game{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 9px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
-.game:hover{transform:translateY(-4px)}
-.game{position:relative}
-.qbtn{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;min-height:0!important;font-size:22px!important;border-radius:50%;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:900 22px/1 inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;padding:0}
-.qbtn:hover{background:#ffc61a}.qbtn:focus-visible{outline:3px solid #1d3dff;outline-offset:2px}
-.modal .about p{margin:0 0 12px;line-height:1.5}.modal .about .chips{margin:0 0 12px}
-.art{display:block;aspect-ratio:16/9;border-bottom:4px solid var(--ink);background:#1d3dff;overflow:hidden}
-.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
-.game:hover .art img{transform:scale(1.04)}
-.art.ph{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#ffe58a 0 18px,#ffd23f 18px 36px)}
-.art.ph span{font:400 64px/1 "Lilita One",sans-serif;color:var(--ink);opacity:.75}
-.body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
-.body h3{margin:0;font-size:31px;line-height:1.05}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:700;background:var(--chip)}
-.chips span.c2{background:var(--chip2)}.chips span.c3{background:#dff2ff}.chips span.c4{background:#d9f7ea}.chips span.c5{background:#ffe1dc}
-.chips svg{width:15px;height:15px}
-.body p{margin:0;color:var(--muted);font-weight:700}
-.insp{font-size:13px;color:#7a7e94!important;font-weight:700!important;margin-top:-4px!important}
-.body .btn{margin-top:auto;width:100%;font-size:22px;min-height:54px}
-.btn.locked{background:#ecebe6;color:#5e6175;border-color:#8a8d9e;box-shadow:0 5px 0 #8a8d9e;cursor:default}
-.btn.locked:active{transform:none;box-shadow:0 5px 0 #8a8d9e}
-.howto{display:flex;justify-content:center;margin:42px 0 14px}
-.howto a{display:inline-flex;align-items:center;gap:8px;font:400 20px "Lilita One",Sniglet,sans-serif;text-decoration:none;color:var(--ink)}
-.howto a:hover{text-decoration:underline}
-.howto svg{width:26px;height:26px}
-footer{text-align:center;color:#fff;font-size:14px;font-weight:700;opacity:.9;padding:0 20px 30px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.sg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg-row label{font-weight:800;display:grid;gap:4px}
-.modal select,.modal textarea,.modal input{font:700 16px Nunito,system-ui,sans-serif;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
-.modal textarea{resize:vertical;min-height:110px}
-.sg-count{text-align:right;font-size:13px;opacity:.7}.sg-err{color:#c0392b;min-height:1.2em;margin:6px 0 0;font-weight:800}
-@media(max-width:480px){.sg-row{grid-template-columns:1fr}}
-.modal{position:fixed;inset:0;background:rgba(22,24,43,.6);display:grid;place-items:center;padding:16px;z-index:20}
-.modal .box{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 9px 0 var(--ink);padding:24px;width:min(560px,100%);max-height:88vh;overflow:auto}
-.modal h2{margin:0 0 10px;font-size:32px}
-.modal ol{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
-</style>
-<main class="wrap">
-  <section id="frnow" hidden aria-labelledby="frh" style="margin:6px 0 22px">
-    <h2 id="frh" style="margin:0 0 10px;color:#fff;font-size:28px;text-shadow:0 3px 0 #16182b">🟢 Friends playing now</h2>
-    <div id="frlist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
-  </section>
-  <div class="bar">
-    <h2>Pick a game<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14l7-9M14 18l12-6M12 10l2-8" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/></svg></h2>
-    <div class="filters" role="group" aria-label="Filter games">
-      <button data-f="all" aria-pressed="true">All games</button><button data-f="multi" aria-pressed="false">Multiplayer</button><button data-f="solo" aria-pressed="false">Solo</button>
-    </div>
+  <div class="site-width">
+    <section id="frnow" aria-labelledby="frh" hidden>
+      <h2 id="frh">Friends playing now</h2><div id="frlist"></div>
+    </section>
+    <section id="games" aria-labelledby="game-title">
+      <div class="shelf">
+        <h2 id="game-title">Pick a game<svg viewBox="0 0 36 32" aria-hidden="true"><path fill="#ef4930" d="M0 21 6 1l5 2-7 20Zm7 3L26 3l4 6-20 18Zm7 5 19-10 2 6-20 7Z"/></svg></h2>
+        <div class="filters" role="group" aria-label="Filter games">
+          <button data-f="all" aria-pressed="true">All games</button>
+          <button data-f="multi" aria-pressed="false">Multiplayer</button>
+          <button data-f="solo" aria-pressed="false">Solo</button>
+        </div>
+      </div>
+      <div id="playable" class="lineup"></div>
+      <div aria-live="polite" id="found" class="sr-only"></div>
+      <h2 class="next">Coming soon</h2>
+      <div id="coming" class="lineup"></div>
+    </section>
+    <noscript>
+      <p>Please enable JavaScript to join a lobby and see the full game library.</p>
+      <ul><li><a href="/scribble-relay">Scribble Relay</a> for 2–12 players</li><li><a href="/joke-jam">Joke Jam</a> for 3–8 players</li><li><a href="/scam-hammer">Scam &amp; Hammer</a> for 3–8 players</li><li><a href="/far-out">Far Out</a> solo trivia</li></ul>
+    </noscript>
   </div>
-  <div class="games" id="games"></div>
-  <div class="howto"><a href="#" id="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.5-2.7 4.2"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg>How to play</a></div>
 </main>
-<noscript><nav id="seo-links" aria-label="Games"><ul>
-<li><a href="/scribble-relay">Scribble Relay</a>: a draw-and-guess telephone game for 2–12 players.</li>
-<li><a href="/joke-jam">Joke Jam</a>: a comedy writing and voting game for 3–8 players.</li>
-<li><a href="/scam-hammer">Scam &amp; Hammer</a>: draw secret paintings and bid in a live art auction, 3–8 players.</li>
-<li><a href="/far-out">Far Out</a>: daily trivia where the rarest right answer wins.</li>
-</ul></nav></noscript>
-<footer>Squad Arcade is a just-for-fun project for friends. "Inspired by" names the games we remixed, and we're not affiliated with them. Far Out uses Krillion's prompts and answer lists, credited on its page. Go play <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a> too!</footer>
-
+<footer id="site-foot"></footer>
 <script src="/account.js"></script>
-<script>
-{
-const I={
-  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.6 2.3 5 5.3"/></svg>',
-  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-7 8-7s7.2 2.8 8 7"/></svg>',
-  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
-  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-};
-/* ---- Add new games here. Each needs a page path the server knows (except coming-soon ones). ---- */
-const GAMES=[
-  {name:'Scribble Relay',path:'/scribble-relay',art:'/art-scribble.webp',mode:'multi',players:'2–12 players',tag:'Drawing',tc:'c2',inspired:'Gartic Phone',
-   blurb:'Write a prompt, draw what you get, then guess the drawing. See how far the last guess strays from the original.',
-   about:['Everyone writes a secret prompt. The prompts get passed around, and you draw the one you get.','Then the next person guesses your drawing, the next draws that guess, and so on. At the end, watch every chain from start to finish and see how far it drifted.']},
-  {name:'Joke Jam',path:'/joke-jam',art:'/art-jokejam.webp',mode:'multi',players:'3–8 players',tag:'Comedy',tc:'c5',inspired:'Quiplash',
-   blurb:'Write the funniest answer, vote on your friends\' jokes, then bring back the best line for one last laugh.',
-   about:['Everyone writes answers to funny prompts in secret. Two people get each prompt, and everyone else votes on which answer is funnier.','Three sets: Open Mic, Plot Twist (with a twist on every prompt) and Encore, where the night\'s best joke comes back for one more laugh. Most points wins.']},
-  {name:'Scam & Hammer',path:'/scam-hammer',art:'/art-scamhammer.webp',mode:'multi',players:'3–8 players',tag:'Drawing & bluffing',tc:'c1',inspired:'Bidiots',
-   blurb:'Draw two secret paintings, then bid on everyone\'s art in a live auction. Buy low, sell high, and get out richest.',
-   about:['Everyone draws two secret titles. Each title has a hidden value. Then Ritz the raccoon auctions every painting, one at a time.','Some players get secret tips before each sale. Bid on your phone (you can\'t bid on your own art), or borrow $1,000 and pay back $1,500 at the end. Cash plus the true value of the art you own, minus loans, is your score.']},
-  {name:'Far Out',path:'/far-out',art:'/art-farout.webp',mode:'solo',players:'Solo',tag:'Trivia',tc:'c3',inspired:'Krillion',
-   blurb:'Give a correct answer nobody else thought of. The rarer your answer, the farther you fly. Play Daily or Unlimited.',
-   about:['You get a prompt like "Name a fruit." Type any right answer before the 25-second timer runs out.','Common answers barely move your rocket. Rare answers send it flying to deep space. Daily is the same 7 prompts for everyone each day. Unlimited you can play as much as you want.']},
-  {name:'Five Letter Fire',art:'/art-fire.webp',mode:'solo',players:'Solo',tag:'Word puzzle',tc:'c4',inspired:'Wordle',soon:true,
-   blurb:'Guess the five-letter word in six tries. Use the clues from each guess to narrow it down.',
-   about:['Coming soon. Guess a secret five-letter word in six tries.','After each guess, the colors show which letters are in the word and which are in the right spot.']},
-  {name:'Odd One Out',art:'/art-oddone.webp',mode:'multi',players:'Multiplayer',tag:'Bluffing',tc:'c5',inspired:'Imposter',soon:true,
-   blurb:'Everyone knows the secret word except one faker. Give a clue and vote for the player who\'s bluffing.',
-   about:['Coming soon. Everyone gets the same secret word except one player, the faker.','Take turns giving one-word clues, then vote on who you think is bluffing. The faker wins by blending in or guessing the word.']},
-  {name:'Letter Dash',art:'/art-dash.webp',mode:'multi',players:'Multiplayer',tag:'Word race',tc:'c2',inspired:'StopotS',soon:true,
-   blurb:'One letter, lots of categories. Fill them in before another player hits stop.',
-   about:['Coming soon. Everyone gets the same random letter and a list of categories, like an animal or a food.','Fill in an answer for each one that starts with that letter. First to finish hits stop, and unique answers score the most.']},
-];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const box=document.getElementById('games');
-box.innerHTML=GAMES.map((g,gi)=>`<article class="game" data-mode="${g.mode}">
-  <button class="qbtn" data-about="${gi}" aria-label="What is ${esc(g.name)}?" title="What is this game?">?</button>
-  ${g.art?`<${g.soon||g.maint?'div':'a href="'+g.path+'" tabindex="-1" aria-hidden="true"'} class="art"><img src="${g.art}" alt="" loading="lazy"></${g.soon||g.maint?'div':'a'}>`:`<div class="art ph" aria-hidden="true"><span>?</span></div>`}
-  <div class="body">
-    <h3>${esc(g.name)}</h3>
-    <div class="chips"><span>${g.mode==='multi'?I.users:I.user}${esc(g.players)}</span><span class="${g.tc}">${esc(g.tag)}</span></div>
-    <p>${esc(g.blurb)}</p>
-    <p class="insp">Inspired by ${esc(g.inspired)}</p>
-    ${g.maint?`<span class="btn locked" aria-disabled="true">🛠️ Under maintenance</span>`:g.soon?`<span class="btn locked" aria-disabled="true">${I.lock}Coming soon</span>`:`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}
-  </div></article>`).join('');
-
-// "?" on each card: a short description of the game
-// Suggestion box: ideas, bug reports and new game ideas go straight to the admin page.
-function suggestBox(){
-  const m=document.createElement('div');m.className='modal';
-  const user=window.SA&&SA.user&&SA.user();
-  const games=[['site','Whole site'],['scribble','Scribble Relay'],['farout','Far Out'],['jokejam','Joke Jam'],['scamhammer','Scam & Hammer'],['new','A new game']];
-  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="sgt"><h2 id="sgt">💡 Suggestions</h2>
-    <p style="margin:0 0 12px">Got an idea, found a bug, or want a new game? Tell us. Every suggestion gets read.</p>
-    <div class="sg-row"><label>What kind?<select id="sgk"><option value="idea">💡 Idea</option><option value="bug">🐛 Bug</option><option value="game">🎮 New game idea</option></select></label>
-      <label>About<select id="sgg">${games.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('')}</select></label></div>
-    <label for="sgx" style="display:block;margin-top:10px;font-weight:800">Your suggestion</label>
-    <textarea id="sgx" maxlength="1000" rows="5" placeholder="e.g. Add a timer option to Joke Jam"></textarea>
-    <div class="sg-count" id="sgc">0 / 1000</div>
-    ${user?`<p class="small" style="margin:4px 0 0">Sending as <b>${esc(user.username?'@'+user.username:user.name||'you')}</b>.</p>`:`<label for="sgn" style="display:block;margin-top:8px;font-weight:800">Your name <span style="font-weight:600;opacity:.7">(optional)</span></label><input id="sgn" maxlength="30" autocomplete="off" placeholder="Anonymous">`}
-    <p class="sg-err" id="sge" role="alert"></p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn go" id="sgs">Send</button><button class="btn" id="sgx2">Close</button></div></div>`;
-  document.body.appendChild(m);const t=m.querySelector('#sgx');t.focus();
-  t.oninput=()=>{m.querySelector('#sgc').textContent=t.value.length+' / 1000'};
-  m.querySelector('#sgk').onchange=e=>{if(e.target.value==='game')m.querySelector('#sgg').value='new'};
-  const close=()=>m.remove();m.querySelector('#sgx2').onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
-  m.querySelector('#sgs').onclick=async()=>{
-    const b=m.querySelector('#sgs'),err=m.querySelector('#sge');err.textContent='';
-    if(t.value.trim().length<3){err.textContent='Write a little more first.';t.focus();return}
-    b.disabled=true;b.textContent='Sending…';
-    const n=m.querySelector('#sgn');
-    const r=await fetch('/api/suggest',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),
-      body:JSON.stringify({text:t.value,kind:m.querySelector('#sgk').value,game:m.querySelector('#sgg').value,name:n?n.value:''})}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server. Try again.'}));
-    if(r.error){err.textContent=r.error;b.disabled=false;b.textContent='Send';return}
-    m.querySelector('.box').innerHTML=`<h2>Thanks! 🙌</h2><p>Your suggestion was sent.</p><button class="btn go" id="sgok">Close</button>`;
-    const ok=m.querySelector('#sgok');ok.focus();ok.onclick=close;
-  };
-}
-document.getElementById('suggest').onclick=suggestBox;
-function aboutGame(g){
-  const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="box about" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">${esc(g.name)}</h2>
-    <div class="chips"><span>${g.mode==='multi'?I.users:I.user}${esc(g.players)}</span><span class="${g.tc}">${esc(g.tag)}</span></div>
-    ${(g.about||[g.blurb]).map(p=>`<p>${esc(p)}</p>`).join('')}
-    <p class="insp">Inspired by ${esc(g.inspired)}</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">${g.soon||g.maint?'':`<a class="btn go" href="${g.path}">Play ${esc(g.name)} ${I.arrow}</a>`}<button class="btn" id="ax">Close</button></div></div>`;
-  document.body.appendChild(m);const x=m.querySelector('#ax');x.focus();
-  const close=()=>m.remove();x.onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
-}
-box.querySelectorAll('[data-about]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();aboutGame(GAMES[+b.dataset.about])});
-
-// filters
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  box.querySelectorAll('.game').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.mode!==b.dataset.f);
-});
-
-// Join a lobby: ask the server which game the code belongs to (Scribble Relay, Joke Jam or Scam & Hammer).
-const f=document.getElementById('qform'),inp=document.getElementById('qcode'),msg=document.getElementById('qmsg');
-f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim().toUpperCase();
-  if(!/^[A-Z]{4}$/.test(c)){msg.hidden=false;msg.textContent='Lobby codes are 4 letters.';inp.focus();return}
-  fetch('/api/lookup?code='+c).then(r=>r.json()).catch(()=>({})).then(r=>{
-    if(r.game){location.href='/'+r.game+'?join='+c.toLowerCase();return}
-    msg.hidden=false;msg.textContent='No lobby with that code. Check it and try again.';inp.focus()})};
-
-// How to play
-document.getElementById('how').onclick=e=>{e.preventDefault();
-  const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="ht"><h2 id="ht">How to play</h2>
-    <ol><li><b>Pick a game.</b> Solo games you can play anytime. Multiplayer games need friends.</li>
-    <li><b>Multiplayer:</b> one person hosts a lobby and gets a 4-letter code, or sends an invite link.</li>
-    <li><b>Friends join</b> by typing the code in "Join a lobby" up top, or by opening the invite link.</li>
-    <li><b>Log in</b> (top right) to save your scores and get on the leaderboards.</li></ol>
-    <button class="go" id="hx">Got it</button></div>`;
-  document.body.appendChild(m);const x=m.querySelector('#hx');x.focus();
-  const close=()=>m.remove();x.onclick=close;m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
-};
-}
-</script>
-<script>
-// "Get the app": installs Squad Arcade to the home screen (PWA). Hidden when already running as the app.
-(function(){
-  const btn=document.getElementById('getapp');if(!btn)return;
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  if(standalone)return;
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-  let prompt=null;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;btn.hidden=false});
-  addEventListener('appinstalled',()=>{btn.hidden=true;prompt=null});
-  if(ios||/Android|CrOS|Mobile/.test(ua))btn.hidden=false;
-  const steps=()=>ios?'<li>Tap the <b>Share</b> button <span aria-hidden="true">(the square with an arrow, at the bottom or top of Safari)</span>.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Squad Arcade shows up on your home screen.</li>'
-    :'<li>Open your browser menu <span aria-hidden="true">(⋮ in the corner)</span>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. Squad Arcade shows up with your other apps.</li>';
-  btn.onclick=async()=>{
-    if(prompt){prompt.prompt();const r=await prompt.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')btn.hidden=true;prompt=null;return}
-    const ov=document.createElement('div');ov.className='sa-ov';
-    ov.innerHTML=`<div class="sa-card" role="dialog" aria-modal="true" aria-labelledby="gat"><div class="sa-row"><h2 id="gat">Get the app</h2><button class="sa-btn" id="gax" aria-label="Close">✕</button></div>
-      <img src="/icon-192.png" alt="" style="width:72px;border-radius:16px;justify-self:center">
-      <ol style="margin:0;padding-left:22px;display:grid;gap:6px">${steps()}</ol>
-      <p class="sa-note">${ios?'This only works in Safari.':'In Chrome or Edge you may also see an install icon in the address bar.'}</p></div>`;
-    document.body.appendChild(ov);const close=()=>ov.remove();ov.querySelector('#gax').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};ov.onkeydown=e=>{if(e.key==='Escape')close()};ov.querySelector('#gax').focus();
-  };
-})();
-</script>
-<script>
-// Friends playing now: open rooms your friends are in, refreshed every 15 seconds.
-(function(){
-  const box=document.getElementById('frnow'),list=document.getElementById('frlist');if(!box)return;
-  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  async function load(){
-    if(!window.SA||!SA.user()||document.hidden){box.hidden=true;return}
-    const d=await SA.api('/api/auth/friendRooms',{}).catch(()=>null);
-    if(!d||!d.rooms||!d.rooms.length){box.hidden=true;return}
-    box.hidden=false;
-    list.innerHTML=d.rooms.map(r=>`<div style="background:#fffdf7;border:3px solid #16182b;border-radius:16px;box-shadow:0 5px 0 #16182b;padding:12px 14px;display:grid;gap:8px">
-      <div style="display:flex;align-items:center;gap:8px"><span style="display:flex">${r.friends.slice(0,4).map(f=>SA.avatar(f,34)).join('')}</span><span><b>${r.friends.map(f=>esc(f.name)).join(', ')}</b><br><small style="color:#4a4e66">${esc(r.gameName)} · ${r.lobby?'in the lobby':'playing'} · ${r.players} player${r.players===1?'':'s'}</small></span></div>
-      ${r.canJoin?`<a class="btn go" href="${esc(r.url)}" style="min-height:40px;font-size:17px">${r.lobby?'Join':'Join / watch'} →</a>`:'<span style="color:#4a4e66;font-size:15px">Game in progress, join the next one!</span>'}</div>`).join('');
-  }
-  const go=()=>{load();setInterval(load,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})};
-  if(window.SA)SA.ready.then(()=>setTimeout(go,300));else addEventListener('load',go);
-  if(window.SA)SA.onChange(()=>load());
-})();
-</script>
+<script src="/arcade/account-ui.js"></script>
+<script src="/arcade/hub.js"></script>
 </body>
 </html>
