@@ -163,20 +163,43 @@
     };
   }
 
-  // "Get the app" in the account menu: installs Squad Arcade to the home screen / desktop (PWA).
+  // "Get the app": installs Squad Arcade as an app (phone home screen, or its own window on Windows/Mac).
+  // Chrome and Edge can install directly. Opera and Firefox on PCs can't install web apps,
+  // so on Windows we hand off to Microsoft Edge (on every Windows PC) and offer the install there.
   let installEvt = null;
-  addEventListener('beforeinstallprompt', e => { installEvt = e; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (wantInstall) offerInstall(); });
   addEventListener('appinstalled', () => { installEvt = null; });
   function isApp() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  const UA = navigator.userAgent;
+  const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const WINDOWS = /Windows NT/.test(UA);
+  const NO_PWA = /OPR\/|OPX\/|Firefox\//.test(UA); // Opera (incl. GX) and Firefox desktop can't install web apps
+  const wantInstall = /[?&]install=1/.test(location.search);
+  function offerInstall() {
+    if (!installEvt || document.querySelector('#sa-inst')) return;
+    const { ov, close } = modal(`<div class="sa-row"><h2>Install Squad Arcade</h2><button class="sa-btn" id="sa-x" aria-label="Close">✕</button></div>
+      <p style="margin:0">One click and Squad Arcade gets its own app window, plus a Start menu and taskbar icon.</p>
+      <button class="sa-btn sa-go" id="sa-inst">📲 Install the app</button>`);
+    ov.querySelector('#sa-x').onclick = close;
+    ov.querySelector('#sa-inst').onclick = async () => { close(); const p = installEvt; installEvt = null; try { await p.prompt(); } catch (e) {} };
+  }
   async function getApp() {
     if (installEvt) { const p = installEvt; installEvt = null; try { await p.prompt(); return; } catch (e) {} }
-    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    const steps = ios ? ['Open this page in <b>Safari</b> and tap <b>Share</b>.', 'Choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']
-      : ['Open your browser menu <span aria-hidden="true">(⋮ or ☰ in the corner)</span>.', 'Choose <b>Install app</b>, <b>Install Squad Arcade</b> or <b>Add to Home screen</b>.', 'Confirm. Squad Arcade shows up with your other apps.'];
+    let body;
+    if (IOS) body = `<ol class="sa-steps"><li>Open this page in <b>Safari</b> and tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
+      <p class="sa-note">This only works in Safari.</p>`;
+    else if (WINDOWS && NO_PWA) body = `<p style="margin:0">${/Firefox\//.test(UA) ? 'Firefox' : 'Opera'} can’t install apps on PCs, but <b>Microsoft Edge</b> can, and it’s already on every Windows PC.</p>
+      <button class="sa-btn sa-go" id="sa-edge">Install with Microsoft Edge</button>
+      <p class="sa-note">Edge opens Squad Arcade with an <b>Install</b> button. After that it’s its own app with a Start menu and taskbar icon, and you never need to open Edge again. Google Chrome works too.</p>`;
+    else if (NO_PWA) body = `<p style="margin:0">This browser can’t install apps. Open <b>squadarcade.net</b> in <b>Google Chrome</b> or <b>Microsoft Edge</b>, then use <b>Get the app</b> there.</p>`;
+    else if (/Android|Mobile/.test(UA)) body = `<ol class="sa-steps"><li>Open your browser menu <span aria-hidden="true">(⋮ in the corner)</span>.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. Squad Arcade shows up with your other apps.</li></ol>`;
+    else body = `<ol class="sa-steps"><li>Look for the <b>install icon</b> <span aria-hidden="true">(a little screen with an arrow)</span> at the right end of the address bar, and click it.</li><li>Or open the browser menu <span aria-hidden="true">(⋮ or …)</span> and choose <b>Cast, save and share → Install page as app</b> (Chrome) or <b>Apps → Install this site as an app</b> (Edge).</li><li>Click <b>Install</b>. Squad Arcade gets its own window and a Start menu icon.</li></ol>
+      <p class="sa-note">Already installed? Look for Squad Arcade in your Start menu.</p>`;
     const { ov, close } = modal(`<div class="sa-row"><h2>Get the app</h2><button class="sa-btn" id="sa-x" aria-label="Close">✕</button></div>
-      <ol style="margin:0;padding-left:22px;display:grid;gap:6px">${steps.map(t => '<li>' + t + '</li>').join('')}</ol>
-      <p class="sa-note">${ios ? 'This only works in Safari.' : 'In Chrome, Edge or Opera you may also see an install icon in the address bar.'}</p>`);
+      <style>.sa-steps{margin:0;padding-left:22px;display:grid;gap:6px}</style>${body}`);
     ov.querySelector('#sa-x').onclick = close;
+    const edge = ov.querySelector('#sa-edge');
+    if (edge) edge.onclick = () => { close(); location.href = 'microsoft-edge:' + location.origin + '/?install=1'; };
   }
 
   function openRename() {
@@ -243,6 +266,7 @@
     token,
     api,
     login: openLogin,
+    getApp,
     onChange: f => listeners.push(f),
     ready: fetch('/api/config').then(r => r.json()).then(c => { cfg = c; }).catch(() => {}).then(() => {
       cfgReady = true;

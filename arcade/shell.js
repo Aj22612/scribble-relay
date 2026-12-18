@@ -142,10 +142,11 @@
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   function installButton(btn){
-    btn.hidden=!!isApp()||!(promptEvent||ios||/Android|CrOS|Mobile/.test(navigator.userAgent));
+    btn.hidden=!!isApp()||!(promptEvent||ios||/Android|CrOS|Mobile|Windows NT|Macintosh/.test(navigator.userAgent));
     addEventListener('appinstalled',()=>{btn.hidden=true;promptEvent=null});
   }
   async function install(){
+    if(window.SA&&SA.getApp)return SA.getApp();
     if(promptEvent){
       const p=promptEvent;promptEvent=null;
       try{await p.prompt();if((await p.userChoice).outcome==='accepted')document.getElementById('getapp').hidden=true;return}catch{}
