@@ -29,13 +29,13 @@
 <!-- /seo -->
 <meta name="theme-color" content="#101332">
 <link rel="icon" href="data:,">
-<link rel="preload" href="/far-out-deck/Art/pier/title.webp" as="image">
-<link rel="preload" href="/fo-pixel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/far-out-deck/view/title.webp" as="image">
+<link rel="preload" href="/far-out-deck/view/fo-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Dawn Pier. Sprite atlas indices run left to right in rows of three. */
-@font-face{font-family:Pixel;src:url(/fo-pixel.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Nunito;src:url(/far-out-deck/Art/pier/nunito.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--night:#090d29;--paper:#fff8e1;--ink:#14142c;--sun:#ffce54;--ice:#74f6e4;--rose:#ff8287;--faded:#c2cee9;--rule:#63739977;--text:Nunito,system-ui,sans-serif;--pixel:Pixel,monospace;--keyArt:url(/far-out-deck/Art/pier/keys.webp);background:var(--night)}
+@font-face{font-family:Pixel;src:url(/far-out-deck/view/fo-pixel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(/far-out-deck/view/nunito.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--night:#090d29;--paper:#fff8e1;--ink:#14142c;--sun:#ffce54;--ice:#74f6e4;--rose:#ff8287;--faded:#c2cee9;--rule:#63739977;--text:Nunito,system-ui,sans-serif;--pixel:Pixel,monospace;--keyArt:url(/far-out-deck/view/keys.webp);background:var(--night)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--paper);font:700 16px/1.4 var(--text);min-height:100svh}
 body:has(dialog[open]),body.flying{overflow:hidden}
@@ -51,11 +51,11 @@ a{color:var(--ice);text-underline-offset:.18em}
 :focus-visible{outline:3px solid white;outline-offset:4px}
 button:focus-visible{filter:brightness(1.16)}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(1.16)}}
-.item{display:inline-block;flex:none;width:1em;aspect-ratio:1;background:url(/far-out-deck/Art/pier/items.webp) 0 0/300% 300% no-repeat;vertical-align:middle;pointer-events:none}
+.item{display:inline-block;flex:none;width:1em;aspect-ratio:1;background:url(/far-out-deck/view/items.webp) 0 0/300% 300% no-repeat;vertical-align:middle;pointer-events:none}
 .planet{background-position:50% 0}.ship{background-position:100% 0}.cup{background-position:0 50%}.book{background-position:50% 50%}.star{background-position:100% 50%}.helmet{background-position:0 100%}.flame{background-position:50% 100%}.satellite{background-position:100% 100%}
 .home-mode{--side:clamp(18px,2.8vw,62px);--edge:clamp(16px,2.8vh,48px);position:relative;isolation:isolate;background-color:#101637}
 .home-mode::before,.home-mode::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2}
-.home-mode::before{background:url(/far-out-deck/Art/pier/harbor.webp) 68% 50%/cover}
+.home-mode::before{background:url(/far-out-deck/view/harbor.webp) 68% 50%/cover}
 .home-mode::after{z-index:-1;background:linear-gradient(90deg,#080d284d 0%,#080d281f 40%,transparent 57%),linear-gradient(0deg,#050725b8,transparent 16%,transparent 84%,#07082544)}
 .site,#app footer{position:absolute;z-index:3;left:var(--side);right:var(--side);top:var(--edge);display:flex;align-items:center;gap:12px;pointer-events:none}
 .site>*,#app footer>*{pointer-events:auto}
@@ -67,7 +67,7 @@ button:focus-visible{filter:brightness(1.16)}
 .site #sa-account .sa-btn,.metal,.instrument{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:2px solid #0d112f;background:#151d45ee;box-shadow:inset 0 0 0 2px #6375a5,inset 0 -6px #293460,0 3px 0 #060a22;color:#fff9e6;padding:0 17px;height:46px;font:700 16px var(--text);border-radius:9px}
 .site #sa-account .sa-btn{max-width:min(38vw,240px);height:46px}
 #sa-me span:last-child{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-#sa-open:before{content:"";width:31px;height:31px;background:url(/far-out-deck/Art/pier/items.webp) 0 100%/300% 300%;margin-left:-6px}
+#sa-open:before{content:"";width:31px;height:31px;background:url(/far-out-deck/view/items.webp) 0 100%/300% 300%;margin-left:-6px}
 #sa-account .sa-menu{color:var(--ink);font:700 16px var(--text)}
 #sa-account .sa-menu :is(button,a),body .sa-card,body .sa-card :is(h2,input,.sa-btn){font-family:var(--text)}
 body .sa-card{max-height:94dvh;overflow:auto}
@@ -113,7 +113,7 @@ body .sa-card{max-height:94dvh;overflow:auto}
 .loading{display:grid;gap:24px;margin:auto;background:#0a102ff2;padding:30px;font-size:20px;text-align:center}
 /* Portrait uses the tall painting. The menu sits below the engine plume. */
 @media(max-aspect-ratio: 1/1){
-  .home-mode::before{background-image:url(/far-out-deck/Art/pier/portrait.webp);background-position:50% 42%;background-size:100% 100%}
+  .home-mode::before{background-image:url(/far-out-deck/view/portrait.webp);background-position:50% 42%;background-size:100% 100%}
   .home-mode::after{background:linear-gradient(transparent 44%,#07092662 70%,#080d2955)}
   #app{min-height:max(100svh,560px);display:grid;place-items:stretch center;padding:0}
   .select{--size:min(93vw,51svh,520px);width:max(min(94vw,320px),var(--size));margin:0;align-content:start;position:static}
@@ -164,6 +164,28 @@ body .sa-card{max-height:94dvh;overflow:auto}
   .site #sa-account .sa-av{width:20px;height:20px}
   .extras .flat{font-size:13px}
 }
+/* Third berth uses the navy key on the original atlas. */
+.site{justify-content:flex-end}
+.choice.rotor{text-decoration:none;color:var(--sun)}
+.choice.rotor:before{background-position-y:91.4%}
+.choice.rotor img{width:17cqw;height:auto;flex:none;margin-inline:-2cqw;filter:drop-shadow(0 2px 0 #070724)}
+.choice.rotor strong{color:var(--paper);text-shadow:0 .32cqw #080d27}
+.choice.rotor .choiceText>span{color:#d1e3ff}
+@media(max-aspect-ratio:1/1){
+  .choice.rotor img{width:19cqw}
+  .choice{height:clamp(52px,7.8svh,18.4cqw)}
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:720px){
+  .select{--size:clamp(280px,min(45vw,63svh),430px)}
+  #app{padding:24px 0 48px}
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:445px){
+  #app{padding:8px 0 42px}
+  .select{--size:clamp(250px,72svh,300px)}
+  .logo{width:83%}
+  .choice{height:max(43px,16.5cqw)}
+  .choiceText>span{font-size:11px}
+}
 body .choice[aria-busy=true]{animation:ready .8s infinite alternate}
 @keyframes ready{to{filter:brightness(1.25)}}
 
@@ -175,7 +197,7 @@ body .choice[aria-busy=true]{animation:ready .8s infinite alternate}
 .key.primary:before{background-position-y:9.75%}
 .key[aria-pressed=true]:before{background-position-y:50.25%}
 .key:disabled{opacity:.72}
-.trim{background:transparent;color:var(--paper);border:solid transparent;border-width:24px 52px;border-image:url(/far-out-deck/Art/pier/radio.webp) 52 115 fill / 24px 52px stretch;filter:drop-shadow(0 6px 0 #05071b77)}
+.trim{background:transparent;color:var(--paper);border:solid transparent;border-width:24px 52px;border-image:url(/far-out-deck/view/radio.webp) 52 115 fill / 24px 52px stretch;filter:drop-shadow(0 6px 0 #05071b77)}
 dialog.trim,#summary.trim{width:min(640px,94vw);padding:0;border-width:24px;max-height:90dvh;overflow:visible}
 dialog.trim{margin:auto}
 dialog::backdrop{background:#040720ad;backdrop-filter:blur(5px)}
@@ -215,6 +237,9 @@ dialog p{color:#d6def7;line-height:1.5}
 .bav{display:grid;place-items:center;width:28px;height:28px;background:#394574;object-fit:cover;border-radius:50%}
 .note,.empty{margin:18px 0 4px;text-align:center;color:var(--faded);font-size:15px}
 #connect{color:var(--ice);text-decoration:underline}
+.flight-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.3em 1.5em;margin:.6em auto;text-align:center}
+.flight-links a{display:inline-block;padding:.28em .1em;font-size:15px;text-decoration-thickness:1px}
+.flight-links a:is(:hover,:focus-visible){color:var(--sun)}
 .map.trim{width:min(840px,95vw)}
 .map figure{position:relative;overflow:hidden;background:#11142b}
 #landscape{width:100%;display:block;object-fit:cover;aspect-ratio:16/9;max-height:52dvh}
@@ -261,11 +286,11 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
 #view{position:relative;overflow:hidden;container-type:size;isolation:isolate;--edge:clamp(14px,1.7vw,32px)}
 #deck{position:absolute;inset:0;background:#070e24;overflow:hidden;z-index:-2}
 #deck::before{content:"";position:absolute;inset:-27px;background:var(--sky) center/cover;filter:blur(19px) brightness(.43)}
-#deck .fit{position:absolute;width:max(100cqw,calc(var(--ar,1.7769)*100cqh));aspect-ratio:var(--ar,1.7769);background:var(--sky) center/cover;top:50%;left:50%;translate:-50% -50%}
+#deck .fit{position:absolute;width:max(100cqw,calc(100cqh * var(--frame-ratio,1.7768331562)));aspect-ratio:var(--frame-ratio,1.7768331562);background:var(--sky) center/cover;top:50%;left:50%;translate:-50% -50%}
 #deck .fit>div{opacity:0;transition:opacity .25s}
 #deck.loaded .fit>div{opacity:1}
 #deck.nomap .fit>div{display:none}
-#deck.fitted .fit{width:min(100cqw,calc(var(--ar,1.7769)*100cqh));box-shadow:0 0 26px #08082288}
+#deck.fitted .fit{width:min(100cqw,calc(100cqh * var(--frame-ratio,1.7768331562)));box-shadow:0 0 26px #08082288}
 #view:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#02062091,transparent min(29%,165px));pointer-events:none}
 .hdr{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;position:absolute;inset:var(--edge) var(--edge) auto}
 .hdr nav{display:flex;gap:8px;justify-self:end}
@@ -331,8 +356,12 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
 #summary .row{position:sticky;bottom:0;background:#040421;padding:10px 0 2px;box-shadow:0 -9px 12px #040421e6}
 #recall{position:absolute;bottom:4%;left:50%;translate:-50% 0;min-width:178px;z-index:2}
 #hud.review .hdr,#hud.review #track,#hud.review #seclabel{display:none}
-#summary .scene button{position:absolute;right:8px;bottom:8px;font-size:14px;background:#070b23dd;border:1px solid #9ab0dc;padding:6px 10px;border-radius:4px}
-#summary .scene button:hover{color:var(--ice)}
+#summary .scene :is(button,.explore-after){position:absolute;right:8px;bottom:8px;font-size:14px;background:#070b23dd;border:1px solid #9ab0dc;padding:6px 10px;border-radius:4px}
+#summary .scene .explore-after{left:8px;right:auto;display:inline-flex;align-items:center;gap:7px;color:var(--paper);text-decoration:none}
+#summary .scene .explore-after img{width:38px;height:auto}
+#summary .scene :is(button,.explore-after):hover{color:var(--ice)}
+@media(max-width:490px){#summary .scene .item{width:17vw}#summary .scene .explore-after{gap:4px;left:4px}#summary .scene .explore-after img{width:28px}#summary .scene :is(button,.explore-after){font-size:13px;padding:7px}}
+@media(max-width:368px){#summary .scene .explore-after img{display:none}}
 #hud:has(#summary:not([hidden])) .hdr,#hud:has(#summary:not([hidden])) #seclabel,#hud:has(#summary:not([hidden])) #track{display:none}
 #hud:has(#summary:not([hidden])) #view:before{background:#08091d85}
 #summary h2{font:clamp(12px,1.35vw,18px)/1.45 var(--pixel);color:var(--ice);margin:4px auto 8px}
@@ -501,7 +530,15 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="/account.js"></script>
-<script>
+<script type="module">
+import {flight as startFlight, names} from '/far-out-deck/Engine/pulse.mjs';
+import {pioneer} from '/far-out-deck/Engine/atmosphere.mjs';
+// Rarity flames: the Pioneer's exhaust matches your last answer (Common -> Stellar).
+const FLAME_FILES=['0-common','1-uncommon','2-rare','3-very-rare','4-ultra-rare','5-stellar'];
+const img=src=>{const i=new Image();i.decoding='async';i.src=src;return i};
+const HULL=img('/far-out-deck/Art/Pioneer.png'),FLAMES=FLAME_FILES.map(n=>img('/far-out-deck/Art/FO-F03-'+n+'.png'));
+let flameTier=0;
+const rarityShip=(c,s)=>{const jet=FLAMES[flameTier]&&FLAMES[flameTier].complete&&FLAMES[flameTier].naturalWidth?FLAMES[flameTier]:FLAMES[0];if(!HULL.complete||!HULL.naturalWidth||!jet.complete||!jet.naturalWidth)return;pioneer(c,s,HULL,jet)};
 {
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -517,11 +554,12 @@ const api=(path,body)=>window.SA?SA.api(path,body):fetch(path,{method:body?'POST
 const catName=c=>{c=String(c||'');const m={'People & Entertainment':'PEOPLE','Country / Geography / Places':'PLACES','Food & Drink':'FOOD & DRINK','Sports & Games':'SPORTS','Objects, Tools & Materials':'STUFF','Animals & Nature':'NATURE','Brands / Companies / Apps':'BRANDS','Work, Money & Society':'SOCIETY','Science, Space & Tech':'SCIENCE','Words, Language & Numbers':'WORDS','Body, Health & Medicine':'BODY','Classics':'CLASSIC','Other / Abstract':'WILDCARD','Music':'MUSIC','Video games':'GAMES','Sports':'SPORTS'};return m[c]||c.split(/[\/,]/)[0].trim().toUpperCase()||'FAR OUT'};
 let status=null,G=null;
 
-/* ---------- the map: Far Out Tall World (one continuous column, /far-out-deck/World/) ---------- */
+/* Animated Flight Deck */
 // The quiz owns the score; the map just flies to the zone that score has reached. h = points shown on the HUD,
 // counted up smoothly during each boost (1 point = 1,000 km).
 let h=0,t=0,last=0,flight=null,mode='home',sector=0,sound=false,ac=null;
-const ZONES=['Dawn Pier','Cloud Sea','High Blue','Relay Nine','Earthrise','The Tether','Red Limb','The Quarry','The Crossing','The Caldera','Drift Gardens','The Sleeper','Last Light'];
+// The score still reaches Last Light at 700. Only Explore supplies a different aircraft.
+const ZONES=names.slice(1,14);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ping(n){if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}
 function setSoundIcon(){
@@ -545,7 +583,7 @@ function fitScene(fitted){
   $('#fitView').title=action;
   $('#fitView').setAttribute('aria-label',action);
 }
-fitScene(ls.get('fo-fit',false));
+fitScene(ls.get('fo-fit',matchMedia('(min-aspect-ratio:1/1)').matches));
 $('#fitView').onclick=()=>{
   const fitted=!$('#deck').classList.contains('fitted');
   fitScene(fitted);ls.set('fo-fit',fitted);
@@ -560,38 +598,57 @@ function resizeFlight(){
 window.visualViewport?.addEventListener('resize',resizeFlight);
 window.visualViewport?.addEventListener('scroll',resizeFlight);
 resizeFlight();
-// Points -> height. 350 points is halfway up the world and 700 reaches the top of Last Light.
-// Lower scores get an extra push so normal answers still move you along. The zone is wherever the camera's centre is.
-function climb(pts){const x=Math.max(0,Math.min(1,pts/700));return x<.5?.5*Math.pow(2*x,.72):x}
-function zoneFor(pts){return Math.max(1,Math.min(13,1+Math.floor((climb(pts)*34131+470)/2688)))}
-let deck=null,deckLib=null,deckZone=1;
-async function openDeck(){
+// Keep the same scoring curve as the original Flight Deck.
+function zpos(pts){
+  const x=Math.max(0,Math.min(1,pts/700));
+  return (x<.5?.5*Math.pow(2*x,.72):x)*12;
+}
+function zoneFor(pts){return Math.min(13,Math.floor(zpos(pts)+1e-9)+1)}
+let deck=null,deckZone=1,ready=false;
+function closeDeck(){
+  ready=false;
+  if(deck){deck.dispose();deck=null}
+  const box=$('#deck');box.innerHTML='';box.classList.remove('loaded','nomap');
+}
+function openDeck(zone,opts={}){
   closeDeck();
-  const box=$('#deck');box.hidden=false;const fit=document.createElement('div');fit.className='fit';box.append(fit);
-  deckZone=1;setSector(1,true);
+  const box=$('#deck'),fit=document.createElement('div');
+  box.hidden=false;fit.className='fit';box.append(fit);
+  deckZone=zone;setSector(zone,true);
+  function fail(){
+    if(box.classList.contains('nomap'))return;
+    ready=false;
+    box.classList.add('nomap');
+    setSector(zoneFor(h),true);
+    toast('The animated map couldn’t load. Your quiz is still running.');
+  }
   try{
-    deckLib=deckLib||await import('/far-out-deck/World/world.mjs');
-    if(!fit.isConnected)return;
-    const v=deckLib.flight(fit,{frame:box,onEvent(e){if(e.type==='enter'&&e.zone){deckZone=e.zone;setSector(e.zone)}if(e.type==='error')fallback()}});
+    const v=startFlight(fit,{
+      zone,paintShip:rarityShip,keyboard:false,durationScale:.54,adaptive:true,cacheMiB:56,win:!!opts.win,
+      onEvent(e){
+        if(e.type==='enter'&&e.zone)setSector(e.zone);
+        if(e.type==='error')fail();
+      }
+    });
     deck=v;
-    v.setPoints(h);
-    if(G?.last)v.fire(G.last.pts?G.last.tier:-1);
-    await v.ready;
-    if(deck!==v||!fit.isConnected)return;
-    box.classList.add('loaded');
     if(sound)v.sound(true).catch(()=>{});
-  }catch(e){if(e&&e.name!=='AbortError'){console.warn('Far Out map failed',e);if(fit.isConnected)fallback()}}
+    v.ready.then(()=>{
+      if(deck!==v)return;
+      ready=true;
+      box.classList.add('loaded');
+      deckTrack();
+    }).catch(e=>{if(deck===v&&e.name!=='AbortError')fail()});
+  }catch(e){fail()}
 }
-function fallback(){
-  $('#deck').classList.add('nomap');
-  setSector(zoneFor(h),true);
-}
-function closeDeck(){if(deck){try{deck.dispose()}catch(e){}deck=null}const b=$('#deck');b.innerHTML='';b.classList.remove('nomap','loaded')}
-// The camera glides with the HUD's points as they count up, so you can stop anywhere, even between zones.
 function deckTrack(){
   if(mode==='home')return;
-  if($('#deck').classList.contains('nomap')){setSector(zoneFor(h));return}
-  if(deck)deck.setPoints(h);
+  const z=zoneFor(h);
+  if($('#deck').classList.contains('nomap')){setSector(z);return}
+  if(!deck||!ready)return;
+  if(h>0)deck.lift?.(true);
+  if(z!==deckZone){deckZone=z;deck.go(z)}
+  const frac=z===13?1:zpos(h)-(z-1);
+  deck.steer(0,deck.zone<z?-.90:.10-.91*frac);
 }
 function setSector(z,quiet){
   if(sector===z)return;sector=z;
@@ -625,7 +682,7 @@ sound=ls.get('fo-sound',false);setSoundIcon();
 document.addEventListener('pointerdown',()=>{if(sound&&!ac)try{ac=new AudioContext()}catch(e){}},{once:true});
 
 /* ---------- Launch screen ---------- */
-const ART='/far-out-deck/Art/pier/';
+const ART='/far-out-deck/view/';
 const sprite=name=>'<i aria-hidden="true" class="item '+name+'"></i>';
 const pad=n=>String(n).padStart(2,'0');
 const menu=$('#folio');
@@ -635,7 +692,7 @@ const levels=ZONES.map((_,i)=>{
   while(n<700 && zoneFor(n)<i+1)n+=5;
   return n;
 });
-const sectorArt=n=>ART+'z'+n+'.webp';
+const sectorArt=n=>'/far-out-deck/view/skies/'+pad(n)+'.jpg';
 function popup(kind,icon,title,content){
   menu.className='trim '+kind;
   menu.innerHTML=`<header class="folioBar"><h2 id="folioTitle">${sprite(icon)}${title}</h2><button autofocus class="metal close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="3"/></svg></button></header>
@@ -651,7 +708,7 @@ menu.onclick=e=>{
 function flightMap(){
   popup('map','satellite','Flight map',`
     <figure><img id="landscape" alt=""><figcaption aria-live="polite"><small id="zno"></small><strong id="ztitle"></strong><span id="need"></span></figcaption></figure>
-    <div class="mapNav"><button class="metal" id="prev" aria-label="Previous sector">◀</button>
+    <div class="flight-links"><a href="/far-out/explore" id="flyHere">Explore by helicopter</a></div><div class="mapNav"><button class="metal" id="prev" aria-label="Previous sector">◀</button>
       <div id="route" aria-label="Choose a sector">${ZONES.map((s,i)=>`<button title="${s}" aria-label="${s}">${pad(i+1)}</button>`).join('')}</div>
     <button class="metal" id="more" aria-label="Next sector">▶</button></div>`);
   const nodes=Array.from(document.querySelectorAll('#route button'));
@@ -659,7 +716,8 @@ function flightMap(){
   function show(i){
     index=(i+13)%13;
     $('#landscape').src=sectorArt(index+1);
-    $('#zno').textContent='Sector '+pad(index+1)+' / 13';
+    $('#flyHere').href='/far-out/explore?zone='+(index+1);
+    $('#zno').textContent='Quiz sector '+pad(index+1)+' / 13';
     $('#ztitle').textContent=ZONES[index];
     $('#need').textContent=index?levels[index]+' pts':'Launch site';
     nodes.forEach((n,j)=>n.setAttribute('aria-pressed',String(j===index)));
@@ -701,6 +759,7 @@ function rankings(me,best,played){
     ${friends?'<div class="row tabs"><button class="key" data-b="all">Everyone</button><button class="key" data-b="friends">Friends</button></div>':''}
     <div class="boards"></div>
     ${!status.accounts?'<p class="note">Scores are saved on this device.</p>':!me?'<p class="note"><button id="connect">Log in</button> to save your scores on the leaderboards.</p>':!friends?'<p class="note"><a href="/profile#friends">Add friends</a> to compare scores.</p>':''}`);
+  if($('#connect'))$('#connect').onclick=()=>{menu.close();window.SA?.login()};
   function show(view){
     const f=view==='friends';
     const today=status.accounts?f?status.friendsDaily:status.dailyBoard:played?[{score:played.score,name:'You',me:true}]:[];
@@ -709,7 +768,6 @@ function rankings(me,best,played){
     $('.boards').innerHTML=`<section><h3>${sprite('calendar')}Daily <span>Today</span></h3>${board(today,'score')}</section><section><h3>${sprite('planet')}Unlimited <span>All time</span></h3>${board(all,'best')}</section>`;
   }
   menu.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ls.set('fo-boards',b.dataset.b);show(b.dataset.b)});
-  if($('#connect'))$('#connect').onclick=()=>{menu.close();window.SA?.login()};
   show(friends&&ls.get('fo-boards','all')==='friends'?'friends':'all');
 }
 function localStreak(day){
@@ -754,6 +812,10 @@ async function home(){
         <button class="choice aqua" id="unl">
           ${sprite('planet')}<span class="choiceText"><strong>Unlimited</strong><span>Play anytime · Best ${num(best)} pts</span></span><i class="play" aria-hidden="true"></i>
         </button>
+        <a id="explore" class="choice rotor" href="/far-out/explore">
+          <img alt="" width="460" height="214" src="/far-out-deck/gallery/kestrel.webp">
+          <span class="choiceText"><strong>Explore</strong><span>Fly the helicopter · No timer</span></span><i class="play" aria-hidden="true"></i>
+        </a>
         <nav class="extras" aria-label="Game information">
           <button id="scores" class="flat">${sprite('cup')}${status.accounts?'Leaderboards':'Your scores'}</button>
           <button id="help" class="flat">${sprite('book')}How to play</button>
@@ -791,7 +853,7 @@ async function start(m){
   document.body.classList.remove('home-mode');document.body.classList.add('flying');
   markSeen(r.prompt);
   G={run:r.run,mode:m,i:0,score:0,total:r.total,seconds:r.seconds,prompt:r.prompt,hint:r.hint||'',cat:r.cat||'',busy:false,scores:[],ready:true};
-  h=0;lastAltitude=-1;flight=null;sector=0;openDeck();
+  h=0;lastAltitude=-1;flight=null;sector=0;flameTier=0;openDeck(1);
   $('#hud').hidden=false;$('#summary').hidden=true;$('#lift').hidden=true;
   $('#points').textContent='0';
   ask();
@@ -846,11 +908,12 @@ async function send(timeout,passed){
   $('#dock').hidden=true;
   G.last={pts,tier:r.tier,matched:r.matched,typed:answer,passed:!!passed,reason:r.reason};
   const after=()=>result(r);
-  if(deck)deck.fire(pts?r.tier:-1);
+  flameTier=pts&&r.tier>=0?Math.min(5,r.tier):0;
+  if(pts&&ready&&deck&&deck.zone<zoneFor(G.score))deck.predict(deck.zone+1,.5);
   if(pts){
     $('#lift').hidden=false;$('#lift').textContent='+'+pts+' PTS   ↑   '+num(pts*1000)+' KM';
     ping(490);
-    flight={from:h,to:G.score,at:t,duration:reduce?.3:1.2+pts*.025,done:after};
+    flight={from:h,to:G.score,at:t,duration:reduce?.3:1.45+pts*.028,done:after};
   }else{ping(190);after()}
   $('#points').textContent=num(G.score);
 }
@@ -888,13 +951,15 @@ function finish(s){
   const share=`Far Out ${s.mode==='daily'?'Daily '+(status&&status.day||''):'Unlimited'}: ${s.score} pts 🚀 ${s.results.map(r=>['⬜','🟦','🟩','🟩','🟨','⭐'][r.tier]||'✖️').join('')}`;
   const saveNote=!status||!status.accounts?'':s.saved?(s.mode==='daily'?'Saved to today\'s leaderboard!':'New high score saved to your account!'):s.already?'You already have a Daily score today.':me?'':'Log in to save scores and get on the leaderboard.';
   const zEnd=zoneFor(s.score);
+  if(s.score>=700)openDeck(13,{win:true});
   $('#dock').hidden=true;$('#lift').hidden=true;
   const S=$('#summary');S.hidden=false;
   S.style.setProperty('--final','url("'+sectorArt(zEnd)+'")');
-  S.innerHTML=`<div class="scene">${sprite(isBest?'cup':'ship')}<button id="watch">View sky</button></div><span class="kicker">${s.mode==='daily'?'DAILY':'UNLIMITED'} · FLIGHT COMPLETE</span>
+  S.innerHTML=`<div class="scene">${sprite(isBest?'cup':'ship')}<a href="/far-out/explore?zone=${zEnd}" class="explore-after" aria-label="Explore by helicopter"><img src="/far-out-deck/gallery/kestrel.webp" alt="" width="460" height="214">Explore</a><button id="watch">View sky</button></div><span class="kicker">${s.mode==='daily'?'DAILY':'UNLIMITED'} · FLIGHT COMPLETE</span>
     <h2>${isBest?'NEW BEST! ':''}REACHED ${esc(ZONES[zEnd-1].toUpperCase())}</h2>
     <div class="total">${num(s.score*1000)} KM</div>
     <p class="sub">${s.score} points · ${s.results.filter(r=>r.tier>=0).length} of ${s.results.length} answered</p>
+    
     <table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span style="color:#8aa0b8">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span style="color:${TCOL[r.tier]}">${TIERS[r.tier].toUpperCase()}</span> +${r.pts}`:'<span style="color:#fa7386">+0</span>'}</td></tr>`).join('')}</tbody></table>
     ${saveNote?`<p class="note">${saveNote}</p>`:''}
     ${(s.unlocked||[]).length?`<div class="unl">${s.unlocked.map(a=>`<div><span>${esc(a.icon)}</span><b>Unlocked ${esc(a.name)}</b><small>${esc(a.desc)}</small></div>`).join('')}</div>`:''}

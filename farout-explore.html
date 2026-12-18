@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Far Out · Explore by Helicopter · Squad Arcade</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#08112b">
+<link rel="icon" href="/far-out-deck/gallery/kestrel.png">
+<link rel="stylesheet" href="/far-out-deck/gallery/flight.css">
+</head>
+<body>
+<main id="deck">
+ <div id="screen"><div id="sky"></div></div>
+ <div id="steer" role="img" aria-label="Fly the Kestrel through all thirteen stages of Far Out. Use the arrow keys, WASD or hold and drag to steer."></div>
+ <div id="glass">
+  <header>
+   <button id="where" class="bezel" title="Open flight map (M)">
+    <img id="medal" src="/far-out-deck/ui/results/medal-z01.png" alt="">
+    <span><small id="zoneNo">ZONE 01</small><b id="zoneName">Dawn Pier</b></span>
+    <i></i><span class="gauge"><small>ALT</small><strong id="meter">136 m</strong></span>
+   </button>
+   <nav>
+    <button class="bezel" id="map" aria-label="Flight map" title="Flight map (M)"><i class="ic" style="--i:4"></i><b>Map</b></button>
+    <button class="bezel square" id="audio" aria-pressed="false" aria-label="Sound" title="Sound (V)"><i class="ic" style="--i:1"></i></button>
+    <button class="bezel square" id="pause" title="Flight controls (P)" aria-label="Pause and flight controls"><i class="pause"></i></button>
+   </nav>
+  </header>
+  
+  <div id="hint"><span class="desktop"><kbd>WASD</kbd> or <kbd>↑ ← ↓ →</kbd> Fly &nbsp; <kbd>Shift</kbd> Boost &nbsp; <kbd>Space</kbd> Cruise</span><span class="mobile">Hold and drag anywhere to fly</span></div>
+  <footer>
+   <button id="tracker" class="bezel" title="Field journal and map">
+    <span class="compass"><i id="needle"></i></span>
+    <span><small id="record">FIELD NOTES</small><b id="find">First delivery</b></span>
+   </button>
+   <div class="tools">
+    <button id="lamp" class="bezel square" aria-pressed="false" aria-label="Searchlight" title="Searchlight (L)">
+     <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M3 11h4V8h9v12H7v-3H3zM18 7h3V4h4v3h-3v3h-4zm1 6h7v3h-7zm0 6h3v2h3v3h-4v-2h-2z"/></svg>
+    </button>
+    <button id="boost" aria-label="Hold to boost" aria-pressed="false" title="Hold to boost (Shift)">BOOST</button>
+   </div>
+  </footer>
+  <div id="status" role="status"></div>
+ </div>
+ <div id="stick"><span></span></div>
+ <section id="loading"><img src="/far-out-deck/gallery/kestrel.png" alt=""><span>Starting rotors…</span></section>
+</main>
+<dialog id="log">
+ <div class="bookhead"><div><small id="count">0 / 13 LANDMARKS</small><h2>Flight map</h2></div><button data-close aria-label="Close map">×</button></div>
+ <p>Choose a stage to fly there. Follow the compass to log a field note.</p>
+ <div id="routes"></div>
+</dialog>
+<dialog id="settings">
+ <div class="bookhead"><div><small>FAR OUT</small><h2>Flight paused</h2></div><button data-close aria-label="Close flight controls">×</button></div>
+ <p>Steer with WASD, the arrow keys or a drag. Let go to hover. Fly through the top or bottom of the sky to change stages. Hold Shift or Boost for speed. Descend onto the deck at Dawn Pier to land.</p>
+ <div id="commands">
+  <button id="tour">Cruise to Last Light <kbd>Space</kbd></button>
+  <button id="goMap">Flight map <kbd>M</kbd></button>
+  <button id="hide">Hide instruments <kbd>H</kbd></button>
+  <button id="zoom">Close view <kbd>Z</kbd></button>
+  <button id="restart">Return to Dawn Pier <kbd>R</kbd></button>
+  <button id="summon">Call a visitor</button>
+  <a id="quiz" href="/far-out">Play questions</a>
+  <a id="home" href="/">Squad Arcade</a>
+ </div>
+ <p class="fine">Tap the sky or press H to restore hidden instruments. L toggles the searchlight. V toggles sound.</p>
+ <button data-close class="primary">Resume flight</button>
+</dialog>
+<script src="/far-out-deck/gallery/rotors.js"></script>
+<script type="module" src="/far-out-deck/gallery/pilot.mjs"></script>
+</body>
+</html>

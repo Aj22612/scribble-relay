@@ -8,13 +8,14 @@ const path = require('path');
 const PORT = process.env.PORT || 3000;
 // Far Out maintenance switch. true = players see the maintenance page and can't start runs;
 // admins can still play at /far-out-preview. Set to false to reopen.
-const FAR_OUT_MAINTENANCE = true;
+const FAR_OUT_MAINTENANCE = false;
 // Pages live right next to this file. To add a game: put its .html file here and add a line below.
 const PAGES = {
   '/': ['hub.html'],
   '/scribble-relay': ['scribble.html'],
   '/far-out': FAR_OUT_MAINTENANCE ? ['farout-maint.html'] : ['farout.html'],
   '/far-out-preview': ['farout.html'],
+  '/far-out/explore': ['farout-explore.html'],
   '/joke-jam': ['jokejam.html'],
   '/scam-hammer': ['scamhammer.html'],
   '/privacy': ['privacy.html'],
@@ -44,11 +45,11 @@ for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+j
   if (fs.existsSync(path.join(__dirname, f))) PWA['/' + f] = { type, cache, body: fs.readFileSync(path.join(__dirname, f)) };
 const DECK_DIR = path.join(__dirname, 'far-out-deck');
 const DECK_TYPES = { '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.webp': 'image/webp', '.png': 'image/png', '.mjs': 'text/javascript; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8' };
 function serveDeck(req, res, pathname) {
   let rel; try { rel = decodeURIComponent(pathname.slice('/far-out-deck/'.length)); } catch (e) { res.writeHead(400); return res.end(); }
   const file = path.join(DECK_DIR, rel), type = DECK_TYPES[path.extname(file).toLowerCase()];
-  if (!type || !file.startsWith(DECK_DIR + path.sep) || !/^(World|Art)[\\/]/.test(rel)) { res.writeHead(404); return res.end('Not found'); }
+  if (!type || !file.startsWith(DECK_DIR + path.sep) || !/^(Engine|Above|Game|Art|view|ui|gallery)[\\/]/.test(rel)) { res.writeHead(404); return res.end('Not found'); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
     const tag = '"' + st.size.toString(36) + '-' + st.mtimeMs.toString(36) + '"';
