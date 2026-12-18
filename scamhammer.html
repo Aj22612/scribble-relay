@@ -145,6 +145,39 @@ body.tv .stage{border:0;border-radius:0;box-shadow:none}
 .pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}
 .pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;box-shadow:none;border:2px solid var(--ink)}
 .pal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.1)}
+/* color wheel */
+.wheelbtn{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #16205e33!important;background:radial-gradient(circle,var(--cur,#fff) 0 28%,transparent 30%),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)!important;cursor:pointer}
+.wheelbtn[aria-pressed=true]{outline:3px solid var(--sr-navy,#16205e);outline-offset:2px}
+@media(max-width:700px){.wheelbtn{width:40px!important;height:40px!important;min-height:40px!important}}
+.cpov{position:fixed;inset:0;background:rgba(10,14,40,.45);display:grid;place-items:center;z-index:9999}
+.cp{background:#1e2030;color:#fff;border-radius:14px;padding:0 0 14px;width:min(340px,94vw);box-shadow:0 18px 50px #0008;font-family:inherit}
+.cphead{background:#15161f;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:800;font-size:20px}
+.cpbody{display:flex;gap:18px;justify-content:center;align-items:center;padding:14px}
+.cpwheel{width:220px;height:220px;max-width:62vw;max-height:62vw;touch-action:none;cursor:crosshair}
+.cpbar{width:24px;height:200px;touch-action:none;cursor:ns-resize}
+.cprow{display:flex;align-items:center;gap:10px;padding:0 14px}
+.cpprev{width:38px;height:38px;border-radius:10px;flex:none;border:2px solid #fff3}
+.cp button{background:#2a2d40!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:36px!important;padding:4px 12px!important;font:800 18px/1 inherit!important;box-shadow:none!important;cursor:pointer}
+.cp button:hover{background:#3a3e58!important}
+.cphex{flex:1;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:8px;padding:8px 10px;font:700 15px ui-monospace,monospace;text-align:center}
+.cpnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin:12px 14px 0;padding:10px;background:#15161f;border-radius:10px}
+.cpnums label{display:flex;align-items:center;gap:6px;font-weight:800}
+.cpnums input{width:100%;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:7px;padding:6px;text-align:center;font:700 14px inherit}
+.cprow2{display:flex;gap:8px;margin:12px 14px 0}.cprow2 button{flex:1;font-size:14px!important}
+.cpwheel,.cpbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
+.cphint{margin:6px 14px 0;font-size:12px;opacity:.7}
+.wheelbtn{border:3px solid var(--ink)!important;box-shadow:none!important}
+.intel{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;margin:10px 0}
+.intel b.k{font:800 14px Poppins,sans-serif;letter-spacing:.04em}
+.intel ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.intel li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:15px;padding:5px 8px;border-radius:9px;background:#f5efdd}
+.intel li.up{background:var(--gold);outline:2px solid var(--ink)}
+.intel li.done{opacity:.6}
+.intel .t{font-weight:800}.intel .v{white-space:nowrap;font:800 13px Poppins,sans-serif}
+.intel .hi{color:#14805e}.intel .lo{color:#b23a2b}
+.screwbox{margin:8px 0;text-align:center}
+.screwlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.reveal-v{text-align:center;font:800 18px Poppins,sans-serif;margin:6px 0}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
 .tools button{min-height:40px;font-size:14px;padding:4px;box-shadow:0 2px var(--ink)}
 .tools button[aria-pressed=true]{background:var(--gold)}
@@ -215,7 +248,7 @@ function home(msg){
         <label for="wc">Room code</label><input id="wc" maxlength="4" autocomplete="off" placeholder="e.g. GAVL" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
         <p style="margin:12px 0 0"><button class="dark big" id="watch" style="width:100%">Watch on this screen</button></p><p class="err" id="werr"></p></section>
     </div>
-    <p class="how"><b>How it works:</b> everyone draws two secret titles, and each title has a hidden value from $0 to about $5,000. Ritz auctions the paintings one at a time. Some players get a private tip before each sale. Bid on your phone (never on your own art), or borrow $1,000 and repay $1,500 at the end. <b>Score = cash + true value of art you own − loans.</b></p>`;
+    <p class="how"><b>How it works:</b> everyone draws two secret titles. One is secretly worth a lot ($3,000–5,000), one is worth very little, and nobody knows which, not even the artist. Everyone gets a secret list of 3 titles to watch for, plus a different tip before each sale. Bids start at $400 and go up $100 or $200. Artists earn half of what their painting sells for. Halfway through, everyone gets one <b>screw</b> to force another player to bid. Borrow $1,000 and repay $1,500 at the end. <b>Score = cash + true value of art you own − loans.</b></p>`;
   $$('#avs button').forEach(b=>b.onclick=()=>{em=b.dataset.e;ls.set('sh-emoji',em);$$('#avs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const go=async(body,errEl)=>{
     errEl.textContent='';
@@ -331,12 +364,13 @@ function stageView(){
     h+=ritz(sold?'hammer-down':'host');
     let label='HIGH BID',price=$m(L.high),sub=L.leader?`${esc(L.leader)} is leading`:`No bids yet · by ${esc(L.artist)}`;
     if(L.stage==='intro'){label='UP NEXT';price=$m(0);sub=`A new painting by ${esc(L.artist)}`}
-    if(sold){label='SOLD TO '+esc(String(L.owner).toUpperCase());price=$m(L.price);sub=`${esc(L.artist)} earns ${$m(L.price)}`}
-    if(nos){label='NO SALE';price='$0';sub=`${esc(L.artist)} keeps it`}
+    if(sold){label='SOLD TO '+esc(String(L.owner).toUpperCase());price=$m(L.price);sub=`True value <b>${$m(L.value)}</b> · ${esc(L.owner)} ${L.value>=L.price?'gains':'loses'} ${$m(Math.abs(L.value-L.price))}`}
+    if(nos){label='NO SALE';price='$0';sub=`True value ${$m(L.value)} · nobody gets it`}
     h+=`<div class="st-card ${sold||nos?'sold':''}"><div class="st-label">${label}</div><div class="st-price ${L.bids?'pop':''}">${price}</div><div class="st-sub">${sub}</div></div>`;
     let rib;
     if(L.stage==='bid'&&L.step>=1)rib=`<span>${L.step===1?'Going once…':'Going twice…'}</span><span class="steps"><i class="on"></i><i class="${L.step>=2?'on':''}"></i><i></i></span>`;
     else if(L.stage==='bid')rib=`<span class="q">${L.bids?'“'+esc(S.line)+'”':'Bidding is open! Raise your paddle.'}</span>`;
+    else if(sold||nos)rib=`<span class="q">“${esc(L.title)}”</span>`;
     else rib=`<span class="q">“${esc(S.line)}”</span>`;
     h+=`<div class="st-ribbon">${rib}</div>`;
   }else if(ph==='reveal'&&S.reveal){
@@ -360,7 +394,7 @@ function panelKey(){
   const L=S.lot,w=S.wallet;
   return JSON.stringify([S.phase,S.me.host,S.me.inMatch,S.players.map(p=>p.id+p.name+p.online+p.seated).join(),S.settings,
     S.phase==='draw'?[S.mine&&S.mine.map(m=>m.done),S.ready]:0,
-    L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step],w&&[w.cash,w.loans,w.notes.length],S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
+    L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step,(L.screwTargets||[]).length,L.forcedMe],w&&[w.cash,w.loans,w.notes.length,w.screw,w.screwsGiven],(S.intel||[]).map(i=>[i.up,i.done]),S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
 }
 function panelView(){
   if(S.me.watcher)return;
@@ -396,7 +430,62 @@ function lobbyPanel(el){
 }
 
 /* ---------------- drawing ---------------- */
-const COLORS=['#16172f','#ffffff','#e23b2e','#ff8a1f','#ffd23f','#3cb043','#14805e','#2b7de9','#1d3dff','#8e44ad','#ff6fb5','#8b5a2b','#f2c29b','#9aa0a6'];
+/* ---------- color wheel picker ---------- */
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+const hex2rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
+const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+function openPicker(start,slot,onUse,onPin,onReset){
+  let [H,S,V]=rgb2hsv(...hex2rgb(start)),touched=false; // first click on the wheel brightens a dark starting color
+  const ov=document.createElement('div');ov.className='cpov';
+  ov.innerHTML=`<div class="cp" role="dialog" aria-label="Pick a color">
+    <div class="cphead">Color</div>
+    <div class="cpbody"><canvas class="cpwheel" width="220" height="220"></canvas><canvas class="cpbar" width="24" height="200"></canvas></div>
+    <div class="cprow"><span class="cpprev"></span><button class="cpok" title="Use this color" aria-label="Use this color">✓</button><button class="cpx" title="Cancel" aria-label="Cancel">✕</button><input class="cphex" maxlength="7" aria-label="Hex color"></div>
+    <div class="cpnums">${['R','G','B','H','S','V'].map(k=>`<label>${k}<input data-k="${k}" inputmode="decimal"></label>`).join('')}</div>
+    <div class="cprow2"><button class="cppin">📌 Save to quick colors</button><button class="cpreset">Reset quick colors</button></div>
+    <div class="cphint">📌 replaces the quick color you had selected.</div></div>`;
+  document.body.appendChild(ov);
+  const $q=q=>ov.querySelector(q),wh=$q('.cpwheel'),bar=$q('.cpbar'),wx=wh.getContext('2d'),bx=bar.getContext('2d');
+  // draw the hue/saturation disc once
+  const R=106,img=wx.createImageData(220,220);
+  for(let y=0;y<220;y++)for(let x=0;x<220;x++){const dx=x-110,dy=y-110,d=Math.hypot(dx,dy),k=4*(y*220+x);if(d>R+1)continue;
+    const h=(Math.atan2(-dy,-dx)*180/Math.PI+360)%360,[r,g,b]=hsv2rgb(h,Math.min(1,d/R),1);img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=d>R?Math.round(255*(R+1-d)):255}
+  const disc=document.createElement('canvas');disc.width=disc.height=220;disc.getContext('2d').putImageData(img,0,0);
+  const cur=()=>rgb2hex(hsv2rgb(H,S,V));
+  function paint(skip){
+    wx.clearRect(0,0,220,220);wx.drawImage(disc,0,0);
+    if(V<1){wx.fillStyle=`rgba(0,0,0,${1-V})`;wx.beginPath();wx.arc(110,110,R+1,0,7);wx.fill()}
+    const a=H*Math.PI/180,px=110-Math.cos(a)*S*R,py=110-Math.sin(a)*S*R;
+    wx.lineWidth=2;wx.strokeStyle=V>.5?'#111':'#fff';wx.beginPath();wx.arc(px,py,7,0,7);wx.stroke();
+    const g=bx.createLinearGradient(0,0,0,200);g.addColorStop(0,rgb2hex(hsv2rgb(H,S,1)));g.addColorStop(1,'#000');bx.clearRect(0,0,24,200);bx.fillStyle=g;bx.fillRect(4,0,16,200);
+    const by=Math.round((1-V)*196)+2;bx.fillStyle='#fff';bx.strokeStyle='#111';bx.lineWidth=2;bx.beginPath();bx.roundRect?bx.roundRect(1,by-4,22,8,4):bx.rect(1,by-4,22,8);bx.fill();bx.stroke();
+    const hex=cur(),[r,gg,b]=hex2rgb(hex);$q('.cpprev').style.background=hex;
+    if(skip!=='hex')$q('.cphex').value=hex;
+    const vals={R:r,G:gg,B:b,H:Math.round(H),S:+S.toFixed(2),V:+V.toFixed(2)};
+    ov.querySelectorAll('[data-k]').forEach(i=>{if(i!==skip)i.value=vals[i.dataset.k]});
+  }
+  const drag=(el,fn)=>{el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(e);el.onpointermove=fn};el.onpointerup=el.onpointercancel=()=>{el.onpointermove=null}};
+  drag(wh,e=>{const r=wh.getBoundingClientRect(),x=(e.clientX-r.left)*220/r.width-110,y=(e.clientY-r.top)*220/r.height-110;H=(Math.atan2(-y,-x)*180/Math.PI+360)%360;S=Math.min(1,Math.hypot(x,y)/R);if(!touched&&V<.6)V=1;touched=true;paint()});
+  drag(bar,e=>{const r=bar.getBoundingClientRect();V=Math.max(0,Math.min(1,1-((e.clientY-r.top)*200/r.height-2)/196));paint()});
+  $q('.cphex').oninput=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){[H,S,V]=rgb2hsv(...hex2rgb(v.toLowerCase()));paint('hex')}};
+  ov.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const n=+i.value;if(i.value===''||isNaN(n))return;const k=i.dataset.k;
+    if('RGB'.includes(k)){const c=hex2rgb(cur());c['RGB'.indexOf(k)]=Math.max(0,Math.min(255,n));[H,S,V]=rgb2hsv(...c)}
+    else if(k==='H')H=((n%360)+360)%360;else if(k==='S')S=Math.max(0,Math.min(1,n));else V=Math.max(0,Math.min(1,n));paint(i)});
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!e.target.closest?.('button')){onUse(cur());close()}};
+  document.addEventListener('keydown',esc);
+  ov.onpointerdown=e=>{if(e.target===ov)close()};
+  $q('.cpx').onclick=close;
+  $q('.cpok').onclick=()=>{onUse(cur());close()};
+  $q('.cppin').onclick=()=>{onPin(cur(),slot);close()};
+  $q('.cpreset').onclick=()=>{onReset();close()};
+  paint();
+}
+
+const DEFAULT_COLORS=['#16172f','#ffffff','#e23b2e','#ff8a1f','#ffd23f','#3cb043','#14805e','#2b7de9','#1d3dff','#8e44ad','#ff6fb5','#8b5a2b','#f2c29b','#9aa0a6'];
+let COLORS=(()=>{const c=ls.get('sh-palette',null);return Array.isArray(c)&&c.length===DEFAULT_COLORS.length&&c.every(x=>/^#[0-9a-f]{6}$/i.test(x))?c:DEFAULT_COLORS.slice()})();
+const savePalette=()=>ls.set('sh-palette',COLORS);
 const pad={lot:null,color:'#16172f',size:10,tool:'brush',undo:[],ctx:null,cv:null};
 const nextTask=()=>(S.mine||[]).find(m=>!m.done);
 function drawStatus(){const e=$('#dstat');if(e)e.textContent=`${S.ready||0} of ${S.total||0} artists finished`}
@@ -404,15 +493,17 @@ function drawPanel(el){
   const task=nextTask(),mine=S.mine||[],n=mine.findIndex(m=>m===task)+1;
   if(!task){
     el.innerHTML=`<div class="draw-wrap"><div class="phone g"><p class="who">${esc(S.me.name)} / Drawings done</p><h2>Both paintings are in the vault!</h2>
-      ${mine.map(m=>`<div class="kv"><span>${esc(m.title)}</span><b>${$m(m.value)}</b></div>`).join('')}
-      <p style="text-align:center" id="dstat"></p><p class="small muted" style="text-align:center">These true values are secret. When your painting comes up, talk it up (or down). You can’t bid on your own art, but you earn whatever it sells for.</p></div></div>`;
+      ${mine.map(m=>`<div class="kv"><span>${esc(m.title)}</span><b>✓</b></div>`).join('')}
+      <p style="text-align:center" id="dstat"></p>
+      <p class="small muted" style="text-align:center">One of your paintings is secretly worth a lot and one is worth very little. Nobody knows which, not even you. You can’t bid on your own art, but you earn half of whatever it sells for, so talk it up!</p>
+      ${intelHtml()}</div></div>`;
     drawStatus();pad.lot=null;return;
   }
   pad.lot=task.lot;
   el.innerHTML=`<div class="draw-wrap"><div class="phone"><p class="who">${esc(S.me.name)} / Draw ${n} of ${mine.length}</p><h2>${esc(task.title)}</h2>
-    <p class="small" style="text-align:center;margin:-4px 0 8px">Secret value: <b>${$m(task.value)}</b>. Only you know this. Make it look worth it!</p>
+    <p class="small" style="text-align:center;margin:-4px 0 8px">Draw it so other players can recognize the title. Nobody knows what it’s worth, not even you.</p>
     <div class="pad" id="pad"><canvas id="cv" width="960" height="604" aria-label="Drawing canvas"></canvas></div>
-    <div class="pal" id="pal">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===pad.color}"></button>`).join('')}</div>
+    <div class="pal" id="pal"></div>
     <div class="sizes" id="szs">${[4,10,22].map(s=>`<button data-s="${s}" aria-pressed="${s===pad.size}" aria-label="Pen size ${s}"><i style="width:${Math.max(4,s/1.6)}px;height:${Math.max(4,s/1.6)}px"></i></button>`).join('')}<input type="range" min="1" max="60" value="${pad.size}" id="szr" aria-label="Pen size"></div>
     <div class="tools"><button data-t="brush" aria-pressed="${pad.tool==='brush'}">✏️ Brush</button><button data-t="fill" aria-pressed="${pad.tool==='fill'}">🪣 Fill</button><button data-t="erase" aria-pressed="${pad.tool==='erase'}">🧽 Erase</button><button id="und">↶ Undo</button></div>
     <div class="row" style="justify-content:space-between;margin-top:10px"><button id="clr" class="coral">Clear</button><button class="gold big" id="save">Save drawing</button></div>
@@ -435,7 +526,15 @@ function setupPad(lotId){
   cv.onpointermove=e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}};
   const up=()=>{if(drawing){drawing=false;if(dirty)saveDraft()}};
   cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
-  $$('#pal button').forEach(b=>b.onclick=()=>{pad.color=b.dataset.c;if(pad.tool==='erase')setTool('brush');$$('#pal button').forEach(z=>z.setAttribute('aria-pressed',z===b))});
+  // palette + color wheel (same picker as Scribble Relay; 📌 saves a color into your quick colors)
+  let slot=Math.max(0,COLORS.indexOf(pad.color));
+  const drawPal=()=>{$('#pal').innerHTML=COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${i===slot&&c===pad.color}"></button>`).join('')+
+      `<button class="wheelbtn" id="wheel" aria-label="Pick any color" title="Pick any color" aria-pressed="${!COLORS.includes(pad.color)}" style="${COLORS.includes(pad.color)?'':`--cur:${pad.color}`}"></button>`;
+    $$('#pal [data-c]').forEach(b=>b.onclick=()=>{pad.color=b.dataset.c;slot=+b.dataset.i;if(pad.tool==='erase')setTool('brush');drawPal()});
+    $('#wheel').onclick=()=>openPicker(pad.color,slot,c=>{pad.color=c;if(pad.tool==='erase')setTool('brush');drawPal()},
+      (c,i)=>{COLORS[i]=c;savePalette();pad.color=c;slot=i;if(pad.tool==='erase')setTool('brush');drawPal()},
+      ()=>{COLORS=DEFAULT_COLORS.slice();savePalette();pad.color=COLORS[slot];drawPal()});};
+  drawPal();
   const setSize=s=>{pad.size=s;$('#szr').value=s;$$('#szs button').forEach(z=>z.setAttribute('aria-pressed',+z.dataset.s===s))};
   $$('#szs button').forEach(b=>b.onclick=()=>setSize(+b.dataset.s));$('#szr').oninput=e=>setSize(+e.target.value);
   const setTool=t=>{pad.tool=t;$$('.tools [data-t]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.t===t))};
@@ -476,30 +575,52 @@ function auctionPanel(el){
   const L=S.lot,w=S.wallet;if(!L)return;
   const steps=['Bidding is open','Going once…','Going twice…','Sold'];
   let body='';
-  if(L.artistMe){
-    body=`<h2>This is your painting!</h2><div class="tipcard"><img src="/sh-tip.webp" alt=""><div><b>YOUR SECRET</b><p>“${esc(L.title)}” is really worth <b>${$m(L.value)}</b>.</p></div></div>
-      <p style="text-align:center">You can’t bid on your own art. Talk it up! You earn every dollar it sells for.</p>
-      <p style="text-align:center;font:800 20px Poppins">${L.stage==='bid'?(L.leader?`${esc(L.leader)} bids ${$m(L.high)}`:'No bids yet'):''}</p>`;
-  }else if(L.stage==='intro'){
-    body=`<h2>Lot ${L.n} is coming up…</h2>${tipHtml(L)}<p style="text-align:center">Bidding opens in a moment. Look closely at the painting.</p>`;
-  }else if(L.stage==='bid'){
-    const opts=[S.rules.step,500,1000].map(s=>L.high+s);
-    const cant=opts.filter(a=>a>w.cash);
-    body=`<h2>${L.leader?(L.leaderMe?`You lead at ${$m(L.high)}!`:`${esc(L.leader)} bids ${$m(L.high)}`):'No bids yet'}</h2>${tipHtml(L)}
-      <p style="text-align:center;margin:4px 0;font:800 15px Poppins">${steps[L.step]||''}</p>
-      ${L.leaderMe?`<p style="text-align:center">You’re the high bidder. Hold your nerve…</p>`:`<div class="bids">${opts.map((a,i)=>`<button class="${i?'gold':'mint'}" data-a="${a}" ${a>w.cash?'disabled':''}>${$m(a)}<small>+${$m(a-L.high).slice(1)}</small></button>`).join('')}</div>
-      ${cant.length===3?`<p class="need">You need ${$m(opts[0]-w.cash)} more. Take a loan?</p>`:''}`}`;
-  }else{
-    const sold=L.stage==='sold';
+  if(L.stage==='sold'||L.stage==='nosale'){
+    const sold=L.stage==='sold',d=L.value-L.price;
     body=`<h2>${sold?(L.ownerMe?`You bought it for ${$m(L.price)}!`:`Sold to ${esc(L.owner)} for ${$m(L.price)}`):'No sale!'}</h2>
-      <p style="text-align:center">${sold?(L.ownerMe?'It’s yours. Its true value stays secret until the final reveal.':'The true value stays secret until the end.'):`${esc(L.artist)} keeps the painting.`}</p>`;
+      <p style="text-align:center;margin:0">“${esc(L.title)}”</p>
+      <p class="reveal-v">True value ${$m(L.value)}${sold&&L.ownerMe?` · <span class="${d>=0?'up':'down'}">${d>=0?'You gain':'You lose'} ${$m(Math.abs(d))}</span>`:''}</p>
+      ${L.artistMe&&sold?`<p style="text-align:center">You earned ${$m(L.commission)} commission (half the price).</p>`:''}
+      ${!sold?`<p style="text-align:center">Nobody bid, so nobody gets it.</p>`:''}`;
+  }else if(L.artistMe){
+    body=`<h2>This is your painting!</h2><p style="text-align:center">“${esc(L.title)}”</p>
+      <p style="text-align:center">You can’t bid on your own art, but you earn <b>half</b> of whatever it sells for. Talk it up!</p>
+      <p style="text-align:center;font:800 20px Poppins">${L.stage==='bid'?(L.leader?`${esc(L.leader)} bids ${$m(L.high)}`:'No bids yet'):''}</p>${screwHtml(L,w)}`;
+  }else if(L.stage==='intro'){
+    body=`<h2>Lot ${L.n} is coming up…</h2>${tipHtml(L)}<p style="text-align:center">Bidding opens at ${$m(S.rules.open)} in a moment. Look closely at the painting. Is it on your secret list?</p>`;
+  }else if(L.stage==='bid'){
+    const opts=L.opts||[],cant=opts.filter(a=>a>w.cash);
+    body=`<h2>${L.leader?(L.leaderMe?`You lead at ${$m(L.high)}!`:`${esc(L.leader)} bids ${$m(L.high)}`):`Opening bid ${$m(S.rules.open)}`}</h2>${L.forcedMe?`<p class="need">🔩 You got screwed into this bid!</p>`:''}${tipHtml(L)}
+      <p style="text-align:center;margin:4px 0;font:800 15px Poppins">${steps[L.step]||''}</p>
+      ${L.leaderMe?`<p style="text-align:center">You’re the high bidder. Hold your nerve…</p>`:`<div class="bids">${opts.map((a,i)=>`<button class="${i?'gold':'mint'}" data-a="${a}" ${a>w.cash?'disabled':''}>${$m(a)}<small>${L.high?'+'+$m(a-L.high).slice(1):(i?'+'+$m(a-opts[0]).slice(1):'open')}</small></button>`).join('')}</div>
+      ${cant.length===opts.length&&opts.length?`<p class="need">You need ${$m(opts[0]-w.cash)} more. Take a loan?</p>`:''}`}${screwHtml(L,w)}`;
   }
   el.innerHTML=`<div class="phone y"><p class="who">${esc(S.me.name)} / Lot ${String(L.n).padStart(2,'0')} of ${L.of}</p>${body}
     <div class="cashline"><span>Cash ${$m(w.cash)}</span>${w.loans?`<span style="color:var(--red)">Owe ${$m(w.debt)}</span>`:''}</div>
     <p style="text-align:center;margin:6px 0 0"><button class="mint" id="loan" ${w.loans>=S.rules.maxLoans?'disabled':''}>${w.loans>=S.rules.maxLoans?'No more loans':'View loan'}</button></p>
-    ${notesHtml(w)}</div>`;
+    ${intelHtml()}${notesHtml(w)}</div>`;
   $$('.bids [data-a]').forEach(b=>b.onclick=async()=>{$$('.bids button').forEach(z=>z.disabled=true);const r=await act({t:'bid',amount:+b.dataset.a});if(r.error)toast(r.error);lastPanel='';poll()});
+  const sb=$('#screwbtn');if(sb)sb.onclick=()=>{$('#screwlist').hidden=!$('#screwlist').hidden};
+  $$('#screwlist [data-t]').forEach(b=>b.onclick=async()=>{$$('#screwlist button').forEach(z=>z.disabled=true);const r=await act({t:'screw',target:b.dataset.t});
+    if(r.error)toast(r.error);else if(r.wasted)toast('They couldn’t afford it. Your screw was wasted!');else toast('🔩 Screwed!');lastPanel='';poll()});
   $('#loan').onclick=loanSheet;
+}
+// Screw: unlocked halfway through. Forces another player to make the next bid.
+function screwHtml(L,w){
+  if(L.stage!=='bid')return '';
+  if(!w.screwsGiven)return `<p class="small muted" style="text-align:center">🔩 Screws unlock at lot ${w.screwsAt}.</p>`;
+  if(!w.screw)return '';
+  const t=L.screwTargets||[];
+  if(L.forcedMe)return `<p class="small muted" style="text-align:center">🔩 You can’t screw anyone until someone else bids.</p>`;
+  return `<div class="screwbox"><button class="coral" id="screwbtn" ${t.length?'':'disabled'}>🔩 Use your screw</button><div class="screwlist" id="screwlist" hidden>
+    <p class="small" style="width:100%;margin:0">Force someone to bid ${$m((L.opts||[])[0]||0)}. (Wasted if they can’t afford it. One per game.)</p>
+    ${t.map(p=>`<button data-t="${p.id}">${p.emoji} ${esc(p.name)}</button>`).join('')}</div></div>`;
+}
+// Your secret list: 3 titles by other players, marked valuable or nearly worthless.
+function intelHtml(){
+  const I=S.intel||[];if(!I.length)return '';
+  return `<div class="intel"><b class="k">🕵️ YOUR SECRET LIST</b><ul>${I.map(i=>`<li class="${i.up?'up':i.done?'done':''}"><span class="t">${i.up?'👉 ':''}“${esc(i.title)}”</span><span class="v ${i.high?'hi':'lo'}">${i.high?'💰 Worth a lot':'🗑️ Worth very little'}${i.done?(i.owner?` · ${i.ownerMe?'yours':esc(i.owner)}`:' · unsold'):''}</span></li>`).join('')}</ul>
+    <p class="small muted" style="margin:6px 0 0">Only you know these. Watch for them when they come up. The 👉 one is up now!</p></div>`;
 }
 const tipHtml=L=>L.tip?`<div class="tipcard"><img src="/sh-tip.webp" alt=""><div><b>SECRET TIP</b><p>“${esc(L.tip)}”</p></div></div>`:'';
 const notesHtml=w=>w.notes&&w.notes.length?`<details class="notes"><summary>📒 Your tips so far (${w.notes.length})</summary><ol>${w.notes.map(n=>`<li><b>Lot ${n.lot}:</b> ${esc(n.text)}</li>`).join('')}</ol></details>`:'';
@@ -516,7 +637,7 @@ function loanSheet(){
 
 /* ---------------- reveal + final ---------------- */
 function revItem(c){const d=c.unsold?0:c.value-c.price;
-  return `<div><img src="${esc(c.art||'')}&tok=${esc(sess.token)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(c.title)}</b><br><span class="muted">${c.unsold?`Unsold · ${esc(c.artist)} kept it`:`${esc(c.owner)} paid ${$m(c.price)}`}</span></span><span style="text-align:right"><b>${$m(c.value)}</b><br>${c.unsold?'':`<span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${$m(Math.abs(d)).replace(/^[−]?\$/,'$')}</span>`}</span></div>`}
+  return `<div><img src="${esc(c.art||'')}&tok=${esc(sess.token)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(c.title)}</b><br><span class="muted">${c.unsold?`Unsold · nobody got it`:`${esc(c.owner)} paid ${$m(c.price)}`}</span></span><span style="text-align:right"><b>${$m(c.value)}</b><br>${c.unsold?'':`<span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${$m(Math.abs(d)).replace(/^[−]?\$/,'$')}</span>`}</span></div>`}
 function revealPanel(el){
   const R=S.reveal,c=R.cur;
   const mine=(S.revealed||[]).filter(x=>x.ownerMe&&!x.unsold||x.artistMe&&x.unsold);
@@ -534,7 +655,6 @@ function finalPanel(el){
     ${S.note?`<p class="small muted">${esc(S.note)}</p>`:''}
     <div class="awards">${(S.awards||[]).map(a=>`<div><b>${esc(a.title.toUpperCase())}</b>${esc(a.who)}: ${esc(a.text)}</div>`).join('')}</div>
     <details class="notes"><summary>🖼️ Every painting (${(S.revealed||[]).length})</summary><div class="rev-list">${(S.revealed||[]).map(revItem).join('')}</div></details>
-    ${S.tiers?`<details class="notes"><summary>📈 Tonight’s market</summary><ol>${Object.entries(S.tiers).map(([k,t])=>`<li>${esc(k)}: ${{hot:'🔥 hot',warm:'warm',cool:'cool',cold:'🧊 cold'}[t]}</li>`).join('')}</ol></details>`:''}
     ${S.me.host?`<p style="text-align:center;margin-top:14px"><button class="gold big" id="again">Play again</button></p>`:`<p class="muted" style="text-align:center">The host can start another round.</p>`}</div>`;
   const a=$('#again');if(a)a.onclick=()=>act({t:'again'}).then(poll);
 }

@@ -1,7 +1,13 @@
 // Scam & Hammer: a 3–8 player drawing + bluffing + live auction game for Squad Arcade (inspired by Bidiots).
 // Plain Node.js, no packages. Rooms live in memory; phones and the TV poll /api/sh/poll about once a second.
-// Flow: Lobby → Draw (two secret titles each) → Auction (one lot at a time, secret tips, live bids, loans)
-//       → Reveal (every title and true value) → Final scores + awards → Play again.
+// Rules follow Jackbox's Bidiots:
+//  • Everyone draws 2 titles: one is secretly high value ($3,000–5,000), one low ($500–2,500). Nobody knows which, not even the artist.
+//  • Everyone has a secret list of 3 other players' titles, marked "worth a lot" or "worth very little" (no exact numbers).
+//  • Each auction, each bidder gets a different tip: who knows this painting's value, who's leading, who's broke, or useless chatter.
+//  • Bids open at $400 and go up $100 or $200 at a time. The artist can't bid and earns 50% of the sale price as commission.
+//  • After half the auctions everyone gets one screw: force another player to bid. Loans: $1,000 now, repay $1,500 (max 3).
+//  • The true value is revealed right after each sale. Score = cash + value of art you own − loan repayments.
+// Flow: Lobby → Draw → Auction (one lot at a time) → Final scores + awards → Play again.
 const crypto = require('crypto');
 const words = require('./wordfilter');
 
@@ -31,14 +37,14 @@ function makeTitle(subject) {
   }
   return cap(`${art} ${word} ${pick(AFTER)}`);
 }
-const RANGES = { hot: [3500, 5000], warm: [2000, 3400], cool: [800, 1900], cold: [0, 700] };
+const HIGH = [3000, 5000], LOW = [500, 2500];
 const roll = ([a, b]) => Math.round((a + Math.random() * (b - a)) / 100) * 100;
 
 // ---------------------------------------------------------------- tuning
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJI = ['🐶', '🐱', '🦊', '🐼', '🐸', '🐵', '🦁', '🐯', '🐨', '🐷', '🐙', '🦄', '🐧', '🦖', '🐝', '🦉'];
 const MAX_SEATS = 8, MIN_PLAYERS = 3;
-const START_CASH = 3000, LOAN = 1000, LOAN_COST = 1500, MAX_LOANS = 3, STEP = 100;
+const START_CASH = 3000, LOAN = 1000, LOAN_COST = 1500, MAX_LOANS = 3, STEP = 100, OPEN_BID = 400, COMMISSION = 0.5;
 const T = { // seconds
   intro: 5, quiet: 5, going: 2.4, sold: 5, nosale: 3.5, reveal: 5, scores: 0, pauseWait: 45, hostGone: 15, ready: 2,
 };
@@ -105,17 +111,24 @@ function addPlayer(g, name, emoji, watch) {
 // ---------------------------------------------------------------- match setup
 function startMatch(g) {
   const ids = seated(g);
-  const tiers = shuffle(CAT_KEYS.slice());
-  const tierOf = {}; tiers.forEach((k, i) => { tierOf[k] = ['hot', 'hot', 'warm', 'warm', 'cool', 'cool', 'cold', 'cold'][i]; });
   const usedSubjects = new Set(), lots = [];
   for (const id of ids) {
-    const cats = shuffle(CAT_KEYS.slice()).slice(0, 2);
-    for (const cat of cats) {
+    const cats = shuffle(CAT_KEYS.slice()).slice(0, 2), highFirst = Math.random() < 0.5;
+    cats.forEach((cat, k) => {
       const sub = shuffle(CATS[cat].items.slice()).find(s => !usedSubjects.has(s[0]));
       usedSubjects.add(sub[0]);
-      lots.push({ id: 'L' + lots.length + tok().slice(0, 4), artist: id, cat, title: makeTitle(sub), value: roll(RANGES[tierOf[cat]]),
-        art: null, artV: 0, price: 0, owner: null, high: 0, leader: null, bids: [], tips: {} });
-    }
+      const high = (k === 0) === highFirst;
+      lots.push({ id: 'L' + lots.length + tok().slice(0, 4), artist: id, cat, title: makeTitle(sub), high: 0, isHigh: high, value: roll(high ? HIGH : LOW),
+        art: null, artV: 0, price: 0, owner: null, leader: null, bids: [], tips: {}, forced: null });
+    });
+  }
+  // Secret lists: 3 titles by other artists, usually 2 valuable + 1 nearly worthless.
+  for (const id of ids) {
+    const others = shuffle(lots.filter(l => l.artist !== id));
+    const hi = others.filter(l => l.isHigh), lo = others.filter(l => !l.isHigh);
+    const nHi = Math.random() < 0.7 ? 2 : (Math.random() < 0.5 ? 3 : 1);
+    const list = hi.slice(0, nHi).concat(lo.slice(0, 3 - Math.min(nHi, hi.length)));
+    g.players[id].intel = shuffle(list.slice(0, 3)).map(l => l.id);
   }
   // auction order: shuffled, never the same artist twice in a row if we can help it
   let order = shuffle(lots.map((_, i) => i));
@@ -124,8 +137,8 @@ function startMatch(g) {
     if (bad < 0) break;
     const j = Math.floor(Math.random() * order.length); [order[bad], order[j]] = [order[j], order[bad]];
   }
-  for (const id of ids) { const p = g.players[id]; p.cash = START_CASH; p.loans = 0; p.notes = []; }
-  g.match = { tierOf, lots, order, idx: -1, stage: null, stageEnd: null, line: '', reveal: -1, awards: null, endNote: null, players: ids.slice() };
+  for (const id of ids) { const p = g.players[id]; p.cash = START_CASH; p.loans = 0; p.notes = []; p.screw = false; }
+  g.match = { lots, screwsAt: Math.floor(lots.length / 2), screwsGiven: false, order, idx: -1, stage: null, stageEnd: null, line: '', reveal: -1, awards: null, endNote: null, players: ids.slice() };
   setPhase(g, 'draw', DRAW_TIMES[g.settings.drawTime] || 180);
 }
 const myLots = (g, id) => g.match.lots.filter(l => l.artist === id);
@@ -137,40 +150,53 @@ function stage(g, s, secs) { const M = g.match; M.stage = s; M.stageStart = now(
 function nextLot(g) {
   const M = g.match;
   M.idx++;
-  if (M.idx >= M.order.length) return beginReveal(g);
+  if (M.idx >= M.order.length) return finishMatch(g);
+  if (!M.screwsGiven && M.idx >= M.screwsAt) { // halfway: everyone gets one screw
+    M.screwsGiven = true;
+    for (const id of M.players) if (g.players[id]) g.players[id].screw = true;
+  }
   const L = lot(g);
-  L.high = 0; L.leader = null; L.bids = [];
+  L.high = 0; L.leader = null; L.bids = []; L.forced = null;
   dealTips(g, L);
   M.line = pick(LINES.open);
   if (g.phase !== 'auction') setPhase(g, 'auction', null);
   stage(g, 'intro', T.intro);
 }
-function tipText(g, L, kind, catKey) {
-  const C = CATS[catKey], tier = g.match.tierOf[catKey];
-  if (kind === 'cat') return {
-    hot: [`Paintings of ${C.name} are worth a fortune tonight.`, `Collectors are going wild for ${C.name}.`],
-    warm: [`${C.name} are selling for decent money tonight.`, `A good ${C.name} painting is worth a couple thousand.`],
-    cool: [`${C.name} paintings aren’t worth much tonight.`, `Don’t go crazy on ${C.name}.`],
-    cold: [`${C.name} are nearly worthless tonight. Don’t overpay.`, `Nobody serious wants ${C.name} tonight.`],
-  }[tier][Math.random() < .5 ? 0 : 1];
-  if (kind === 'what') return `Psst… this painting is supposed to be ${C.what}.`;
-  if (kind === 'range') {
-    const v = L.value;
-    if (v >= 1000 && Math.random() < 0.6) return `This painting is worth more than ${money(Math.floor(v / 1000) * 1000)}.`;
-    return `This painting is worth less than ${money(Math.max(1000, Math.ceil((v + 1) / 1000) * 1000))}.`;
+// Rough net worth so far (cash + value of art bought − loan repayments); only used for tips.
+const worth = (g, id) => { const p = g.players[id]; return p.cash + g.match.lots.filter(l => l.owner === id).reduce((s, l) => s + l.value, 0) - p.loans * LOAN_COST; };
+const CHATTER = [
+  'Ritz had a big lunch. He wants this auction over quickly.',
+  'The frame on this one is worth more than the frame on the last one. Probably.',
+  'Somebody in this room sneezed on a painting earlier. Nobody saw who.',
+  'Ritz’s cousin once paid $9,000 for a drawing of a sandwich. He regrets nothing.',
+  'Art critics agree this painting exists.',
+  'There’s a rumor going around. It’s not about this painting.',
+  'Ritz says trust your gut. Ritz’s gut is mostly snacks.',
+  'Paintings with frames sell for more than paintings without frames. This one has a frame.',
+  'Nobody has ever regretted buying art. That’s not true, but it sounds nice.',
+  'The artist was very focused while drawing this. Or very confused.',
+];
+function tipFor(g, L, me) {
+  const M = g.match, ids = M.players.filter(id => g.players[id] && !g.players[id].left && id !== me);
+  const knowers = ids.filter(id => id !== L.artist && (g.players[id].intel || []).includes(L.id));
+  const r = Math.random();
+  if (r < 0.45) {
+    if (knowers.length) return `Psst… ${nm(g, pick(knowers))} knows what this painting is worth.`;
+    if (Math.random() < 0.5) return 'Psst… nobody else here has inside info on this one.';
   }
-  return '';
+  if (r < 0.62 && ids.length) {
+    const lead = M.players.filter(id => g.players[id]).sort((a, b) => worth(g, b) - worth(g, a))[0];
+    return lead === me ? 'Word is you’re in the lead right now. Careful.' : `${nm(g, lead)} is in the lead right now.`;
+  }
+  if (r < 0.8 && ids.length) {
+    const byCash = ids.slice().sort((a, b) => g.players[a].cash - g.players[b].cash);
+    return Math.random() < 0.5 ? `${nm(g, byCash[0])} is running low on cash.` : `${nm(g, byCash[byCash.length - 1])} has the most cash to spend.`;
+  }
+  return pick(CHATTER);
 }
 function dealTips(g, L) {
-  const elig = shuffle(live(g).filter(id => id !== L.artist));
-  const k = Math.max(1, Math.round(elig.length / 2));
-  for (const id of elig.slice(0, k)) {
-    const r = Math.random();
-    let text;
-    if (r < 0.4) text = tipText(g, L, 'cat', L.cat);
-    else if (r < 0.65) text = tipText(g, L, 'range');
-    else if (r < 0.85) text = tipText(g, L, 'what', L.cat);
-    else text = tipText(g, L, 'cat', pick(CAT_KEYS.filter(c => c !== L.cat)));
+  for (const id of live(g).filter(id => id !== L.artist && g.match.players.includes(id))) {
+    const text = tipFor(g, L, id);
     L.tips[id] = text;
     const p = g.players[id]; p.notes = (p.notes || []).concat([{ lot: g.match.idx + 1, text }]).slice(-30);
   }
@@ -188,12 +214,12 @@ function closeLot(g) {
   const L = lot(g), M = g.match;
   if (L.leader && g.players[L.leader]) {
     const buyer = g.players[L.leader], artist = g.players[L.artist];
-    buyer.cash -= L.high; if (artist) artist.cash += L.high;
+    buyer.cash -= L.high; if (artist) artist.cash += Math.round(L.high * COMMISSION / 50) * 50;
     L.owner = L.leader; L.price = L.high;
     M.line = pick(LINES.sold);
     stage(g, 'sold', T.sold);
   } else {
-    L.owner = L.artist; L.price = 0; L.unsold = true;
+    L.owner = null; L.price = 0; L.unsold = true;
     M.line = pick(LINES.nosale);
     stage(g, 'nosale', T.nosale);
   }
@@ -204,11 +230,36 @@ function placeBid(g, me, amount) {
   const L = lot(g);
   if (L.artist === me.id) return { error: 'You can’t bid on your own painting.' };
   amount = Math.round(+amount / STEP) * STEP;
-  if (!(amount > L.high)) return { error: 'Someone already bid that. Try higher.', high: L.high };
+  const allowed = bidOptions(L);
+  if (!allowed.includes(amount)) return { error: amount <= L.high ? 'Someone already bid that. Try higher.' : 'Bids go up $100 or $200 at a time.', high: L.high };
   if (amount > me.cash) return { error: `You only have ${money(me.cash)}. Take a loan for more cash.`, need: amount - me.cash };
   if (L.leader === me.id) return { error: 'You’re already the high bidder.' };
-  L.high = amount; L.leader = me.id; L.bids.push({ id: me.id, amount, at: now() });
+  L.high = amount; L.leader = me.id; L.forced = null; L.bids.push({ id: me.id, amount, at: now() });
   if (Math.random() < 0.35) M.line = pick(LINES.bid);
+  bump(g);
+  return { ok: true };
+}
+
+// The opening bid is $400; after that you can raise by $100 or $200 (on the opening bid you can also jump to $500 or $600).
+function bidOptions(L) { return L.high ? [L.high + STEP, L.high + 2 * STEP] : [OPEN_BID, OPEN_BID + STEP, OPEN_BID + 2 * STEP]; }
+// Screw: force another player to bid the next step. Wasted if they can't afford it.
+function screw(g, me, targetId) {
+  const M = g.match;
+  if (g.phase !== 'auction' || M.stage !== 'bid') return { error: 'You can only use your screw while bidding is open.' };
+  if (!M.players.includes(me.id)) return { error: 'You’re not in this auction.' };
+  if (!me.screw) return { error: M.screwsGiven ? 'You already used your screw.' : 'Screws unlock halfway through the auction.' };
+  const L = lot(g);
+  if (L.forced === me.id && L.leader === me.id) return { error: 'You got screwed! You can’t screw anyone until someone else bids.' };
+  const t = g.players[targetId];
+  if (!t || !M.players.includes(targetId) || t.left) return { error: 'Pick another player.' };
+  if (targetId === me.id) return { error: 'You can’t screw yourself. Well, not like this.' };
+  if (targetId === L.artist) return { error: 'The artist can’t bid on their own painting.' };
+  if (targetId === L.leader) return { error: `${t.name} is already the high bidder.` };
+  me.screw = false;
+  const amount = bidOptions(L)[0];
+  if (t.cash < amount) { M.line = `${me.name} tried to screw ${t.name}, but ${t.name} can’t afford it! Screw wasted.`; bump(g); return { ok: true, wasted: true }; }
+  L.high = amount; L.leader = targetId; L.forced = targetId; L.bids.push({ id: targetId, amount, at: now(), screwedBy: me.id });
+  M.line = `🔩 ${me.name} screwed ${t.name} into bidding ${money(amount)}!`;
   bump(g);
   return { ok: true };
 }
@@ -387,6 +438,7 @@ function act(m) {
       L.art = d; L.artV++; bump(g); return { ok: true };
     }
     case 'bid': return placeBid(g, me, m.amount);
+    case 'screw': return screw(g, me, String(m.target || ''));
     case 'loan': {
       if (!g.match || !g.match.players.includes(me.id) || !['draw', 'auction'].includes(ph)) return { error: 'Loans are only open during the auction.' };
       if (me.loans >= MAX_LOANS) return { error: `The bank says no. ${MAX_LOANS} loans is the limit.` };
@@ -414,15 +466,21 @@ function view(g, me) {
     paused: g.paused ? { since: g.paused.at, canEnd: isHost && t - g.paused.at >= T.pauseWait * 1000 } : null,
     me: { id: me.id, name: me.name, emoji: me.emoji, host: isHost, seated: isSeat, watcher: me.watcher, waiting: !!me.waiting, inMatch },
     players, settings: g.settings, drawTimes: DRAW_TIMES, min: MIN_PLAYERS, max: MAX_SEATS,
-    rules: { start: START_CASH, loan: LOAN, loanCost: LOAN_COST, maxLoans: MAX_LOANS, step: STEP },
+    rules: { start: START_CASH, loan: LOAN, loanCost: LOAN_COST, maxLoans: MAX_LOANS, step: STEP, open: OPEN_BID, commission: COMMISSION },
     watchers: Object.values(g.players).filter(p => p.watcher && !p.left && t - p.seen < 7000).length };
   if (!M) return out;
   out.line = M.line;
   out.lotsTotal = M.order.length;
-  if (inMatch) out.wallet = { cash: me.cash, loans: me.loans, debt: me.loans * LOAN_COST, notes: me.notes || [] };
+  if (inMatch) {
+    out.wallet = { cash: me.cash, loans: me.loans, debt: me.loans * LOAN_COST, notes: me.notes || [], screw: !!me.screw, screwsAt: M.screwsAt + 1, screwsGiven: M.screwsGiven };
+    // your secret list (titles only; whether each is valuable; what happened to it so far)
+    out.intel = (me.intel || []).map(lid => { const L = M.lots.find(l => l.id === lid); if (!L) return null;
+      const pos = M.order.indexOf(M.lots.indexOf(L)), done = ph === 'final' || pos < M.idx || (pos === M.idx && ['sold', 'nosale'].includes(M.stage));
+      return { title: L.title, high: L.isHigh, up: ph === 'auction' && pos === M.idx, done, owner: done && L.owner ? nm(g, L.owner) : null, ownerMe: done && L.owner === me.id }; }).filter(Boolean);
+  }
   if (ph === 'draw') {
     out.ready = live(g).filter(id => doneDrawing(g, id)).length; out.total = live(g).length;
-    if (inMatch) out.mine = myLots(g, me.id).map(l => ({ lot: l.id, title: l.title, value: l.value, done: !!l.art }));
+    if (inMatch) out.mine = myLots(g, me.id).map(l => ({ lot: l.id, title: l.title, done: !!l.art }));
   }
   if (ph === 'auction') {
     const L = lot(g);
@@ -431,20 +489,22 @@ function view(g, me) {
       stageEnd: M.stageEnd, high: L.high, leader: L.leader ? nm(g, L.leader) : null, leaderEmoji: L.leader ? (g.players[L.leader] || {}).emoji : null,
       leaderMe: L.leader === me.id, artist: nm(g, L.artist), artistMe: L.artist === me.id, bids: L.bids.length,
       lastBidAt: L.bids.length ? L.bids[L.bids.length - 1].at : null,
-      tip: L.tips[me.id] || null };
-    if (L.artist === me.id) { out.lot.title = L.title; out.lot.value = L.value; }
-    if (M.stage === 'sold' || M.stage === 'nosale') { out.lot.price = L.price; out.lot.owner = L.owner ? nm(g, L.owner) : null; out.lot.ownerMe = L.owner === me.id; out.lot.unsold = !!L.unsold; }
+      tip: L.tips[me.id] || null, opts: bidOptions(L), screwed: L.forced ? nm(g, L.forced) : null, forcedMe: L.forced === me.id && L.leader === me.id };
+    if (L.artist === me.id) out.lot.title = L.title;
+    if (M.stage === 'bid' && me.screw && inMatch) out.lot.screwTargets = M.players.filter(id => id !== me.id && id !== L.artist && id !== L.leader && g.players[id] && !g.players[id].left)
+      .map(id => ({ id, name: g.players[id].name, emoji: g.players[id].emoji }));
+    if (M.stage === 'sold' || M.stage === 'nosale') { out.lot.price = L.price; out.lot.owner = L.owner ? nm(g, L.owner) : null; out.lot.ownerMe = L.owner === me.id; out.lot.unsold = !!L.unsold;
+      out.lot.title = L.title; out.lot.value = L.value; out.lot.commission = L.unsold ? 0 : Math.round(L.price * COMMISSION / 50) * 50; }
   }
   if (ph === 'reveal' || ph === 'final') {
     const upto = ph === 'final' ? M.revealOrder.length : M.reveal + 1;
     const show = idx => { const L = M.lots[idx]; return { id: L.id, art: artUrl(g, L), title: L.title, value: L.value, price: L.price, unsold: !!L.unsold,
-      artist: nm(g, L.artist), owner: L.owner ? nm(g, L.owner) : null, ownerMe: L.owner === me.id, artistMe: L.artist === me.id, cat: CATS[L.cat].name }; };
+      artist: nm(g, L.artist), owner: L.owner ? nm(g, L.owner) : null, ownerMe: L.owner === me.id, artistMe: L.artist === me.id, high: L.isHigh }; };
     if (ph === 'reveal') { out.reveal = { n: M.reveal + 1, of: M.revealOrder.length, cur: show(M.revealOrder[M.reveal]), stageEnd: M.stageEnd }; }
     out.revealed = M.revealOrder.slice(0, upto).map(show);
   }
   if (ph === 'final') {
     out.final = M.final; out.awards = M.awards; out.note = M.endNote;
-    out.tiers = Object.fromEntries(CAT_KEYS.map(k => [CATS[k].name, M.tierOf[k]]));
   }
   return out;
 }
