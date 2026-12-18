@@ -119,9 +119,12 @@ function readBody(req, limit) {
     req.on('error', reject);
   });
 }
+// Every deploy gets a new version tag on the site's own scripts (/account.js?v=…), so no browser can keep running an old copy.
+const ASSET_V = String(process.env.RENDER_GIT_COMMIT || Date.now().toString(36)).slice(0, 10);
 function loadPage(names) {
   const found = names.map(n => path.join(__dirname, n)).find(p => fs.existsSync(p));
-  return found ? fs.readFileSync(found) : null;
+  if (!found) return null;
+  return Buffer.from(fs.readFileSync(found, 'utf8').replace(/(<script[^>]*\ssrc=")(\/[\w.-]+\.js)(")/g, '$1$2?v=' + ASSET_V + '$3'));
 }
 const PAGE_CACHE = {};
 for (const [route, names] of Object.entries(PAGES)) {
