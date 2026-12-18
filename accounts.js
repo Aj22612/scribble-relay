@@ -2,6 +2,8 @@
 // Data lives in Supabase. Without the SUPABASE_URL and SUPABASE_SERVICE_KEY settings, accounts are switched off.
 const crypto = require('crypto');
 const words = require('./wordfilter');
+const ticketPayout = require('./arcade/tickets');
+const C = require('./arcade/catalog');
 
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_SERVICE_KEY || '';
@@ -15,14 +17,19 @@ function sbHeaders(extra) {
   if (!SB_KEY.startsWith('sb_')) h.Authorization = 'Bearer ' + SB_KEY; // older "service_role" keys also need this
   return h;
 }
-async function db(pathAndQuery, { method = 'GET', body, prefer } = {}) {
+async function db(pathAndQuery, { method = 'GET', body, prefer, exactCount = false } = {}) {
   if (!enabled) throw new Error('Accounts are not set up.');
   const r = await fetch(SB_URL + '/rest/v1/' + pathAndQuery, {
     method, body: body === undefined ? undefined : JSON.stringify(body),
-    headers: sbHeaders({ Prefer: prefer || 'return=representation' }),
+    headers: sbHeaders({ Prefer: exactCount ? 'count=exact' : prefer || 'return=representation' }),
   });
   const text = await r.text();
   if (!r.ok) { const e = new Error('Database error ' + r.status + ': ' + text.slice(0, 200)); e.status = r.status; e.body = text; throw e; }
+  if (exactCount) {
+    const match = /\/(\d+)$/.exec(r.headers.get('content-range') || '');
+    if (!match) throw new Error('Could not count completed games.');
+    return { total: Number(match[1]), rows: JSON.parse(text) };
+  }
   return text ? JSON.parse(text) : null;
 }
 const q = v => encodeURIComponent(String(v));
@@ -64,7 +71,7 @@ const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').t
 // avatar_v > 0 means there is a picture; it goes up on every upload (so browsers fetch the new one) and turns negative on removal.
 const avatarUrl = u => u.avatar_v > 0 ? '/api/avatar/' + u.id + '?v=' + u.avatar_v : null;
 const publicUser = u => ({ id: u.id, name: u.display_name, username: u.username || null, google: !!(u.google_id || u.google_sub),
-  emoji: u.avatar_emoji || null, avatar: avatarUrl(u), needsUsername: !u.username, admin: !!u.is_admin });
+  emoji: publicAvatar(u.avatar_emoji), avatar: avatarUrl(u), needsUsername: !u.username, admin: !!u.is_admin });
 // Columns to read for profiles, without pulling the picture itself.
 const PCOLS = 'id,username,display_name,google_id,google_sub,avatar_emoji,avatar_v,created_at,is_admin,banned';
 const err = msg => ({ error: msg });
@@ -190,11 +197,186 @@ async function setUsername(user, { username }) {
     return { token: makeToken(r2), user: publicUser(r2) };
   } catch (e) { if (e.status === 409) return err('That username is taken. Try another.'); throw e; }
 }
+// Shop state stays in profiles.avatar_emoji. Use unbounded PostgreSQL TEXT,
+// with no short length check. A public portrait has at most 6 characters.
+// The private revision and inventory add 48, plus 16 per completed purchase.
+// Retain every receipt so an old retry cannot charge a second time.
+const GUEST_ITEMS = C.packs[0].items.map(i => i.key);
+const ITEM_KEYS = [['hat', 24], ['specs', 18], ['neck', 18]].flatMap(([slot, count]) =>
+  Array.from({ length: count }, (_, i) => slot + '-' + (i + 1)));
+const HEADER_BYTES = 15, RECEIPT_BYTES = 12;
+async function earnings(uid) {
+  // Read only payout fields. Never fetch drawings, answers or the full details.
+  // Oldest first keeps new games from shifting offsets as we page. The first
+  // exact count fixes the number of rows for this statement of account.
+  const fields = 'game,score,players,won,place,at,mode:detail->>mode,turns:detail->>turns,bestScam:detail->>bestScam,bestSteal:detail->>bestSteal';
+  const query = 'game_results?select=' + fields + '&user_id=eq.' + q(uid) + '&order=at.asc,game.asc,score.asc,players.asc,place.asc,won.asc';
+  const page = (offset, limit) => query + '&offset=' + offset + '&limit=' + limit;
+  const first = await db(page(0, 500), { exactCount: true });
+  const played = first.total, seen = new Set(), recent = [];
+  let earned = 0, offset = 0;
+  while (offset < played) {
+    const rows = offset ? await db(page(offset, Math.min(500, played - offset))) : first.rows;
+    if (!rows.length) throw new Error('Could not read completed games.');
+    for (const row of rows) {
+      const { game, score, players, won, place, at } = row;
+      const tickets = ticketPayout(row);
+      earned += tickets;
+      seen.add(game);
+      if (++offset > played - 6) recent.unshift({ game, score, players, won, place, at, tickets });
+    }
+  }
+  return { played, games: [...seen], earned, recent };
+}
+function publicAvatar(value) {
+  const token = typeof value === 'string' ? value.split('~', 1)[0] : '';
+  return C.valid(token) || EMOJIS.includes(token) ? token : null;
+}
+function unpackAvatar(value) {
+  const emoji = publicAvatar(value);
+  const legacy = /^([^~]*)(?:~([0-3][0-9a-f]))?$/.exec(value ?? '');
+  if (legacy) {
+    const mask = parseInt(legacy[2] || '0', 16);
+    const packs = C.packs.filter(p => mask & (1 << (p.id - 1))).map(p => p.id);
+    return { emoji, ...C.legacy(packs), history: Buffer.alloc(0) };
+  }
+  const encoded = /^([^~]*~v2[0-9a-f]{24}~)([A-Za-z0-9_-]+)$/.exec(value);
+  if (!encoded || !encoded[1].startsWith((emoji || '') + '~')) return null;
+  const bytes = Buffer.from(encoded[2], 'base64url');
+  if (bytes.length < HEADER_BYTES || (bytes.length - HEADER_BYTES) % RECEIPT_BYTES ||
+      bytes[0] > 1 || bytes[14] > 15 || bytes.toString('base64url') !== encoded[2]) return null;
+  const owned = ITEM_KEYS.filter((_, i) => bytes[7 + (i >> 3)] & (1 << (i % 8)));
+  return { emoji, prefix: encoded[1], free: !!bytes[0], spent: bytes.readUIntBE(1, 6),
+    owned, history: bytes.subarray(HEADER_BYTES) };
+}
+function packAvatar({ emoji, owned, free, spent, history }) {
+  if (!owned.length && free && !spent && !history.length) return emoji;
+  // One free-pull flag, six bytes for lifetime net spending, 60 inventory bits.
+  const head = Buffer.alloc(HEADER_BYTES);
+  head[0] = free ? 1 : 0;
+  head.writeUIntBE(spent, 1, 6);
+  for (const key of owned) {
+    const i = ITEM_KEYS.indexOf(key);
+    if (i < 0) throw new Error('Unrecognized inventory item.');
+    head[7 + (i >> 3)] |= 1 << (i % 8);
+  }
+  const revision = crypto.randomBytes(12).toString('hex');
+  return (emoji || '') + '~v2' + revision + '~' + Buffer.concat([head, history]).toString('base64url');
+}
+function appendReceipt(history, nonce, drop) {
+  // Store the exact result, including prices, independently of future catalog changes.
+  const bytes = Buffer.alloc(RECEIPT_BYTES);
+  bytes.write(nonce, 0, 8, 'hex');
+  bytes[8] = drop.pack;
+  bytes[9] = ITEM_KEYS.indexOf(drop.key) | (drop.duplicate ? 128 : 0);
+  bytes[10] = drop.cost;
+  bytes[11] = drop.refund;
+  return Buffer.concat([history, bytes]);
+}
+function findReceipt(history, nonce) {
+  const needle = Buffer.from(nonce, 'hex');
+  for (let i = history.length - RECEIPT_BYTES; i >= 0; i -= RECEIPT_BYTES) {
+    if (needle.compare(history, i, i + 8)) continue;
+    const item = history[i + 9];
+    return { pack: history[i + 8], key: ITEM_KEYS[item & 127], duplicate: !!(item & 128),
+      cost: history[i + 10], refund: history[i + 11] };
+  }
+  return null;
+}
+function asLook(emoji) {
+  if (C.valid(emoji)) return emoji;
+  const index = EMOJIS.indexOf(emoji);
+  return 'sa' + (index >= 0 && index < 16 ? index : 0).toString(16) + '000';
+}
+// Other server modules (including the admin player list) only need the public value.
+async function sharedDb(query, options) {
+  const rows = await db(query, options);
+  if (/^profiles(?:\?|$)/.test(query) && Array.isArray(rows)) {
+    for (const row of rows) if ('avatar_emoji' in row) row.avatar_emoji = publicAvatar(row.avatar_emoji);
+  }
+  return rows;
+}
+// Conditional writes keep a concurrent pack opening, outfit save or legacy
+// emoji edit from overwriting an unlock made in another tab or server process.
+async function changeAvatar(user, change) {
+  const id = q(user.id);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const [row] = await db('profiles?select=' + PCOLS + '&id=eq.' + id);
+    if (!row || row.banned) return err('Account unavailable.');
+    const state = unpackAvatar(row.avatar_emoji);
+    if (!state) return err('Your wardrobe could not be read. Please contact support.');
+    if (!change) return { row, state };
+    const next = change(state);
+    if (next.error) return next;
+    if (next === state) return { row, state };
+    const value = packAvatar(next);
+    // A fresh revision replaces the old one on every write. Compare only the
+    // short, server-generated prefix to keep receipts out of request URLs.
+    const previous = state.prefix ? 'like.' + q(state.prefix) + '*'
+      : row.avatar_emoji == null ? 'is.null' : 'eq.' + q(row.avatar_emoji);
+    const [saved] = await db('profiles?id=eq.' + id + '&banned=not.is.true&avatar_emoji=' + previous + '&select=' + PCOLS,
+      { method: 'PATCH', body: { avatar_emoji: value } });
+    if (saved) return { row: saved, state: unpackAvatar(saved.avatar_emoji) };
+  }
+  return err('Your outfit changed on another device. Please try again.');
+}
 async function setEmoji(user, { emoji }) {
-  const e = emoji === null || emoji === '' ? null : String(emoji);
+  const e = emoji === '' ? null : emoji;
   if (e !== null && !EMOJIS.includes(e)) return err('Pick one of the listed emoji.');
-  const [row] = await db('profiles?id=eq.' + q(user.id) + '&select=' + PCOLS, { method: 'PATCH', body: { avatar_emoji: e } });
-  return { user: publicUser(row) };
+  const result = await changeAvatar(user, state => state.emoji === e ? state : { ...state, emoji: e });
+  return result.error ? result : { user: publicUser(result.row) };
+}
+async function wardrobe(user, body) {
+  if (!user || !user.id) return err('Not logged in.');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return err('Invalid outfit request.');
+  const keys = Object.keys(body);
+  const opening = keys.length === 2 && keys.includes('open') && keys.includes('nonce');
+  const equipping = keys.length === 1 && keys[0] === 'equip';
+  if (keys.length && !opening && !equipping) return err('Invalid outfit request.');
+  if (opening && (!Number.isInteger(body.open) || body.open < 1 || body.open > C.packs.length)) return err('Unknown pack.');
+  if (opening && (typeof body.nonce !== 'string' || !/^[0-9a-f]{16}$/.test(body.nonce))) return err('Invalid purchase reference.');
+  if (equipping && !C.valid(body.equip)) return err('Pick a valid outfit.');
+  const { played, games, earned, recent } = await earnings(user.id);
+  let change;
+  if (opening) {
+    change = state => {
+      const previous = findReceipt(state.history, body.nonce);
+      if (previous) return previous.pack === body.open ? state : err('That purchase reference belongs to another pack.');
+      const tickets = earned - state.spent;
+      const pull = C.roll({ owned: state.owned, free: state.free, tickets }, body.open, upper => crypto.randomInt(upper));
+      if (pull.error) return pull;
+      const { owned, free, drop } = pull;
+      return { ...state, owned, free, spent: state.spent + drop.cost - drop.refund,
+        history: appendReceipt(state.history, body.nonce, drop) };
+    };
+  } else if (equipping) {
+    change = state => {
+      if (!C.canWear(body.equip, state.owned)) return err('Collect that item first.');
+      return state.emoji === body.equip ? state : { ...state, emoji: body.equip };
+    };
+  }
+  const result = await changeAvatar(user, change);
+  if (result.error) return result;
+  const { emoji, owned, free, spent, history } = result.state;
+  const out = { look: asLook(emoji), owned, free, played, user: publicUser(result.row),
+    tickets: earned - spent, earned, spent, games, prices: C.prices, recent };
+  if (opening) out.drop = findReceipt(history, body.nonce);
+  return out;
+}
+// Called only on room entry or an explicit profile edit. Keep legacy emoji and
+// free bases available even when an account cannot be reached.
+async function roomAvatar(uid, value) {
+  if (!C.valid(value)) return EMOJIS.includes(value) ? value : null;
+  if (value.endsWith('000')) return value;
+  let owned = GUEST_ITEMS;
+  if (uid) {
+    owned = [];
+    try {
+      const [row] = await db('profiles?select=avatar_emoji,banned&id=eq.' + q(uid));
+      if (row && !row.banned) owned = unpackAvatar(row.avatar_emoji)?.owned || [];
+    } catch { /* A failed lookup must not unlock an item or prevent play. */ }
+  }
+  return C.canWear(value, owned) ? value : value.slice(0, 3) + '000';
 }
 
 // ---- profile pictures, checked automatically before they're saved ----
@@ -297,15 +479,51 @@ async function grant(uid, keys) {
   if (fresh.length) await db('achievements?on_conflict=user_id,key', { method: 'POST', prefer: 'resolution=ignore-duplicates,return=minimal', body: fresh.map(key => ({ user_id: uid, key })) });
   return fresh.map(k => ACH.find(a => a.key === k));
 }
+function ticketReceipt(game, row, key) {
+  const pts = Number(row.score || 0).toLocaleString('en-US');
+  const rank = row.won ? ' · 1st place' : row.place === 2 ? ' · 2nd place' : '';
+  const bigDeal = row.detail?.bestScam >= 1500 || row.detail?.bestSteal >= 1500;
+  let detail;
+  if (game === 'scribble') detail = row.detail.turns + (row.detail.turns === 1 ? ' completed turn' : ' completed turns');
+  if (game === 'jokejam') detail = pts + ' points' + rank;
+  if (game === 'scamhammer') detail = '$' + pts + (bigDeal ? ' · Big deal' : rank);
+  if (game === 'farout') detail = pts + ' points · ' + (row.detail.mode === 'daily' ? 'Daily' : 'Unlimited');
+  return { key, tickets: ticketPayout({ ...row, game }), credited: false, detail };
+}
+// The room keeps these small receipts for reconnects and only shows each
+// player their own. A successful game_results insert is the credit boundary.
+async function rewardSeats(game, rows, publish) {
+  const key = game + '-' + crypto.randomBytes(12).toString('hex');
+  const receipts = Object.fromEntries(rows.map(r => [r.seat, ticketReceipt(game, r, key)]));
+  if (!enabled || !rows.some(r => r.uid)) return publish(receipts);
+  let settled = false;
+  const settle = saved => {
+    if (settled) return;
+    settled = true;
+    for (const r of saved) receipts[r.seat].credited = receipts[r.seat].tickets > 0;
+    publish(receipts);
+  };
+  try { await recordResults(game, rows, settle); }
+  finally { settle([]); }
+}
 // Called by the games when a match ends. rows: [{ uid, place, players, score, won, detail }]
 // Returns { uid: [newly unlocked achievements] }.
-async function recordResults(game, rows) {
+async function recordResults(game, rows, onSaved) {
   if (!enabled) return {};
-  rows = rows.filter(r => r.uid);
+  // The same account can occupy more than one seat. Credit just one result
+  // per account per completed game, keeping its best individual performance.
+  const best = new Map();
+  for (const row of rows) {
+    if (!row.uid) continue;
+    const current = best.get(row.uid);
+    if (!current || ticketPayout({ ...row, game }) > ticketPayout({ ...current, game })) best.set(row.uid, row);
+  }
+  rows = [...best.values()];
   if (!rows.length) return {};
   try {
     await db('game_results', { method: 'POST', prefer: 'return=minimal', body: rows.map(r => ({ user_id: r.uid, game, place: r.place ?? null, players: r.players ?? null, score: r.score ?? null, won: !!r.won, detail: r.detail || null })) });
   } catch (e) { console.error('[results]', e.message); return {}; }
+  if (onSaved) onSaved(rows);
   const out = {};
   for (const r of rows) {
     try {
@@ -446,5 +664,6 @@ async function active(user) {
   return !!(row && !row.banned);
 }
 
-module.exports = { enabled, SB_URL, db, q, userFromReq, active, deleteSelf, signup, login, google, googleDirect, googleAuthUrl, googleCode, me, rename,
+module.exports = { enabled, SB_URL, db: sharedDb, q, userFromReq, active, deleteSelf, signup, login, google, googleDirect, googleAuthUrl, googleCode, me, rename,
+  wardrobe, roomAvatar, rewardSeats, ticketReceipt,
   setUsername, setEmoji, uploadAvatar, removeAvatar, avatarImage, picturesOn, cards, recordResults, friendIds, friendsAction, profile, EMOJIS, GAMES };

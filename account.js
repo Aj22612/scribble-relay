@@ -54,6 +54,75 @@
   .sa-badge{background:#e63946;color:#fff;border-radius:99px;font-size:12px;padding:0 6px;margin-left:4px}`;
   document.head.appendChild(css);
 
+  // Older game pages can still display a saved outfit without adopting the site header.
+  const masthead = document.getElementById('masthead');
+  const themed = !!masthead || !!document.querySelector('.party-head');
+  function style(name) {
+    const href = '/arcade/' + name + '.css';
+    if (document.querySelector('link[href^="' + href + '"]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+  if (themed) style('membership');
+  let loadingWardrobe;
+  function wardrobe() {
+    if (window.Wardrobe) return Promise.resolve(window.Wardrobe);
+    if (loadingWardrobe) return loadingWardrobe;
+    style('wardrobe');
+    const include = file => new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = '/arcade/' + file + '.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => { script.remove(); resolve(false); };
+      document.head.appendChild(script);
+    });
+    loadingWardrobe = (async () => {
+      if (!window.ArcadeCatalog && !(await include('catalog'))) return null;
+      if (!window.Wardrobe && !(await include('wardrobe'))) return null;
+      return window.Wardrobe;
+    })().then(studio => {
+      loadingWardrobe = null;
+      if (studio) document.querySelectorAll('.sa-av[data-sa-look]').forEach(el => {
+        el.innerHTML = studio.html(el.dataset.saLook);
+        delete el.dataset.saLook;
+      });
+      return studio;
+    });
+    return loadingWardrobe;
+  }
+  async function openStudio(tab) {
+    const studio = await wardrobe();
+    if (studio) return tab ? studio.open(null, tab) : studio.open();
+    throw new Error('Avatar studio could not load.');
+  }
+
+  // Both views of the same wallet share a single request. Opening the studio
+  // can return a newer balance while the initial request is still pending.
+  let owner, tickets;
+  function updateTickets(value) {
+    if (!Number.isFinite(value)) return;
+    tickets = value;
+    document.querySelectorAll('[data-sa-tickets]').forEach(el => {
+      el.textContent = tickets.toLocaleString('en-US');
+    });
+  }
+  if (masthead) window.addEventListener('wardrobe:balance', e => {
+    if (user) updateTickets(e.detail?.tickets);
+  });
+  function wallet() {
+    if (!masthead) return '';
+    if (owner !== user.id) {
+      const id = owner = user.id;
+      tickets = undefined;
+      api('/api/auth/wardrobe', {}).then(d => {
+        if (id === owner && tickets == null) updateTickets(d.tickets);
+      }).catch(() => {});
+    }
+    return `<button type="button" class="sa-btn" id="sa-wallet" title="Tickets · Open packs" aria-haspopup="dialog"><img src="/arcade/glyph-ticket.webp" alt=""><span class="sr-only">Tickets </span><span data-sa-tickets>${tickets?.toLocaleString('en-US') ?? '—'}</span><span class="sr-only"> · Open packs</span></button>`;
+  }
+
   const token = () => ls.get('sa-session');
   function setSession(d) {
     if (d && d.token) { ls.set('sa-session', d.token); ls.set('sa-user', JSON.stringify(d.user)); user = d.user; }
@@ -73,15 +142,31 @@
     if (!el) return;
     if (!cfgReady) { el.innerHTML = ''; return; }
     if (!cfg.accounts) { el.innerHTML = ''; return; }
-    if (!user) { el.innerHTML = '<button class="sa-btn" id="sa-open">Log in</button>'; el.querySelector('#sa-open').onclick = () => openLogin(); return; }
-    el.innerHTML = `<span class="sa-wrap"><button class="sa-btn" id="sa-me" aria-haspopup="true" aria-expanded="false">${avatarHtml(user)}<span>${esc(user.name)}</span></button></span>`;
+    if (!user) { owner = tickets = undefined; el.innerHTML = '<button class="sa-btn" id="sa-open">Log in</button>'; el.querySelector('#sa-open').onclick = () => openLogin(); return; }
+    el.innerHTML = `${wallet()}<span class="sa-wrap"><button class="sa-btn" id="sa-me" aria-haspopup="true" aria-expanded="false">${avatarHtml(user)}<span>${esc(user.name)}</span></button></span>`;
     const b = el.querySelector('#sa-me');
+    function openFromHeader(tab) {
+      el.querySelector('.sa-menu')?.remove();
+      b.setAttribute('aria-expanded', 'false');
+      openStudio(tab).catch(() => {
+        el.querySelector('.sa-studio-error')?.remove();
+        const message = document.createElement('span');
+        message.className = 'sa-studio-error';
+        message.setAttribute('role', 'alert');
+        message.textContent = 'Couldn’t open Avatar studio. Please try again.';
+        el.appendChild(message);
+        setTimeout(() => message.remove(), 4500);
+      });
+    }
+    if (masthead) el.querySelector('#sa-wallet').onclick = () => openFromHeader('packs');
     b.onclick = () => {
       const open = el.querySelector('.sa-menu');
       if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
       const m = document.createElement('div'); m.className = 'sa-menu';
-      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a><a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}${isApp() ? '' : '<button id="sa-app">📲 Get the app</button>'}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
+      const studio = themed ? '<button id="sa-wardrobe" aria-haspopup="dialog">Avatar studio</button>' : '';
+      m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a>${studio}<a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}${isApp() ? '' : '<button id="sa-app">📲 Get the app</button>'}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
       el.querySelector('.sa-wrap').appendChild(m); b.setAttribute('aria-expanded', 'true');
+      if (themed) m.querySelector('#sa-wardrobe').onclick = () => { b.focus(); openFromHeader(); };
       m.querySelector('#sa-out').onclick = () => setSession(null);
       m.querySelector('#sa-rn').onclick = () => { m.remove(); openRename(); };
       const ga = m.querySelector('#sa-app'); if (ga) ga.onclick = () => { m.remove(); b.setAttribute('aria-expanded', 'false'); getApp(); };
@@ -92,7 +177,15 @@
   function avatarHtml(u, size) {
     const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .55)}px"` : '';
     if (u && u.avatar) return `<img class="sa-av" src="${esc(u.avatar)}" alt=""${st}>`;
-    return `<span class="sa-av" aria-hidden="true"${st}>${esc((u && u.emoji) || ((u && u.name) || '?')[0].toUpperCase())}</span>`;
+    const value = u?.emoji || '';
+    const outfit = /^sa[0-9a-f][0-9a-o][0-9a-i]{2}$/.test(value);
+    const fallback = esc((!outfit && value) || Array.from(u?.name || '?')[0].toUpperCase());
+    if (themed || outfit) {
+      if (window.Wardrobe) return `<span class="sa-av" aria-hidden="true"${st}>${Wardrobe.html(value)}</span>`;
+      wardrobe();
+      return `<span class="sa-av" data-sa-look="${esc(value)}" aria-hidden="true"${st}>${fallback}</span>`;
+    }
+    return `<span class="sa-av" aria-hidden="true"${st}>${fallback}</span>`;
   }
   // Google accounts are made without a username; this asks for one (unique) before anything else.
   function askUsername() {
@@ -274,6 +367,8 @@
     inviteFriends,
     user: () => user,
     avatar: avatarHtml,
+    tickets: () => tickets,
+    openStudio,
     // Pages that change the account (profile page) hand back the fresh user here.
     update: u => { user = u; ls.set('sa-user', JSON.stringify(u)); render(); listeners.forEach(f => { try { f(user); } catch (e) {} }); },
     setSession,

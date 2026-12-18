@@ -28,201 +28,29 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Scam & Hammer", "url": "https://squadarcade.net/scam-hammer", "description": "Scam & Hammer is a free drawing and bluffing party game for 3–8 players. Draw secret paintings, then bid in a live art auction with tips, loans and screws. Richest player wins.", "genre": "Drawing and auction party game", "image": "https://squadarcade.net/og-scamhammer.jpg", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 8}, "isPartOf": {"@type": "WebSite", "name": "Squad Arcade", "url": "https://squadarcade.net/"}}</script>
 <!-- /seo -->
 <meta name="theme-color" content="#16172f">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#16172f;--cream:#fff9e8;--paper:#fff5df;--gold:#ffda46;--mint:#93f8b3;--coral:#ff715d;--teal:#93ece6;--muted:#55586f;--red:#c0392b}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{background:#16172f}
-body{margin:0;min-height:100vh;color:var(--ink);font:700 17px/1.45 Nunito,system-ui,sans-serif;background:#16172f url(/sh-hall.webp) center/cover fixed}
-body:before{content:"";position:fixed;inset:0;background:#16172fb8;z-index:-1}
-h1,h2,h3,button,.disp{font-family:Poppins,Nunito,system-ui,sans-serif;letter-spacing:-.02em}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800;min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:#fffdf5;color:var(--ink);cursor:pointer;box-shadow:0 3px var(--ink);transition:transform .06s}
-button:active{transform:translateY(3px);box-shadow:none}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 3px var(--ink)}
-button:focus-visible,input:focus-visible{outline:4px solid #148184;outline-offset:3px}
-.gold{background:var(--gold)}.mint{background:var(--mint)}.coral{background:var(--coral);color:#fff}.dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
-.big{font-size:19px;min-height:54px;padding:10px 24px}
-input[type=text],input:not([type]){font:800 19px Nunito,system-ui,sans-serif;padding:11px 14px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);width:100%;min-height:50px}
-label{font-weight:900;font-size:15px}
-.card{background:var(--cream);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:18px}
-.small{font-size:14px}.muted{color:var(--muted)}.err{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:15px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--cream);border:2px solid var(--gold);padding:10px 18px;border-radius:12px;z-index:90;max-width:92vw;font-size:16px}
-/* top bar */
-.bar{display:flex;align-items:center;gap:10px;padding:10px clamp(10px,3vw,22px);flex-wrap:wrap}
-.bar .back{color:var(--cream);text-decoration:none;font:800 15px Poppins,sans-serif}
-.bar .logo{height:40px}
-.bar .sp{flex:1}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--gold);border:2px solid var(--gold);border-radius:99px;padding:3px 12px;font:800 15px Poppins,sans-serif;white-space:nowrap}
-.chip.cash{color:var(--mint);border-color:var(--mint)}.chip img{height:20px}
-.chip.low{color:var(--coral);border-color:var(--coral)}
-.bar button{min-height:34px;font-size:14px;padding:2px 12px;box-shadow:0 2px var(--ink)}
-main{max-width:1180px;margin:0 auto;padding:0 clamp(8px,2.5vw,20px) 40px}
-/* home */
-.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:10px;margin:6px 0 16px}
-.hero .lg{width:min(520px,100%);filter:drop-shadow(0 6px 0 #0006)}
-.hero .tag{color:var(--cream);font-size:19px;margin:6px 0 0;max-width:520px}
-.hero .rz{width:min(320px,80%);justify-self:center;filter:drop-shadow(0 8px 0 #0005)}
-@media(max-width:720px){.hero{grid-template-columns:1fr;text-align:center}.hero .lg{margin:0 auto}.hero .tag{margin:6px auto 0}.hero .rz{display:none}}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
-.grid3 h2{margin:0 0 10px;font-size:23px}
-.avatars{display:flex;flex-wrap:wrap;gap:6px}
-.avatars button{min-height:40px;width:42px;padding:0;font-size:22px;box-shadow:none;border-width:2px}
-.avatars button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 3px var(--ink) inset}
-.how{color:var(--cream);margin:20px 4px 0;font-size:16px}.how b{color:var(--gold)}
-/* stage: a 16:9 auction hall, laid out like Watch-Mode.png. Sizes use container width (cqw). */
-.stagewrap{container-type:inline-size;width:100%}
-.stage{position:relative;width:100%;aspect-ratio:16/9;background:#16172f url(/sh-hall.webp) center/cover;border:3px solid var(--ink);border-radius:16px;overflow:hidden;color:var(--cream);font-family:Poppins,sans-serif;box-shadow:0 6px 0 #000a}
-.stage>*{position:absolute}
-.st-logo{width:11.4%;top:2%;left:5.7%;z-index:3}
-.st-tit,.st-badge,.st-ribbon,.st-label{display:flex;align-items:center;justify-content:center;background:var(--ink);border:.25cqw solid var(--gold);border-radius:20cqw;white-space:nowrap}
-.st-tit{left:39.3%;width:21.4%;height:6.95%;top:6.53%;color:var(--gold);font-size:1.88cqw;letter-spacing:.06em}
-.st-badge{left:78.44%;top:5%;width:16.41%;height:6.53%;border-color:var(--cream);font-size:1.4cqw;gap:.9cqw}
-.st-badge:before{content:"";width:1.1cqw;height:1.1cqw;border-radius:50%;background:var(--coral)}
-.st-host{left:57.58%;top:9.31%;width:29.22%;z-index:1;transition:transform .2s}
-.st-host.bump{animation:bump .5s}
-@keyframes bump{30%{transform:translateY(-2%) rotate(-2deg)}}
-.st-pic{width:50.78%;left:6.72%;top:16.39%;aspect-ratio:1448/1086}
-.st-pic>*{position:absolute}
-.st-paper{inset:18.6% 12.71% 18.78%;background:var(--paper)}
-.st-art{width:72.93%;height:61.14%;left:13.54%;top:19.34%;object-fit:contain}
-.st-frame{inset:0;width:100%;height:100%}
-.st-stamp{left:31.95%;width:22.66%;top:51.11%;z-index:4;animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes stamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}}
-.st-card{width:32.03%;left:58.75%;height:23.61%;top:56.95%;display:flex;align-items:center;flex-direction:column;border-radius:2cqw;border:.38cqw solid var(--ink);background:var(--cream);color:var(--ink);box-shadow:.2cqw .55cqw 0 var(--ink);z-index:2}
-.st-label{position:absolute;top:-2cqw;min-width:18.28cqw;padding:0 1.4cqw;height:3.52cqw;font-size:1.72cqw;border-color:var(--ink);background:var(--gold);color:var(--ink)}
-.st-card.sold .st-label{background:var(--coral)}.st-card.rev .st-label{background:var(--mint)}
-.st-price{font-size:6.2cqw;line-height:1;margin-top:2.6cqw;letter-spacing:-.04em;font-weight:800}
-.st-price.pop{animation:pop .35s}
-@keyframes pop{40%{transform:scale(1.12)}}
-.st-sub{font:800 1.9cqw/1.2 Nunito,sans-serif;color:#44465d;margin-top:.4cqw;text-align:center;padding:0 1cqw}
-.st-ribbon{max-width:92%;padding:0 3.2cqw;left:50%;transform:translateX(-50%);height:10.7%;top:84.45%;font-size:2.5cqw;gap:3cqw;border-width:.34cqw;font-weight:800;z-index:3}
-.st-ribbon span.q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-ribbon .gain{color:var(--mint);padding-left:3cqw;border-left:.2cqw solid var(--cream)}.st-ribbon .loss{color:var(--coral);padding-left:3cqw;border-left:.2cqw solid var(--cream)}
-.steps{display:flex;gap:1.6cqw}.steps i{width:2.5cqw;height:2.5cqw;background:var(--cream);border-radius:100%}
-.steps i.on{border:.68cqw solid var(--gold);background:var(--ink)}
-.st-panel{left:6.7%;top:16.4%;width:50.8%;height:64%;background:var(--cream);color:var(--ink);border:.38cqw solid var(--ink);border-radius:2cqw;box-shadow:.2cqw .55cqw 0 var(--ink);padding:2.2cqw 2.6cqw;display:flex;flex-direction:column;gap:1cqw;z-index:2;overflow:hidden}
-.st-panel h3{margin:0;font-size:2.6cqw;line-height:1.1}
-.st-panel .k{font:800 1.5cqw Poppins,sans-serif;color:#8a6d00;letter-spacing:.08em}
-.st-join{font:800 1.9cqw Nunito,sans-serif}
-.st-code{font:800 7cqw/1 Poppins,sans-serif;letter-spacing:.12em;color:var(--ink)}
-.st-people{display:flex;flex-wrap:wrap;gap:.8cqw}
-.st-people span{background:#fff;border:.2cqw solid var(--ink);border-radius:99px;padding:.3cqw 1.2cqw;font:800 1.7cqw Nunito,sans-serif}
-.st-people span.done{background:var(--mint)}
-.st-rows{display:grid;gap:.6cqw}
-.st-rows div{display:flex;justify-content:space-between;gap:1cqw;background:#fff;border:.2cqw solid var(--ink);border-radius:1cqw;padding:.4cqw 1.2cqw;font:800 1.9cqw Nunito,sans-serif}
-.st-rows div.first{background:var(--gold)}
-.st-aw{left:58.75%;top:16.4%;width:35%;height:64%;display:grid;gap:1cqw;align-content:start;z-index:2}
-.st-aw div{background:var(--cream);color:var(--ink);border:.3cqw solid var(--ink);border-radius:1.4cqw;padding:.8cqw 1.4cqw;box-shadow:.15cqw .4cqw 0 var(--ink)}
-.st-aw b{display:block;font:800 1.5cqw Poppins,sans-serif;color:#a23a2b;letter-spacing:.05em}
-.st-aw span{font:800 1.65cqw/1.25 Nunito,sans-serif}
-.st-big{font:800 6cqw/1 Poppins,sans-serif;color:var(--ink)}
-.st-pause{inset:0;background:#16172fcc;display:grid;place-items:center;font-size:3cqw;z-index:9;text-align:center}
-/* TV (watch mode) */
-body.tv{overflow:hidden;background:#000}
-body.tv:before{display:none}
-body.tv .bar,body.tv #panel{display:none}
-body.tv main{max-width:none;padding:0;height:100vh;display:grid;place-items:center}
-body.tv .stagewrap{width:min(100vw,177.78vh)}
-body.tv .stage{border:0;border-radius:0;box-shadow:none}
-/* phone panel */
-.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
-.phone{background:var(--teal);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px}
-.phone.y{background:#ffe27a}.phone.g{background:#a9f5c2}.phone.c{background:var(--cream)}
-.phone .who{font:800 13px Poppins,sans-serif;letter-spacing:.06em;text-align:center;text-transform:uppercase;margin:0 0 4px}
-.phone h2{margin:0 0 10px;text-align:center;font-size:22px;line-height:1.2}
-.tipcard{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;margin:8px 0}
-.tipcard img{width:52px}.tipcard b{font:800 14px Poppins,sans-serif;letter-spacing:.04em}
-.tipcard p{margin:2px 0 0;font-size:16px}
-.cashline{display:flex;justify-content:center;gap:16px;font:800 19px Poppins,sans-serif;margin:8px 0}
-.bids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.bids button{flex-direction:column;gap:0;min-height:62px;padding:6px;line-height:1.1}
-.bids button small{font:800 12px Nunito,sans-serif;opacity:.75}
-.need{color:var(--red);text-align:center;margin:4px 0;font-size:15px}
-.notes{margin-top:12px}.notes summary{cursor:pointer;font:800 15px Poppins,sans-serif}
-.notes ol{margin:6px 0 0;padding-left:20px;font-size:15px}
-.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:17px;margin:8px 0}.kv b{text-align:right}.kv .red{color:var(--red)}
-.plist{display:grid;gap:6px;margin:10px 0}
-.plist div{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px}
-.plist .em{font-size:22px}.plist .nm{flex:1;font-weight:900}.plist .tag{font-size:12px;background:var(--gold);border-radius:6px;padding:1px 6px;border:1px solid var(--ink)}
-.plist .off{opacity:.5}
-.plist button{min-height:30px;font-size:13px;padding:0 10px;box-shadow:none}
-.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:38px;font-size:14px;box-shadow:none;padding:4px 12px}.seg button[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 2px var(--ink) inset}
-.copy{display:flex;gap:6px}.copy input{font-size:14px;min-height:40px}.copy button{min-height:40px;box-shadow:none}
-/* drawing pad */
-.pad{position:relative;width:100%;aspect-ratio:960/604;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);touch-action:none}
-.pad canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-.pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 6px}
-.pal button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;box-shadow:none;border:2px solid var(--ink)}
-.pal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;transform:scale(1.1)}
-/* color wheel */
-.wheelbtn{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #16205e33!important;background:radial-gradient(circle,var(--cur,#fff) 0 28%,transparent 30%),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)!important;cursor:pointer}
-.wheelbtn[aria-pressed=true]{outline:3px solid var(--sr-navy,#16205e);outline-offset:2px}
-@media(max-width:700px){.wheelbtn{width:40px!important;height:40px!important;min-height:40px!important}}
-.cpov{position:fixed;inset:0;background:rgba(10,14,40,.45);display:grid;place-items:center;z-index:9999}
-.cp{background:#1e2030;color:#fff;border-radius:14px;padding:0 0 14px;width:min(340px,94vw);box-shadow:0 18px 50px #0008;font-family:inherit}
-.cphead{background:#15161f;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:800;font-size:20px}
-.cpbody{display:flex;gap:18px;justify-content:center;align-items:center;padding:14px}
-.cpwheel{width:220px;height:220px;max-width:62vw;max-height:62vw;touch-action:none;cursor:crosshair}
-.cpbar{width:24px;height:200px;touch-action:none;cursor:ns-resize}
-.cprow{display:flex;align-items:center;gap:10px;padding:0 14px}
-.cpprev{width:38px;height:38px;border-radius:10px;flex:none;border:2px solid #fff3}
-.cp button{background:#2a2d40!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:36px!important;padding:4px 12px!important;font:800 18px/1 inherit!important;box-shadow:none!important;cursor:pointer}
-.cp button:hover{background:#3a3e58!important}
-.cphex{flex:1;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:8px;padding:8px 10px;font:700 15px ui-monospace,monospace;text-align:center}
-.cpnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin:12px 14px 0;padding:10px;background:#15161f;border-radius:10px}
-.cpnums label{display:flex;align-items:center;gap:6px;font-weight:800}
-.cpnums input{width:100%;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:7px;padding:6px;text-align:center;font:700 14px inherit}
-.cprow2{display:flex;gap:8px;margin:12px 14px 0}.cprow2 button{flex:1;font-size:14px!important}
-.cpwheel,.cpbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
-.cphint{margin:6px 14px 0;font-size:12px;opacity:.7}
-.wheelbtn{border:3px solid var(--ink)!important;box-shadow:none!important}
-.intel{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;margin:10px 0}
-.intel b.k{font:800 14px Poppins,sans-serif;letter-spacing:.04em}
-.intel ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.intel li{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:15px;padding:5px 8px;border-radius:9px;background:#f5efdd}
-.intel li.up{background:var(--gold);outline:2px solid var(--ink)}
-.intel li.done{opacity:.6}
-.intel .t{font-weight:800}.intel .v{white-space:nowrap;font:800 13px Poppins,sans-serif}
-.intel .hi{color:#14805e}.intel .lo{color:#b23a2b}
-.screwbox{margin:8px 0;text-align:center}
-.screwlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
-.reveal-v{text-align:center;font:800 18px Poppins,sans-serif;margin:6px 0}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
-.tools button{min-height:40px;font-size:14px;padding:4px;box-shadow:0 2px var(--ink)}
-.tools button[aria-pressed=true]{background:var(--gold)}
-.sizes{display:flex;align-items:center;gap:8px;margin:6px 0}
-.sizes button{width:40px;min-height:38px;padding:0;box-shadow:none}
-.sizes button[aria-pressed=true]{background:var(--gold)}
-.sizes i{display:block;background:var(--ink);border-radius:50%}
-.sizes input{flex:1;accent-color:var(--ink)}
-.draw-wrap{max-width:700px;margin:0 auto}
-.final-me{font:800 34px Poppins,sans-serif;text-align:center;margin:4px 0}
-.awards{display:grid;gap:8px;margin-top:10px}
-.awards div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px}
-.awards b{display:block;font:800 13px Poppins,sans-serif;color:#a23a2b;letter-spacing:.05em}
-.rev-list{display:grid;gap:8px;margin-top:8px;max-height:420px;overflow:auto}
-.rev-list div{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:14px}
-.rev-list img{width:64px;aspect-ratio:1.59;object-fit:contain;background:var(--paper);border-radius:6px;border:1px solid #0003}
-.up{color:#14803c}.down{color:var(--red)}
-.modal{position:fixed;inset:0;background:#16172fcc;display:grid;place-items:center;padding:14px;z-index:80}
-.modal .box{background:#a9f5c2;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px;width:min(400px,100%);text-align:center}
-.modal img{width:150px}
-.sfx-btn{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:22px;border:3px solid #16172f;background:#fff;box-shadow:0 3px 0 #16172f;cursor:pointer}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
+<link rel="icon" href="/arcade/app.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/arcade/party.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<link rel="stylesheet" href="/arcade/scamhammer-play.css">
+<link rel="stylesheet" href="/arcade/illustrated.css">
+<link rel="stylesheet" href="/arcade/membership.css">
+<link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/dispenser.css">
+<link rel="prefetch" href="/arcade/scamhammer-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-1.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-2.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-scamhammer.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
 </head>
-<body>
-<div class="bar"><a class="back" href="/">← Squad Arcade</a><img class="logo" src="/sh-logo.webp" alt="Scam &amp; Hammer" id="hlogo" hidden><span class="sp"></span><span id="hright" class="row"></span></div>
+<body class="party-menu" data-party="scamhammer">
+<header class="party-head"><div class="head-row">
+  <a class="party-brand" href="/" aria-label="Squad Arcade home"><img src="/arcade/pad.svg" alt=""><span>Squad <b>Arcade</b></span></a>
+  <img id="hlogo" hidden src="/arcade/scamhammer-title.webp" alt="Scam &amp; Hammer">
+  <div id="hright"></div>
+  <button type="button" class="party-book" aria-label="How to play" aria-haspopup="dialog"></button><button type="button" class="sfx-btn" aria-label="Mute sounds"></button>
+  <button type="button" hidden id="game-tickets" aria-label="Tickets and packs" aria-haspopup="dialog"></button>
+  <div id="sa-account"></div>
+</div></header>
 <main id="app"></main>
-<script src="/account.js"></script>
+<script src="/arcade/catalog.js"></script><script src="/arcade/wardrobe.js"></script><script src="/arcade/dispenser.js"></script><script src="/account.js"></script>
 <script src="/sfx.js"></script>
+<script src="/arcade/party.js"></script><script src="/arcade/account-ui.js"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -243,68 +71,43 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 /* ---------------- home ---------------- */
 function home(msg){
-  stopPoll();S=null;lastStage='';lastPanel='';document.body.classList.remove('tv');$('#hlogo').hidden=true;$('#hright').innerHTML='';
-  const hash=inviteCode();
+  stopPoll();S=null;PS=null;lastStage='';lastPanel='';lastHead='';
+  document.body.classList.remove('tv','jj-tv');
   const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('sh-name',ls.get('jj-name',ls.get('sr-name','')));
   let em=window.SA&&SA.user()&&EMOJI.includes(SA.user().emoji)?SA.user().emoji:ls.get('sh-emoji',ls.get('jj-emoji',EMOJI[Math.floor(Math.random()*EMOJI.length)]));
-  app.innerHTML=`<div class="hero"><div><img class="lg" src="/sh-logo.webp" alt="Scam &amp; Hammer"><p class="tag">Draw two secret paintings. Bid on everyone else’s. Buy low, sell high, and leave the auction richest.</p><p class="tag small">3–8 players • about 15 minutes • put the auction on a TV with Watch mode</p></div>
-    <img class="rz" src="/sh-ritz-host.webp" alt="Ritz the raccoon auctioneer"></div>
-    ${msg?`<div class="card" style="margin-bottom:14px;background:var(--gold)">${esc(msg)}</div>`:''}
-    <div class="grid3">
-      <section class="card"><h2>Host a game</h2>
-        <label for="hn">Your name</label><input id="hn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
-        <p class="small" style="margin:10px 0 6px">Pick your avatar</p><div class="avatars" id="avs">${EMOJI.map(e=>`<button data-e="${e}" aria-pressed="${e===em}" aria-label="Avatar ${e}">${e}</button>`).join('')}</div>
-        <p style="margin:14px 0 0"><button class="gold big" id="host" style="width:100%">Host a game</button></p><p class="err" id="herr"></p></section>
-      <section class="card"><h2>${hash?'You’re invited!':'Join a game'}</h2>
-        <label for="jc">Room code</label><input id="jc" maxlength="4" autocomplete="off" placeholder="e.g. GAVL" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
-        <label for="jn" style="display:block;margin-top:10px">Your name</label><input id="jn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
-        <p style="margin:14px 0 0"><button class="mint big" id="join" style="width:100%">Join a game</button></p><p class="err" id="jerr"></p>
-        <p class="small muted">Uses the avatar picked on the left.</p></section>
-      <section class="card"><h2>Watch mode</h2><p class="small">Put the auction on a TV or shared screen. Secret titles, tips and loans stay on phones.</p>
-        <label for="wc">Room code</label><input id="wc" maxlength="4" autocomplete="off" placeholder="e.g. GAVL" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
-        <p style="margin:12px 0 0"><button class="dark big" id="watch" style="width:100%">Watch on this screen</button></p><p class="err" id="werr"></p></section>
-    </div>
-    <p class="how"><b>How it works:</b> everyone draws two secret titles. One is secretly worth a lot ($3,000–5,000), one is worth very little, and nobody knows which, not even the artist. Everyone gets a secret list of 3 titles to watch for, plus a different tip before each sale. Bids start at $400 and go up $100 or $200. Artists earn half of what their painting sells for. Halfway through, everyone gets one <b>screw</b> to force another player to bid. Borrow $1,000 and repay $1,500 at the end. <b>Score = cash + true value of art you own − loans.</b></p>`;
-  $$('#avs button').forEach(b=>b.onclick=()=>{em=b.dataset.e;ls.set('sh-emoji',em);$$('#avs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  const go=async(body,errEl)=>{
-    errEl.textContent='';
-    const r=await fetch('/api/sh/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server.'}));
-    if(r.error){errEl.textContent=r.error;return}
-    sess={code:r.code,token:r.token,id:r.id};ls.set('sh-session',sess);
-    history.replaceState(null,'',location.pathname);startPoll();
-  };
-  $('#host').onclick=()=>{const n=$('#hn').value.trim();if(!n){$('#herr').textContent='Type your name first.';$('#hn').focus();return}ls.set('sh-name',n);go({t:'create',name:n,emoji:em},$('#herr'))};
-  const join=()=>{const c=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim();if(!/^[A-Z]{4}$/.test(c)){$('#jerr').textContent='Codes are 4 letters.';return}if(!n){$('#jerr').textContent='Type your name first.';$('#jn').focus();return}ls.set('sh-name',n);go({t:'join',code:c,name:n,emoji:em},$('#jerr'))};
-  $('#join').onclick=join;$('#jn').onkeydown=e=>{if(e.key==='Enter')join()};$('#jc').onkeydown=e=>{if(e.key==='Enter')join()};
-  $('#watch').onclick=()=>{const c=$('#wc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#werr').textContent='Codes are 4 letters.';return}go({t:'join',code:c,watch:true,name:'TV'},$('#werr'))};
-  if(hash&&name){history.replaceState(null,'',location.pathname);go({t:'join',code:hash.toUpperCase(),name,emoji:em},$('#jerr'))}
-  else if(hash){
-    history.replaceState(null,'',location.pathname);
-    const m=document.createElement('div');m.className='modal';
-    m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="it">
-      <img src="/sh-ritz-host.webp" alt=""><h2 id="it" style="margin:4px 0">Joining room <span class="chip" style="font-size:24px">${esc(hash.toUpperCase())}</span></h2>
-      <p>What should everyone call you?</p><input id="iname" maxlength="18" autocomplete="off" placeholder="Your name">
-      <div class="row" style="justify-content:center;margin-top:12px"><button class="gold big" id="igo">Join the auction</button><button id="ino">Cancel</button></div><p class="err" id="ierr"></p></div>`;
-    document.body.appendChild(m);const inp=m.querySelector('#iname');inp.focus();
-    const j=()=>{const v=inp.value.trim();if(!v){m.querySelector('#ierr').textContent='Type your name first.';inp.focus();return}
-      ls.set('sh-name',v);m.remove();go({t:'join',code:hash.toUpperCase(),name:v,emoji:em},$('#jerr'))};
-    m.querySelector('#igo').onclick=j;inp.onkeydown=e=>{if(e.key==='Enter')j();if(e.key==='Escape')m.remove()};m.querySelector('#ino').onclick=()=>m.remove();
-  }
+  const code=inviteCode().toUpperCase();
+  if(code)history.replaceState(null,'',location.pathname);
+  Party.menu({name,emoji:em,code,message:msg||'',
+    async enter({mode,name,code,emoji,vote}){
+      const watch=mode==='extra';
+      if(!watch)ls.set('sh-name',name);
+      const body=mode==='host'?{t:'create',name,emoji}:watch?{t:'join',code,watch:true,name:'TV'}:{t:'join',code,name,emoji};
+      const r=await SA.api('/api/sh/act',body);
+      if(r.error)throw r.error;
+      sess={code:r.code,token:r.token,id:r.id};ls.set('sh-session',sess);
+      history.replaceState(null,'',location.pathname);startPoll();
+    }
+  });
 }
 
-/* ---------------- polling ---------------- */
 function startPoll(){stopPoll();poll();pollT=setInterval(poll,700)}
 function stopPoll(){clearInterval(pollT);pollT=null}
 let pf=0;const recon=on=>{let b=document.getElementById('recon');if(on&&!b){b=document.createElement('div');b.id='recon';b.setAttribute('role','status');b.textContent='Reconnecting… the server is restarting. Hang tight, your game is saved.';b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;background:#16172f;color:#ffda46;border:2px solid #ffda46;border-radius:12px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;max-width:92vw;text-align:center';document.body.appendChild(b)}if(!on&&b)b.remove()};
 async function poll(){
-  if(!sess||busy)return;busy=true;
-  let r;try{r=await fetch(`/api/sh/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;if(++pf===3)recon(true);return}
+  if(!sess||busy)return;busy=true;const requestSession=sess;
+  let r;try{r=await fetch(`/api/sh/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;if(requestSession!==sess)return;if(++pf===3)recon(true);return}
   pf=0;recon(false);
-  busy=false;
+  busy=false;if(requestSession!==sess)return;
   if(r.gone||r.kicked){ls.del('sh-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
-  offset=r.now-Date.now();S=r;render();
+  offset=r.now-Date.now();S=r;render();Party.payout(r.payout);
 }
-setInterval(()=>{const t=$('#tm');if(t&&t.dataset.end){const s=left(+t.dataset.end);t.textContent='⏱ '+fmt(s);t.classList.toggle('low',s<=10)}},250);
+setInterval(()=>{
+  if(!S?.end||S.paused||S.phase!=='draw')return;
+  const seconds=left(S.end);
+  for(const t of $$('#tm,#st-time')){
+    t.textContent=fmt(seconds);t.classList.toggle('low',seconds<=10);
+  }
+},250);
 
 /* ---------------- render ---------------- */
 // Sound effects. Auction sounds play on the TV (Watch mode), or on phones when there's no TV.
@@ -332,77 +135,167 @@ function sounds(a,b){
   if(b.phase==='reveal'&&b.reveal&&(!a.reveal||a.reveal.n!==b.reveal.n)&&pub){const c=b.reveal.cur;if(!c.unsold)SFX.play(c.value-c.price>=0?'gain':'loss')}
   if(a.wallet&&b.wallet&&b.wallet.loans>a.wallet.loans)SFX.play('cash');
 }
+const shIcon=key=>Party.icon(key);
+const shScrew='<svg viewBox="0 0 30 30" class="ico" aria-hidden="true" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g transform="rotate(42,15,15)"><path d="M5 3h6v4h4V3h6v5l-5 4v13l-3 3-3-3V12L5 8Z"/><path d="m8 16 10-3M8 20l10-3M8 24l10-3"/></g></svg>';
 function render(){
+  const prior=PS;
   sounds(PS,S);PS=S;
-  if(window.SFX&&!document.querySelector('.sfx-btn'))SFX.button(document.body);
   document.body.classList.toggle('tv',!!S.me.watcher);
   header();
-  if(!$('#stagewrap')){app.innerHTML=`<div class="play" id="play"><div class="stagewrap" id="stagewrap"></div><div id="panel"></div></div>`;lastStage='';lastPanel=''}
-  $('#play').style.gridTemplateColumns=S.phase==='draw'&&!S.me.watcher?'minmax(0,1fr)':'';
-  $('#stagewrap').hidden=S.phase==='draw'&&!S.me.watcher&&S.me.inMatch;
-  stageView();panelView();
+  if(!$('#stagewrap')){
+    app.innerHTML='<div class="play" id="play"><div class="stagewrap" id="stagewrap"></div><div id="panel"></div></div>';
+    lastStage='';lastPanel='';
+  }
+  const activeDrawing=S.phase==='draw'&&!S.me.watcher&&S.me.inMatch;
+  $('#play').dataset.phase=S.phase;
+  $('#play').classList.toggle('studio',activeDrawing);
+  $('#stagewrap').hidden=activeDrawing;
+  if(S.phase!=='lobby'||S.me.watcher)$('#play .sh-guide')?.remove();
+  else if(!$('#play .sh-guide'))$('#play').insertAdjacentHTML('beforeend',auctionGuide());
+  if(!activeDrawing){
+    document.querySelector('.cpov')?.close();
+    stageView(prior);
+  }
+  if(S.phase!=='auction')$('#loan-dialog')?.close();
+  panelView();
+  const stale=$('#sh-pause');
+  if(!S.paused)stale?.remove();
+  else if(!S.me.watcher&&(!stale||stale.dataset.end!==String(S.paused.canEnd))){
+    stale?.remove();
+    const warning=document.createElement('div');
+    warning.id='sh-pause';warning.dataset.end=String(S.paused.canEnd);warning.setAttribute('role','status');
+    warning.innerHTML=`<div>${shIcon('pause')} Paused. Waiting for ${S.min} players to reconnect.</div>
+      ${S.paused.canEnd&&S.me.host?'<button id="endnow" class="coral">End game now</button>':''}`;
+    app.prepend(warning);
+    if($('#endnow'))$('#endnow').onclick=()=>act({t:'end'}).then(poll);
+  }
 }
 let lastHead='';
 function header(){
   $('#hlogo').hidden=false;
   const w=S.wallet,end=S.paused?null:(S.phase==='draw'?S.end:null);
   const k=JSON.stringify([S.code,w&&w.cash,end,S.phase]);if(k===lastHead&&$('#leave'))return;lastHead=k;
-  $('#hright').innerHTML=`<span class="chip">Room ${esc(S.code)}</span>${w?`<span class="chip cash ${w.cash<500?'low':''}"><img src="/sh-coin.webp" alt="">${$m(w.cash)}</span>`:''}${end?`<span class="chip" id="tm" data-end="${end}">⏱ ${fmt(left(end))}</span>`:''}<button id="leave">Leave</button>`;
-  $('#leave').onclick=async()=>{if(S.phase!=='lobby'&&S.phase!=='final'&&S.me.inMatch&&!confirm('Leave the auction? Your paintings stay in the game.'))return;await act({t:'leave'});ls.del('sh-session');sess=null;home()};
+  $('#hright').innerHTML=`<span class="sh-chip"><span>Room</span> ${esc(S.code)}</span>
+    ${w?`<span class="sh-chip sh-funds${w.cash<500?' sh-low':''}" title="Cash available">${shIcon('coin')}${$m(w.cash)}</span>`:''}
+    ${end?`<span class="sh-chip sh-time">${shIcon('timer')}<span id="tm" role="timer" data-end="${end}">${fmt(left(end))}</span></span>`:''}
+    <button id="leave">${shIcon('logout')} Leave</button>`;
+  $('#leave').onclick=async()=>{
+    if(S.phase!=='lobby'&&S.phase!=='final'&&S.me.inMatch&&!await askSH('Leave this auction?','Your paintings will stay on the auction floor.','Leave auction'))return;
+    $('#leave').disabled=true;
+    stopPoll();await act({t:'leave'});
+    ls.del('sh-session');sess=null;PS=null;
+    $('#sh-pause')?.remove();
+    home();
+  };
 }
-const P=id=>S.players.find(p=>p.id===id)||{name:'?',emoji:'❔'};
-const ritz=pose=>`<img class="st-host" src="/sh-ritz-${pose}.webp" alt="Ritz the raccoon">`;
-function frame(art){return `<div class="st-pic"><div class="st-paper"></div>${art?`<img class="st-art" src="${esc(art)}&tok=${esc(sess.token)}" alt="The painting up for auction">`:''}<img class="st-frame" src="/sh-frame.webp" alt=""></div>`}
+function askSH(title,detail,action){
+  return new Promise(resolve=>{
+    const m=document.createElement('dialog');m.className='sh-dialog';
+    m.setAttribute('aria-label',title);
+    m.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><p>${esc(detail)}</p><div class="row"><button value="cancel" autofocus>Cancel</button><button class="coral" value="yes">${esc(action)}</button></div></form>`;
+    m.onclose=()=>{resolve(m.returnValue==='yes');m.remove()};
+    document.body.append(m);m.showModal();
+  });
+}
+const ritz=pose=>`<img width="560" height="560" class="st-host" src="/sh-ritz-${pose}.webp" alt="Ritz the raccoon">`;
+// This lectern sits in front of Ritz until the price placard takes its place.
+const lectern=`<svg class="st-lectern" viewBox="0 0 400 133" aria-hidden="true" fill="none" stroke="#321c27" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="walnut" x1="0" y1="1" x2=".1" y2="0"><stop stop-color="#59271f"/><stop offset=".74" stop-color="#a14620"/><stop offset="1" stop-color="#471e19"/></linearGradient>
+    <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff39d"/><stop offset=".42" stop-color="#ffb831"/><stop offset="1" stop-color="#a9521b"/></linearGradient>
+    <g id="flourish" fill="url(#brass)">
+      <path d="M184 63C153 46 130 26 97 42C87 47 91 63 103 60C110 58 114 47 105 48C123 37 137 61 152 64C129 56 123 69 100 65C122 84 142 61 159 70Q138 71 132 89Q152 73 183 78Z"/>
+      <path d="M126 41Q141 48 150 55M168 67L155 63" stroke="#fbdfa0" stroke-width="3"/>
+    </g>
+  </defs>
+  <path d="M17 16H381L357 130H45Z" fill="url(#walnut)"/>
+  <path d="M38 29L59 127H344L360 29Z" stroke="#dc7127" stroke-width="3"/>
+  <path d="M46 39Q96 30 133 34M240 93L330 88M63 48Q71 46 80 48M287 36L346 38M80 87L113 86" stroke="#62231c" stroke-width="2.5"/>
+  <path d="M32 24L52 126H77L58 22ZM343 22L327 127H352L368 22Z" fill="url(#brass)"/>
+  <path d="M45 29L57 94M356 29L345 96" stroke="#94431f"/>
+  <path d="M16 10Q192 1 384 10L371 27Q201 21 30 27Z" fill="url(#brass)"/>
+  <path d="M6 6Q189 0 392 5L397 15Q203 9 3 18Z" fill="#b45022"/>
+  <path d="M16 9L92 7M297 8L381 9" stroke="#f9973a" stroke-width="3"/>
+  <use href="#flourish"/><use href="#flourish" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M157 57L168 31L183 38L200 19L217 38L232 31L243 57L200 96Z" fill="url(#brass)"/>
+  <path d="M200 40L215 61L200 78L185 61Z" fill="#08786b"/>
+  <path d="M197 52L192 60" stroke="#8be8ba" stroke-width="3"/>
+</svg>`;
+const artURL=art=>esc(art)+'&tok='+esc(sess.token);
+// Corner carvings sit outside the canvas. The entire 960 x 604 painting remains visible.
+function frame(art){
+  return `<div class="st-pic"><div class="st-paper">${art?`<img class="st-art" src="${artURL(art)}" alt="Painting on the auction block">`:'<span>No drawing submitted</span>'}</div>
+  <svg class="st-frame" aria-hidden="true" viewBox="0 0 640 430" fill="none" stroke="#351c20" stroke-width="3" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="gilt" x1="0%" x2="28%" y1="0%" y2="100%"><stop stop-color="#ffe48e"/><stop offset=".22" stop-color="#ee9231"/><stop offset=".32" stop-color="#ffce4a"/><stop offset=".45" stop-color="#fff2a7"/><stop offset=".56" stop-color="#efa333"/><stop offset="1" stop-color="#a75021"/></linearGradient>
+      <path id="carve" d="M15 15C6 24 6 34 17 38C6 48 9 65 20 76Q17 56 29 54C24 71 48 70 38 87Q57 70 39 50Q48 51 56 58Q57 47 50 39Q70 57 87 38C71 48 69 24 54 29Q56 17 76 20C65 9 48 6 38 17C34 6 24 6 15 15Z"/>
+      <g id="corner" fill="url(#gilt)"><use href="#carve"/><path d="M21 21Q42 17 43 43Q17 42 21 21Z" fill="#b75b20"/><path d="M21 21Q35 24 42 42Q24 35 21 21" fill="#ffe89c" stroke="none"/><path d="M27 47Q19 42 15 57M47 27Q42 19 57 15M48 34Q52 42 66 37M34 48Q42 52 37 66" fill="none" stroke-width="2"/></g>
+      <g id="finial" fill="url(#gilt)"><path d="M268 19Q274 6 290 14L301 18Q305 10 314 12L320 2L326 12Q335 10 339 18L350 14Q366 6 372 19C350 11 345 39 329 30L320 44L311 30C295 39 290 11 268 19Z"/><path d="m320 12 8 10-8 12-8-12Z" fill="#008578"/></g>
+    </defs>
+    <rect x="22" y="16" width="596" height="398" rx="5" stroke="#331d21" stroke-width="9"/>
+    <rect x="37" y="31" width="566" height="368" stroke="url(#gilt)" stroke-width="35"/>
+    <rect x="24" y="19" width="592" height="392" stroke="#fbe98e" stroke-width="4"/>
+    <rect x="31" y="25" width="578" height="380" stroke="#804522" stroke-width="3"/>
+    <rect x="38" y="32" width="564" height="366" stroke="#884421" stroke-dasharray="1 8" stroke-linecap="round" stroke-width="5"/>
+    <rect x="38" y="30" width="564" height="366" stroke="#fff0a2" stroke-dasharray="1 8" stroke-linecap="round" stroke-width="3.5"/>
+    <rect x="48" y="42" width="544" height="346" stroke="#ffeaa5" stroke-width="7"/>
+    <rect x="51" y="45" width="538" height="340" stroke-width="5"/>
+    <use href="#finial"/><use href="#finial" transform="translate(640 430) rotate(180)"/>
+    <use href="#corner"/><use href="#corner" transform="translate(640 0) scale(-1 1)"/><use href="#corner" transform="translate(640 430) rotate(180)"/><use href="#corner" transform="translate(0 430) scale(1 -1)"/>
+  </svg></div>`;
+}
 function stageKey(){
   const L=S.lot,R=S.reveal;
-  return JSON.stringify([S.phase,S.v,!!S.paused,L&&[L.n,L.stage,L.step,L.high],R&&R.n,S.ready]);
+  return JSON.stringify([S.code,S.phase,S.v,!!S.paused,L&&[L.n,L.stage,L.step,L.high],R&&R.n,S.ready,S.total,S.early]);
 }
-function stageView(){
+function stageView(prior){
   const k=stageKey();if(k===lastStage)return;lastStage=k;
   const ph=S.phase,L=S.lot,host=location.host;
-  let h=`<img class="st-logo" src="/sh-logo.webp" alt="Scam &amp; Hammer"><div class="st-badge">${S.me.watcher?'WATCH MODE':'LIVE AUCTION'}</div>`;
-  if(ph==='lobby'){
-    const seated=S.players.filter(p=>p.seated);
-    h+=`<div class="st-tit">LOBBY</div>${ritz('host')}
-      <div class="st-panel"><span class="k">JOIN THE AUCTION</span><div class="st-join">Go to <b>${esc(host)}/scam-hammer</b> and enter</div><div class="st-code">${esc(S.code)}</div>
-        <span class="k">${seated.length} / ${S.max} BIDDERS${seated.length<S.min?` · NEED ${S.min}`:''}</span><div class="st-people">${seated.map(p=>`<span>${p.emoji} ${esc(p.name)}</span>`).join('')}</div></div>
-      <div class="st-ribbon"><span class="q">“Welcome, welcome! Wallets out, standards down.”</span></div>`;
-  }else if(ph==='draw'){
-    const ppl=S.players.filter(p=>p.done!==undefined);
-    h+=`<div class="st-tit">ARTISTS AT WORK</div>${ritz('host')}
-      <div class="st-panel"><span class="k">EVERYONE IS DRAWING TWO SECRET TITLES</span><div class="st-big">${S.ready||0} / ${S.total||ppl.length}</div><span class="k">FINISHED</span>
-        <div class="st-people">${ppl.map(p=>`<span class="${p.done?'done':''}">${p.done?'✓ ':''}${p.emoji} ${esc(p.name)}</span>`).join('')}</div></div>
-      <div class="st-ribbon"><span class="q">${S.early?'Everyone’s done! Opening the doors…':'“Take your time. Actually, don’t. ⏱ '+fmt(left(S.end))+'”'}</span></div>`;
+  const plate=t=>`<div class="st-label">${t}</div>`;
+  const quote=(t,extra='')=>`<div class="st-ribbon ${extra}">${t}</div>`;
+  const publicLine=esc((S.line||'').replace(/^🔩 /u,''));
+  const previous=prior?.lot;
+  const roster=ppl=>`<div class="st-people">${ppl.map(p=>`<span class="${p.done?'done':''}">${p.done?shIcon('check'):Party.avatar(p.emoji)} ${esc(p.name)}</span>`).join('')}</div>`;
+  let h=S.me.watcher?`<button class="st-live" title="Leave watch mode">${shIcon('tv')} Exit TV</button>`:'';
+  if(ph==='lobby'||ph==='draw'){
+    const seated=S.players.filter(p=>p.seated),people=S.players.filter(p=>p.done!==undefined);
+    h+=ritz('host')+lectern+`<div class="st-ticket">
+      <div class="st-brand">${shIcon('gavel')} ${ph==='lobby'?'Auction lobby':'Artists at work'}</div>
+      ${ph==='lobby'?`<p>Room code</p><strong class="st-code">${esc(S.code)}</strong>
+      <div class="st-join">Join at <b>${esc(host)}</b></div>`:
+      `<strong class="st-code">${S.ready||0} / ${S.total||people.length}</strong><p>Artists finished</p>`}
+      ${S.me.watcher?roster(ph==='lobby'?seated:people):`<div class="st-count">${shIcon('users')} ${seated.length} / ${S.max} bidders</div>`}
+    </div>`;
+    h+=quote(ph==='lobby'?'“Welcome, welcome! Wallets out, standards down.”':S.early?'Everyone’s done. Opening the doors…':`Time to paint ${shIcon('timer')} <span id="st-time">${fmt(left(S.end))}</span>`);
   }else if(ph==='auction'&&L){
-    const sold=L.stage==='sold',nos=L.stage==='nosale';
-    h+=`<div class="st-tit">LOT &nbsp;${String(L.n).padStart(2,'0')} / ${String(L.of).padStart(2,'0')}</div>${frame(L.art)}`;
-    if(sold)h+=`<img class="st-stamp" src="/sh-sold.webp" alt="SOLD!">`;
-    h+=ritz(sold?'hammer-down':'host');
-    let label='HIGH BID',price=$m(L.high),sub=L.leader?`${esc(L.leader)} is leading`:`No bids yet · by ${esc(L.artist)}`;
-    if(L.stage==='intro'){label='UP NEXT';price=$m(0);sub=`A new painting by ${esc(L.artist)}`}
-    if(sold){label='SOLD TO '+esc(String(L.owner).toUpperCase());price=$m(L.price);sub=`True value <b>${$m(L.value)}</b> · ${esc(L.owner)} ${L.value>=L.price?'gains':'loses'} ${$m(Math.abs(L.value-L.price))}`}
-    if(nos){label='NO SALE';price='$0';sub=`True value ${$m(L.value)} · nobody gets it`}
-    h+=`<div class="st-card ${sold||nos?'sold':''}"><div class="st-label">${label}</div><div class="st-price ${L.bids?'pop':''}">${price}</div><div class="st-sub">${sub}</div></div>`;
-    let rib;
-    if(L.stage==='bid'&&L.step>=1)rib=`<span>${L.step===1?'Going once…':'Going twice…'}</span><span class="steps"><i class="on"></i><i class="${L.step>=2?'on':''}"></i><i></i></span>`;
-    else if(L.stage==='bid')rib=`<span class="q">${L.bids?'“'+esc(S.line)+'”':'Bidding is open! Raise your paddle.'}</span>`;
-    else if(sold||nos)rib=`<span class="q">“${esc(L.title)}”</span>`;
-    else rib=`<span class="q">“${esc(S.line)}”</span>`;
-    h+=`<div class="st-ribbon">${rib}</div>`;
+    const sold=L.stage==='sold',nos=L.stage==='nosale',intro=L.stage==='intro';
+    h+=plate(`Lot ${L.n} of ${L.of}`)+frame(L.art);
+    if(sold||nos)h+=`<div class="st-stamp${previous?.stage===L.stage?'':' struck'}">${sold?'Sold':'No sale'}</div>`;
+    h+=ritz(sold?'hammer-down':nos?'shocked':'host');
+    let label='High bid',price=$m(L.high),sub=L.leader?`${esc(L.leader)} leads`:'Waiting for a bid';
+    if(intro||!L.high){label='Opening bid';price=$m(S.rules.open);sub=`By ${esc(L.artist)}`}
+    if(sold){label='Sold to '+esc(L.owner);price=$m(L.price);sub=`Worth ${$m(L.value)} · ${L.value>=L.price?'+':'−'}${$m(Math.abs(L.value-L.price))}`}
+    if(nos){label='Unsold';price=$m(L.value);sub='True value'}
+    h+=`<div class="st-card ${sold?'sold':''}"><div class="st-cap">${label}</div><div class="st-price ${L.bids&&previous?.high!==L.high?'pop':''}">${price}</div><div class="st-sub">${sub}</div></div>`;
+    if(L.stage==='bid'&&L.step>=1)h+=quote(`${shIcon('gavel')} ${L.step===1?'Going once…':'Going twice…'} <span class="steps"><i class="on"></i><i class="${L.step>=2?'on':''}"></i><i></i></span>`,'calling');
+    else if(sold||nos)h+=quote('“'+esc(L.title)+'”');
+    else h+=quote(L.stage==='bid'&&!L.bids?'Bidding is open! Raise your paddle.':'“'+publicLine+'”');
   }else if(ph==='reveal'&&S.reveal){
     const c=S.reveal.cur,d=c.unsold?0:c.value-c.price;
-    h+=`<div class="st-tit">FINAL REVEAL · ${S.reveal.n}/${S.reveal.of}</div>${frame(c.art)}${ritz(Math.abs(d)>=1500?'shocked':'host')}
-      <div class="st-card rev"><div class="st-label">TRUE VALUE</div><div class="st-price pop">${$m(c.value)}</div><div class="st-sub">${c.unsold?`Unsold · ${esc(c.artist)} kept it`:`${esc(c.owner)} paid ${$m(c.price)}`}</div></div>
-      <div class="st-ribbon"><span class="q">${esc(c.title)}</span>${c.unsold?'':`<span class="${d>=0?'gain':'loss'}">${esc(c.owner)} ${d>=0?'gains':'loses'} ${$m(Math.abs(d))}</span>`}</div>`;
+    h+=plate(`Reveal ${S.reveal.n} of ${S.reveal.of}`)+frame(c.art)+ritz(Math.abs(d)>=1500?'shocked':'host')+
+      `<div class="st-card rev"><div class="st-cap">True value</div><div class="st-price pop">${$m(c.value)}</div><div class="st-sub">${c.unsold?'No sale':`${esc(c.owner)} paid ${$m(c.price)}`}</div></div>`;
+    h+=quote(`“${esc(c.title)}” ${c.unsold?'':`<b class="${d>=0?'gain':'loss'}">${esc(c.owner)} ${d>=0?'gains':'loses'} ${$m(Math.abs(d))}</b>`}`);
   }else if(ph==='final'&&S.final){
-    h+=`<div class="st-tit">FINAL SCORES</div>
-      <div class="st-panel"><span class="k">CASH + ART − LOANS</span><div class="st-rows">${S.final.map((f,i)=>`<div class="${i?'':'first'}"><span>${i+1}. ${f.emoji} ${esc(f.name)}</span><span>${$m(f.score)}</span></div>`).join('')}</div></div>
-      <div class="st-aw">${(S.awards||[]).slice(0,3).map(a=>`<div><b>${esc(a.title.toUpperCase())}</b><span>${esc(a.who)}: ${esc(a.text)}</span></div>`).join('')||'<div><b>NO AWARDS</b><span>Everyone paid a fair price. Suspicious.</span></div>'}</div>
-      <div class="st-ribbon"><span class="q">“${esc(S.line||'')}”</span></div>`;
+    h+=`<div class="st-scores"><div class="st-brand">${shIcon('trophy')} Final standings</div>
+      <div class="st-rows">${S.final.map((f,i)=>`<div class="${i?'':'first'}"><span>${i+1}. ${Party.avatar(f.emoji)} ${esc(f.name)}</span><b>${$m(f.score)}</b></div>`).join('')}</div></div>`;
+    h+=S.me.watcher&&S.awards?.length?`<div class="st-aw">${S.awards.map(a=>`<div><b>${esc(a.title)}</b><span>${esc(a.who)} · ${esc(a.text)}</span></div>`).join('')}</div>`:ritz('hammer-down');
+    h+=quote(publicLine||'The auction is closed.');
   }
-  if(S.paused)h+=`<div class="st-pause"><div>⏸ Paused<br><span style="font-size:2cqw">Waiting for at least ${S.min} players to reconnect.</span></div></div>`;
-  $('#stagewrap').innerHTML=`<div class="stage">${h}</div>`;
-  const rb=$('#stagewrap .st-ribbon');if(rb){const n=rb.textContent.length;if(n>44)rb.style.fontSize=Math.max(1.5,2.5*44/n).toFixed(2)+'cqw'}
+  if(S.paused)h+=`<div class="st-pause"><div>${shIcon('pause')} Paused<p>Waiting for at least ${S.min} players to reconnect.</p></div></div>`;
+  $('#stagewrap').innerHTML=`<div class="stage st-${ph}">${h}</div>`;
+  if(S.me.watcher)$('#stagewrap .st-live').onclick=()=>$('#leave').click();
+  const ribbon=$('#stagewrap .st-ribbon');
+  if(ribbon&&ribbon.textContent.length>58)ribbon.classList.add('long');
 }
 
 /* ---------------- phone panel ---------------- */
@@ -410,10 +303,10 @@ function panelKey(){
   const L=S.lot,w=S.wallet;
   return JSON.stringify([S.phase,S.me.host,S.me.inMatch,S.players.map(p=>p.id+p.name+p.online+p.seated).join(),S.settings,
     S.phase==='draw'?[S.mine&&S.mine.map(m=>m.done),S.ready]:0,
-    L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step,(L.screwTargets||[]).length,L.forcedMe],w&&[w.cash,w.loans,w.notes.length,w.screw,w.screwsGiven],(S.intel||[]).map(i=>[i.up,i.done]),S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
+    L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step,(L.screwTargets||[]).map(x=>x.id),L.forcedMe],w&&[w.cash,w.loans,w.notes.length,w.screw,w.screwsGiven],(S.intel||[]).map(i=>[i.up,i.done]),S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
 }
 function panelView(){
-  if(S.me.watcher)return;
+  if(S.me.watcher){$('#panel').replaceChildren();lastPanel='';return}
   const k=panelKey();if(k===lastPanel)return;
   // don't rebuild the drawing pad while someone is drawing
   if(S.phase==='draw'&&S.me.inMatch&&$('#pad')&&pad.lot===(nextTask()||{}).lot){lastPanel=k;drawStatus();return}
@@ -429,20 +322,36 @@ function panelView(){
 function lobbyPanel(el){
   const me=S.me,link=`${location.origin}/scam-hammer?join=${S.code.toLowerCase()}`;
   const seated=S.players.filter(p=>p.seated),online=seated.filter(p=>p.online).length;
-  el.innerHTML=`<div class="phone c"><p class="who">Lobby · Room ${esc(S.code)}</p><h2>${online} bidder${online===1?'':'s'} ready</h2>
-    <div class="copy"><input value="${esc(link)}" readonly aria-label="Invite link" id="lnk"><button id="cpy">Copy link</button></div>
-    ${window.SA&&SA.user()?'<p style="margin:8px 0 0"><button id="invfr" class="mint" style="width:100%">👋 Invite friends</button></p>':''}
-    <div class="plist">${S.players.map(p=>`<div class="${p.online?'':'off'}"><span class="em">${p.emoji}</span><span class="nm">${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="tag">HOST</span>':''}${p.waiting?'<span class="tag">NEXT GAME</span>':''}${me.host&&p.id!==me.id?`<button data-k="${p.id}">Remove</button>`:''}</div>`).join('')}</div>
-    ${me.host?`<p style="margin:12px 0 6px"><b>Drawing time</b> (for both paintings)</p><div class="seg" id="dt">${S.drawTimes.map((t,i)=>`<button data-i="${i}" aria-pressed="${S.settings.drawTime===i}">${t/60} min</button>`).join('')}</div>
-      <p style="margin:14px 0 0"><button class="gold big" id="go" style="width:100%" ${online<S.min?'disabled':''}>${online<S.min?`Need ${S.min} players`:'Start the auction'}</button></p>`
-      :`<p class="muted" style="text-align:center">Waiting for the host to start…</p>`}
-    <p class="small muted" style="margin-top:12px">📺 Got a TV? Open <b>${esc(location.host)}/scam-hammer</b> on it and choose <b>Watch mode</b> with code <b>${esc(S.code)}</b>.</p>
-    <p class="small muted">Everyone starts with ${$m(S.rules.start)}. Loans: get ${$m(S.rules.loan)}, repay ${$m(S.rules.loanCost)} at the end (max ${S.rules.maxLoans}).</p></div>`;
-  $('#cpy').onclick=()=>{const i=$('#lnk');i.select();try{navigator.clipboard.writeText(i.value).then(()=>toast('Invite link copied!'),()=>document.execCommand('copy'))}catch(e){document.execCommand('copy')}};
+  el.innerHTML=`<section class="phone foyer">
+    <div class="sh-heading"><h1>Guest list</h1><b>${online} / ${S.max} ready</b></div>
+    <div class="copy"><input value="${esc(link)}" readonly aria-label="Invite link" id="lnk"><button id="cpy">${shIcon('copy')} Copy link</button>
+    ${window.SA&&SA.user()?`<button id="invfr" class="mint" title="Invite friends" aria-label="Invite friends">${shIcon('users')}</button>`:''}</div>
+    <ul class="plist">${S.players.map(p=>`<li class="${p.online?'':'off'}">${Party.avatar(p.emoji)}<b>${esc(p.name)}${p.id===me.id?' (you)':''}</b>
+      ${p.host?'<span class="tag">Host</span>':''}${p.waiting?'<span class="tag">Next game</span>':''}${!p.online?'<span class="offline">Offline</span>':''}
+      ${me.host&&p.id!==me.id?`<button data-k="${esc(p.id)}" aria-label="Remove ${esc(p.name)}" title="Remove ${esc(p.name)}">${shIcon('close')}</button>`:''}</li>`).join('')}</ul>
+    ${me.host?`<div class="sh-drawtime"><b>${shIcon('timer')} Drawing time</b><span>Both paintings</span></div>
+      <div class="seg" id="dt" role="group" aria-label="Drawing time">${S.drawTimes.map((t,i)=>`<button data-i="${i}" aria-pressed="${S.settings.drawTime===i}">${t/60} min</button>`).join('')}</div>
+      <button class="gold big" id="go" ${online<S.min?'disabled':''}>${shIcon('play')} ${online<S.min?`Waiting for ${S.min-online} more`:'Start the auction'}</button>`
+      :`<p class="muted">Waiting for the host to start. You’ll have ${S.drawTimes[S.settings.drawTime]/60} minutes to finish both paintings.</p>`}
+  </section>`;
+  $('#cpy').onclick=async()=>{
+    const i=$('#lnk');
+    try{await navigator.clipboard.writeText(i.value);toast('Invite link copied!')}
+    catch{ i.select();toast(document.execCommand('copy')?'Invite link copied!':'Copy the selected link to invite friends.') }
+  };
   const fr=$('#invfr');if(fr)fr.onclick=()=>SA.inviteFriends('scamhammer',S.code);
-  $$('[data-k]').forEach(b=>b.onclick=()=>act({t:'kick',id:b.dataset.k}).then(poll));
+  $$('[data-k]').forEach(b=>b.onclick=async()=>{
+    const player=S.players.find(p=>p.id===b.dataset.k);
+    if(player&&await askSH('Remove bidder?',player.name+' will leave the auction room.','Remove')&&S?.phase==='lobby'&&S.me.host)act({t:'kick',id:player.id}).then(poll);
+  });
   $$('#dt button').forEach(b=>b.onclick=()=>act({t:'settings',drawTime:+b.dataset.i}).then(poll));
-  const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;const r=await act({t:'start'});if(r.error)toast(r.error);poll()};
+  const g=$('#go');if(g)g.onclick=async()=>{g.disabled=true;const r=await act({t:'start'});if(r.error){toast(r.error);g.disabled=false}poll()};
+}
+function auctionGuide(){
+  return `<aside class="sh-guide">
+    <div>${shIcon('tv')}<span><b>Watch on TV</b>Open <strong>${esc(location.host)}/scam-hammer</strong>, choose Watch and enter ${esc(S.code)}.</span></div>
+    <div>${shIcon('coin')}<span><b>Starting cash · ${$m(S.rules.start)}</b>Borrow ${$m(S.rules.loan)} and repay ${$m(S.rules.loanCost)} at the end. Up to ${S.rules.maxLoans} loans.</span></div>
+  </aside>`;
 }
 
 /* ---------------- drawing ---------------- */
@@ -453,15 +362,15 @@ const hex2rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
 const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
 function openPicker(start,slot,onUse,onPin,onReset){
   let [H,S,V]=rgb2hsv(...hex2rgb(start)),touched=false; // first click on the wheel brightens a dark starting color
-  const ov=document.createElement('div');ov.className='cpov';
-  ov.innerHTML=`<div class="cp" role="dialog" aria-label="Pick a color">
+  const ov=document.createElement('dialog');ov.className='cpov';ov.setAttribute('aria-label','Pick a color');
+  ov.innerHTML=`<div class="cp">
     <div class="cphead">Color</div>
     <div class="cpbody"><canvas class="cpwheel" width="220" height="220"></canvas><canvas class="cpbar" width="24" height="200"></canvas></div>
-    <div class="cprow"><span class="cpprev"></span><button class="cpok" title="Use this color" aria-label="Use this color">✓</button><button class="cpx" title="Cancel" aria-label="Cancel">✕</button><input class="cphex" maxlength="7" aria-label="Hex color"></div>
+    <div class="cprow"><span class="cpprev"></span><button class="cpok" title="Use this color" aria-label="Use this color">${shIcon('check')}</button><button class="cpx" title="Cancel" aria-label="Cancel">${shIcon('close')}</button><input class="cphex" maxlength="7" aria-label="Hex color"></div>
     <div class="cpnums">${['R','G','B','H','S','V'].map(k=>`<label>${k}<input data-k="${k}" inputmode="decimal"></label>`).join('')}</div>
-    <div class="cprow2"><button class="cppin">📌 Save to quick colors</button><button class="cpreset">Reset quick colors</button></div>
-    <div class="cphint">📌 replaces the quick color you had selected.</div></div>`;
-  document.body.appendChild(ov);
+    <div class="cprow2"><button class="cppin">Save color</button><button class="cpreset">Reset palette</button></div>
+    <div class="cphint">Saving replaces the selected color in your palette.</div></div>`;
+  document.body.appendChild(ov);ov.showModal();
   const $q=q=>ov.querySelector(q),wh=$q('.cpwheel'),bar=$q('.cpbar'),wx=wh.getContext('2d'),bx=bar.getContext('2d');
   // draw the hue/saturation disc once
   const R=106,img=wx.createImageData(220,220);
@@ -488,7 +397,8 @@ function openPicker(start,slot,onUse,onPin,onReset){
   ov.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const n=+i.value;if(i.value===''||isNaN(n))return;const k=i.dataset.k;
     if('RGB'.includes(k)){const c=hex2rgb(cur());c['RGB'.indexOf(k)]=Math.max(0,Math.min(255,n));[H,S,V]=rgb2hsv(...c)}
     else if(k==='H')H=((n%360)+360)%360;else if(k==='S')S=Math.max(0,Math.min(1,n));else V=Math.max(0,Math.min(1,n));paint(i)});
-  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
+  const close=()=>ov.close();
+  ov.onclose=()=>{ov.remove();document.removeEventListener('keydown',esc);$('#wheel')?.focus({preventScroll:true})};
   const esc=e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!e.target.closest?.('button')){onUse(cur());close()}};
   document.addEventListener('keydown',esc);
   ov.onpointerdown=e=>{if(e.target===ov)close()};
@@ -508,24 +418,40 @@ function drawStatus(){const e=$('#dstat');if(e)e.textContent=`${S.ready||0} of $
 function drawPanel(el){
   const task=nextTask(),mine=S.mine||[],n=mine.findIndex(m=>m===task)+1;
   if(!task){
-    el.innerHTML=`<div class="draw-wrap"><div class="phone g"><p class="who">${esc(S.me.name)} / Drawings done</p><h2>Both paintings are in the vault!</h2>
-      ${mine.map(m=>`<div class="kv"><span>${esc(m.title)}</span><b>✓</b></div>`).join('')}
-      <p style="text-align:center" id="dstat"></p>
-      <p class="small muted" style="text-align:center">One of your paintings is secretly worth a lot and one is worth very little. Nobody knows which, not even you. You can’t bid on your own art, but you earn half of whatever it sells for, so talk it up!</p>
-      ${intelHtml()}</div></div>`;
+    el.innerHTML=`<section class="phone vault">
+      <img class="vault-art" src="/arcade/scamhammer-hero.webp" alt="">
+      <div><p class="who">${shIcon('lock')} ${esc(S.me.name)} · Private</p><h1>Paintings secured</h1>
+      <div class="paintings">${mine.map(m=>`<div>${shIcon('check')}${esc(m.title)}</div>`).join('')}</div>
+      <p id="dstat"></p>
+      <p>One is worth a fortune. The other isn’t. You can’t bid on either of them, but you’ll earn half the sale price.</p>
+      ${intelHtml()}</div></section>`;
     drawStatus();pad.lot=null;return;
   }
   pad.lot=task.lot;
-  el.innerHTML=`<div class="draw-wrap"><div class="phone"><p class="who">${esc(S.me.name)} / Draw ${n} of ${mine.length}</p><h2>${esc(task.title)}</h2>
-    <p class="small" style="text-align:center;margin:-4px 0 8px">Draw it so other players can recognize the title. Nobody knows what it’s worth, not even you.</p>
+  const artistTool=(key,label,glyph)=>`<button data-t="${key}" aria-pressed="${pad.tool===key}">${shIcon(glyph)} ${label}</button>`;
+  el.innerHTML=`<section class="phone easel">
+    <div class="pad-title"><p class="who">${shIcon('lock')} Secret title · Painting ${n} of ${mine.length}</p><h1>${esc(task.title)}</h1></div>
     <div class="pad" id="pad"><canvas id="cv" width="960" height="604" aria-label="Drawing canvas"></canvas></div>
-    <div class="pal" id="pal"></div>
-    <div class="sizes" id="szs">${[4,10,22].map(s=>`<button data-s="${s}" aria-pressed="${s===pad.size}" aria-label="Pen size ${s}"><i style="width:${Math.max(4,s/1.6)}px;height:${Math.max(4,s/1.6)}px"></i></button>`).join('')}<input type="range" min="1" max="60" value="${pad.size}" id="szr" aria-label="Pen size"></div>
-    <div class="tools"><button data-t="brush" aria-pressed="${pad.tool==='brush'}">✏️ Brush</button><button data-t="fill" aria-pressed="${pad.tool==='fill'}">🪣 Fill</button><button data-t="erase" aria-pressed="${pad.tool==='erase'}">🧽 Erase</button><button id="und">↶ Undo</button></div>
-    <div class="row" style="justify-content:space-between;margin-top:10px"><button id="clr" class="coral">Clear</button><button class="gold big" id="save">Save drawing</button></div>
-    <p class="err" id="derr"></p><p class="small muted" style="text-align:center" id="dstat"></p></div></div>`;
+    <div class="sh-tray">
+      <div class="palette-cap"><b>${shIcon('palette')} Palette</b><span id="swatch"></span></div>
+      <div class="pal" id="pal" role="group" aria-label="Paint colors"></div>
+      <div class="tools" role="group" aria-label="Tools">${artistTool('brush','Brush','brush')}${artistTool('fill','Fill','fill')}${artistTool('erase','Erase','eraser')}</div>
+      <div class="sizes" id="szs">${[4,10,22].map(s=>`<button data-s="${s}" aria-pressed="${s===pad.size}" aria-label="Size ${s}"><i style="width:${Math.max(4,s/1.45)}px"></i></button>`).join('')}<input type="range" min="1" max="60" value="${pad.size}" id="szr" aria-label="Pen size"><output for="szr" id="size-num">${pad.size}</output></div>
+      <div class="tools history"><button id="und" title="Undo (Ctrl+Z)">${shIcon('undo')} Undo</button><button id="red" title="Redo (Ctrl+Shift+Z)">${shIcon('redo')} Redo</button><button id="clr">${shIcon('trash')} Clear</button></div>
+      <button class="gold big" id="save">${shIcon('check')} Save painting</button>
+      <p class="err" id="derr" role="alert"></p>
+      <p id="dstat"></p>
+    </div>
+    <p class="draw-hint">Draw the title so other players can recognize it. Its value stays secret until the sale.</p>
+  </section>`;
   drawStatus();setupPad(task.lot);
 }
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&$('#pad')&&!$('dialog[open]')){
+    e.preventDefault();$(e.shiftKey?'#red':'#und')?.click();
+  }
+});
 function setupPad(lotId){
   const cv=$('#cv'),x=cv.getContext('2d',{willReadFrequently:true});pad.cv=cv;pad.ctx=x;pad.undo=[];
   x.fillStyle='#fff5df';x.fillRect(0,0,960,604);x.lineCap='round';x.lineJoin='round';
@@ -533,29 +459,38 @@ function setupPad(lotId){
   if(draft){const im=new Image();im.onload=()=>x.drawImage(im,0,0,960,604);im.src=draft}
   let drawing=false,lx=0,ly=0,dirty=false;
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*604/r.height]};
-  const snap=()=>{pad.undo.push(x.getImageData(0,0,960,604));if(pad.undo.length>25)pad.undo.shift()};
+  const redo=[];
+  const historyStatus=()=>{$('#und').disabled=!pad.undo.length;$('#red').disabled=!redo.length};
+  const snap=()=>{redo.length=0;pad.undo.push(x.getImageData(0,0,960,604));if(pad.undo.length>25)pad.undo.shift();historyStatus()};
   const saveDraft=()=>{try{localStorage.setItem('sh-draft-'+lotId,JSON.stringify(cv.toDataURL('image/webp',.7)))}catch(e){}};
-  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [px,py]=pos(e);snap();
+  cv.onpointerdown=e=>{if(e.isPrimary===false||e.button!==0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const [px,py]=pos(e);snap();
     if(pad.tool==='fill'){floodFill(x,Math.floor(px),Math.floor(py),pad.color);saveDraft();return}
     drawing=true;lx=px;ly=py;x.strokeStyle=pad.tool==='erase'?'#fff5df':pad.color;x.lineWidth=pad.size*1.6;
     x.beginPath();x.moveTo(px,py);x.lineTo(px+.01,py);x.stroke();dirty=true};
-  cv.onpointermove=e=>{if(!drawing)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}};
-  const up=()=>{if(drawing){drawing=false;if(dirty)saveDraft()}};
+  cv.onpointermove=e=>{if(!drawing||e.isPrimary===false)return;const evs=e.getCoalescedEvents?.();for(const ev of evs?.length?evs:[e]){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}};
+  const up=e=>{if(drawing&&e.isPrimary!==false){drawing=false;if(dirty)saveDraft()}};
   cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
   // palette + color wheel (same picker as Scribble Relay; 📌 saves a color into your quick colors)
   let slot=Math.max(0,COLORS.indexOf(pad.color));
-  const drawPal=()=>{$('#pal').innerHTML=COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${i===slot&&c===pad.color}"></button>`).join('')+
+  const drawPal=()=>{$('#swatch').textContent=pad.color.toUpperCase();$('#pal').innerHTML=COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${i===slot&&c===pad.color}"></button>`).join('')+
       `<button class="wheelbtn" id="wheel" aria-label="Pick any color" title="Pick any color" aria-pressed="${!COLORS.includes(pad.color)}" style="${COLORS.includes(pad.color)?'':`--cur:${pad.color}`}"></button>`;
     $$('#pal [data-c]').forEach(b=>b.onclick=()=>{pad.color=b.dataset.c;slot=+b.dataset.i;if(pad.tool==='erase')setTool('brush');drawPal()});
     $('#wheel').onclick=()=>openPicker(pad.color,slot,c=>{pad.color=c;if(pad.tool==='erase')setTool('brush');drawPal()},
       (c,i)=>{COLORS[i]=c;savePalette();pad.color=c;slot=i;if(pad.tool==='erase')setTool('brush');drawPal()},
       ()=>{COLORS=DEFAULT_COLORS.slice();savePalette();pad.color=COLORS[slot];drawPal()});};
   drawPal();
-  const setSize=s=>{pad.size=s;$('#szr').value=s;$$('#szs button').forEach(z=>z.setAttribute('aria-pressed',+z.dataset.s===s))};
+  const setSize=s=>{pad.size=s;$('#size-num').value=s;$('#szr').value=s;$$('#szs button').forEach(z=>z.setAttribute('aria-pressed',+z.dataset.s===s))};
   $$('#szs button').forEach(b=>b.onclick=()=>setSize(+b.dataset.s));$('#szr').oninput=e=>setSize(+e.target.value);
   const setTool=t=>{pad.tool=t;$$('.tools [data-t]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.t===t))};
   $$('.tools [data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-  $('#und').onclick=()=>{const u=pad.undo.pop();if(u){x.putImageData(u,0,0);saveDraft()}};
+  const step=(from,to)=>{
+    const copy=from.pop();if(!copy)return;
+    to.push(x.getImageData(0,0,960,604));x.putImageData(copy,0,0);
+    saveDraft();historyStatus();
+  };
+  $('#und').onclick=()=>step(pad.undo,redo);
+  $('#red').onclick=()=>step(redo,pad.undo);
+  historyStatus();
   $('#clr').onclick=()=>{snap();x.fillStyle='#fff5df';x.fillRect(0,0,960,604);saveDraft()};
   $('#save').onclick=async()=>{
     const b=$('#save');b.disabled=true;$('#derr').textContent='';
@@ -590,104 +525,125 @@ function floodFill(x,sx,sy,hex){
 function auctionPanel(el){
   const L=S.lot,w=S.wallet;if(!L)return;
   const steps=['Bidding is open','Going once…','Going twice…','Sold'];
+  const sameLot=el.dataset.lastLot===String(L.n);
+  const notesOpen=sameLot&&$('#panel .notes')?.open;
+  const choosing=sameLot&&$('#screwbtn')?.getAttribute('aria-expanded')==='true';
+  const focused=el.contains(document.activeElement)?document.activeElement:null;
+  el.dataset.lastLot=L.n;
   let body='';
   if(L.stage==='sold'||L.stage==='nosale'){
     const sold=L.stage==='sold',d=L.value-L.price;
-    body=`<h2>${sold?(L.ownerMe?`You bought it for ${$m(L.price)}!`:`Sold to ${esc(L.owner)} for ${$m(L.price)}`):'No sale!'}</h2>
-      <p style="text-align:center;margin:0">“${esc(L.title)}”</p>
+    body=`<h1>${sold?(L.ownerMe?`You bought it for ${$m(L.price)}!`:`Sold to ${esc(L.owner)} for ${$m(L.price)}`):'No sale'}</h1>
+      <p>“${esc(L.title)}”</p>
       <p class="reveal-v">True value ${$m(L.value)}${sold&&L.ownerMe?` · <span class="${d>=0?'up':'down'}">${d>=0?'You gain':'You lose'} ${$m(Math.abs(d))}</span>`:''}</p>
-      ${L.artistMe&&sold?`<p style="text-align:center">You earned ${$m(L.commission)} commission (half the price).</p>`:''}
-      ${!sold?`<p style="text-align:center">Nobody bid, so nobody gets it.</p>`:''}`;
+      ${L.artistMe&&sold?`<p>You earned ${$m(L.commission)} in commission.</p>`:''}
+      ${!sold?'<p>Nobody bid, so nobody gets it.</p>':''}`;
   }else if(L.artistMe){
-    body=`<h2>This is your painting!</h2><p style="text-align:center">“${esc(L.title)}”</p>
-      <p style="text-align:center">You can’t bid on your own art, but you earn <b>half</b> of whatever it sells for. Talk it up!</p>
-      <p style="text-align:center;font:800 20px Poppins">${L.stage==='bid'?(L.leader?`${esc(L.leader)} bids ${$m(L.high)}`:'No bids yet'):''}</p>${screwHtml(L,w)}`;
+    body=`<h1>This is your painting!</h1><p>“${esc(L.title)}”</p>
+      <p>You can’t bid on your own art. Talk it up and earn half the sale price.</p>
+      <b>${L.stage==='bid'?(L.leader?`${esc(L.leader)} bids ${$m(L.high)}`:'No bids yet'):''}</b>${screwHtml(L,w)}`;
   }else if(L.stage==='intro'){
-    body=`<h2>Lot ${L.n} is coming up…</h2>${tipHtml(L)}<p style="text-align:center">Bidding opens at ${$m(S.rules.open)} in a moment. Look closely at the painting. Is it on your secret list?</p>`;
+    body=`<h1>Lot ${L.n} opens at ${$m(S.rules.open)}</h1>${tipHtml(L)}<p>Look closely. Is it on your secret list?</p>`;
   }else if(L.stage==='bid'){
     const opts=L.opts||[],cant=opts.filter(a=>a>w.cash);
-    body=`<h2>${L.leader?(L.leaderMe?`You lead at ${$m(L.high)}!`:`${esc(L.leader)} bids ${$m(L.high)}`):`Opening bid ${$m(S.rules.open)}`}</h2>${L.forcedMe?`<p class="need">🔩 You got screwed into this bid!</p>`:''}${tipHtml(L)}
-      <p style="text-align:center;margin:4px 0;font:800 15px Poppins">${steps[L.step]||''}</p>
-      ${L.leaderMe?`<p style="text-align:center">You’re the high bidder. Hold your nerve…</p>`:`<div class="bids">${opts.map((a,i)=>`<button class="${i?'gold':'mint'}" data-a="${a}" ${a>w.cash?'disabled':''}>${$m(a)}<small>${L.high?'+'+$m(a-L.high).slice(1):(i?'+'+$m(a-opts[0]).slice(1):'open')}</small></button>`).join('')}</div>
-      ${cant.length===opts.length&&opts.length?`<p class="need">You need ${$m(opts[0]-w.cash)} more. Take a loan?</p>`:''}`}${screwHtml(L,w)}`;
+    body=`<h1 aria-live="polite">${L.leader?(L.leaderMe?`You lead at ${$m(L.high)}!`:`${esc(L.leader)} bids ${$m(L.high)}`):`Opening bid ${$m(S.rules.open)}`}</h1>
+      ${L.forcedMe?`<p class="need">${shScrew} You were forced to bid!</p>`:''}
+      <div class="auction-status ${L.step>=1?'urgent':''}">${steps[L.step]||''}</div>
+      ${L.leaderMe?`<p class="hold">${shIcon('gavel')} You’re the high bidder.</p>`:`<div class="bids" role="group" aria-label="Place a bid">${opts.map((a,i)=>`<button class="${i?'gold':'mint'}" aria-label="Bid ${$m(a)}" data-a="${a}" ${a>w.cash?'disabled':''}><span>${$m(a)}</span><small>${L.high?'Raise '+$m(a-L.high):(i?'Raise '+$m(a-opts[0]):'Open')}</small></button>`).join('')}</div>
+      ${cant.length===opts.length&&opts.length?`<p class="need">You need ${$m(opts[0]-w.cash)} more to bid.${w.loans<S.rules.maxLoans?' You can take a loan.':''}</p>`:''}`}
+      ${tipHtml(L)}${screwHtml(L,w)}`;
   }
-  el.innerHTML=`<div class="phone y"><p class="who">${esc(S.me.name)} / Lot ${String(L.n).padStart(2,'0')} of ${L.of}</p>${body}
-    <div class="cashline"><span>Cash ${$m(w.cash)}</span>${w.loans?`<span style="color:var(--red)">Owe ${$m(w.debt)}</span>`:''}</div>
-    <p style="text-align:center;margin:6px 0 0"><button class="mint" id="loan" ${w.loans>=S.rules.maxLoans?'disabled':''}>${w.loans>=S.rules.maxLoans?'No more loans':'View loan'}</button></p>
-    ${intelHtml()}${notesHtml(w)}</div>`;
+  el.innerHTML=`<section class="phone paddle"><p class="who">${shIcon('lock')} ${esc(S.me.name)} · Lot ${L.n} of ${L.of}</p>${body}
+    <div class="cashline"><span>Cash <b>${$m(w.cash)}</b></span>${w.loans?`<span class="down">Owe <b>${$m(w.debt)}</b></span>`:''}
+      <button id="loan" ${w.loans>=S.rules.maxLoans?'disabled':''}>${w.loans>=S.rules.maxLoans?'Limit reached':'View loan'}</button></div>
+    ${intelHtml()}${notesHtml(w)}</section>`;
   $$('.bids [data-a]').forEach(b=>b.onclick=async()=>{$$('.bids button').forEach(z=>z.disabled=true);const r=await act({t:'bid',amount:+b.dataset.a});if(r.error)toast(r.error);lastPanel='';poll()});
-  const sb=$('#screwbtn');if(sb)sb.onclick=()=>{$('#screwlist').hidden=!$('#screwlist').hidden};
-  $$('#screwlist [data-t]').forEach(b=>b.onclick=async()=>{$$('#screwlist button').forEach(z=>z.disabled=true);const r=await act({t:'screw',target:b.dataset.t});
-    if(r.error)toast(r.error);else if(r.wasted)toast('They couldn’t afford it. Your screw was wasted!');else toast('🔩 Screwed!');lastPanel='';poll()});
+  const sb=$('#screwbtn');
+  if(sb){
+    const show=value=>{sb.setAttribute('aria-expanded',String(value));$('#screwlist').hidden=!value};
+    show(!!choosing);sb.onclick=()=>show($('#screwlist').hidden);
+  }
+  $$('#screwlist [data-t]').forEach(b=>b.onclick=async()=>{
+    $$('#screwlist button').forEach(z=>z.disabled=true);const r=await act({t:'screw',target:b.dataset.t});
+    if(r.error)toast(r.error);else if(r.wasted)toast('They couldn’t afford it. Your screw was wasted!');else toast('Forced bid placed!');lastPanel='';poll()
+  });
   $('#loan').onclick=loanSheet;
+  if(notesOpen&&$('#panel .notes'))$('#panel .notes').open=true;
+  if(focused&&sameLot){
+    const next=focused.id?document.getElementById(focused.id):Array.from(el.querySelectorAll('[data-a],[data-t]')).find(b=>b.dataset.a&&b.dataset.a===focused.dataset.a||b.dataset.t&&b.dataset.t===focused.dataset.t);
+    if(next&&el.contains(next))next.focus({preventScroll:true});
+  }
 }
-// Screw: unlocked halfway through. Forces another player to make the next bid.
 function screwHtml(L,w){
   if(L.stage!=='bid')return '';
-  if(!w.screwsGiven)return `<p class="small muted" style="text-align:center">🔩 Screws unlock at lot ${w.screwsAt}.</p>`;
+  if(!w.screwsGiven)return `<p class="muted">${shScrew} Screws unlock at lot ${w.screwsAt}.</p>`;
   if(!w.screw)return '';
   const t=L.screwTargets||[];
-  if(L.forcedMe)return `<p class="small muted" style="text-align:center">🔩 You can’t screw anyone until someone else bids.</p>`;
-  return `<div class="screwbox"><button class="coral" id="screwbtn" ${t.length?'':'disabled'}>🔩 Use your screw</button><div class="screwlist" id="screwlist" hidden>
-    <p class="small" style="width:100%;margin:0">Force someone to bid ${$m((L.opts||[])[0]||0)}. (Wasted if they can’t afford it. One per game.)</p>
-    ${t.map(p=>`<button data-t="${p.id}">${p.emoji} ${esc(p.name)}</button>`).join('')}</div></div>`;
+  if(L.forcedMe)return `<p class="muted">Wait for someone else to bid before using your screw.</p>`;
+  return `<div class="screwbox"><button class="coral" id="screwbtn" aria-expanded="false" aria-controls="screwlist" ${t.length?'':'disabled'}>${shScrew} Use your screw</button>
+    <div id="screwlist" hidden><p>Force a bid of ${$m((L.opts||[])[0]||0)}. Your one screw is spent even if the bidder can’t afford it.</p>
+    ${t.map(p=>`<button data-t="${esc(p.id)}">${Party.avatar(p.emoji)} ${esc(p.name)}</button>`).join('')}</div></div>`;
 }
-// Your secret list: 3 titles by other players, marked valuable or nearly worthless.
 function intelHtml(){
   const I=S.intel||[];if(!I.length)return '';
-  return `<div class="intel"><b class="k">🕵️ YOUR SECRET LIST</b><ul>${I.map(i=>`<li class="${i.up?'up':i.done?'done':''}"><span class="t">${i.up?'👉 ':''}“${esc(i.title)}”</span><span class="v ${i.high?'hi':'lo'}">${i.high?'💰 Worth a lot':'🗑️ Worth very little'}${i.done?(i.owner?` · ${i.ownerMe?'yours':esc(i.owner)}`:' · unsold'):''}</span></li>`).join('')}</ul>
-    <p class="small muted" style="margin:6px 0 0">Only you know these. Watch for them when they come up. The 👉 one is up now!</p></div>`;
+  return `<aside class="intel"><div class="sh-heading"><b>${shIcon('eye')} Your secret list</b><span>Only you can see this</span></div>
+    <ul>${I.map(i=>`<li class="${i.up?'current':i.done?'done':''}"><span>${i.up?'<strong>Now</strong> ':''}${esc(i.title)}${i.done?`<small>${i.owner?i.ownerMe?'Yours':'Bought by '+esc(i.owner):'Unsold'}</small>`:''}</span>
+    <b class="${i.high?'up':'down'}">${i.high?'High value':'Low value'}</b></li>`).join('')}</ul></aside>`;
 }
-const tipHtml=L=>L.tip?`<div class="tipcard"><img src="/sh-tip.webp" alt=""><div><b>SECRET TIP</b><p>“${esc(L.tip)}”</p></div></div>`:'';
-const notesHtml=w=>w.notes&&w.notes.length?`<details class="notes"><summary>📒 Your tips so far (${w.notes.length})</summary><ol>${w.notes.map(n=>`<li><b>Lot ${n.lot}:</b> ${esc(n.text)}</li>`).join('')}</ol></details>`:'';
+const tipHtml=L=>L.tip?`<aside class="tipcard">${shIcon('mail')}<div><b>Secret tip</b><p>${esc(L.tip)}</p></div></aside>`:'';
+const notesHtml=w=>w.notes?.length?`<details class="notes"><summary id="tip-log">${shIcon('book')} Earlier tips (${w.notes.length})</summary><ol>${w.notes.map(n=>`<li><b>Lot ${n.lot}</b> · ${esc(n.text)}</li>`).join('')}</ol></details>`:'';
 function loanSheet(){
   const w=S.wallet,R=S.rules;
-  const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="lt"><p class="who">${esc(S.me.name)} / Loan</p><img src="/sh-cash.webp" alt=""><h2 id="lt" style="margin:4px 0 8px">Borrow ${$m(R.loan)}?</h2>
-    <div class="kv"><span>Cash after loan</span><b>${$m(w.cash+R.loan)}</b><span>Due at the end</span><b class="red">${$m(R.loanCost)}</b><span>Cost of loan</span><b class="red">${$m(R.loanCost-R.loan)}</b><span>Loans taken</span><b>${w.loans} / ${R.maxLoans}</b></div>
-    <p><button class="gold big" id="take" style="width:100%">Take loan</button></p><button id="back" style="box-shadow:none;border:0;background:none;text-decoration:underline">Go back</button></div>`;
-  document.body.appendChild(m);m.querySelector('#take').focus();
-  m.querySelector('#take').onclick=async()=>{const r=await act({t:'loan'});m.remove();if(r.error)toast(r.error);else toast(`+${$m(R.loan)} borrowed. You owe ${$m(R.loanCost)} at the end.`);lastPanel='';poll()};
-  m.querySelector('#back').onclick=()=>m.remove();m.onkeydown=e=>{if(e.key==='Escape')m.remove()};
+  const m=document.createElement('dialog');m.className='sh-dialog';m.id='loan-dialog';m.setAttribute('aria-labelledby','lt');
+  m.innerHTML=`<p class="who">${shIcon('coin')} ${esc(S.me.name)} · Auction bank</p><h2 id="lt">Borrow ${$m(R.loan)}?</h2>
+    <div class="kv"><span>Cash after loan</span><b>${$m(w.cash+R.loan)}</b><span>Cost of this loan</span><b>${$m(R.loanCost-R.loan)}</b><span>Loans taken so far</span><b>${w.loans} / ${R.maxLoans}</b><span>Total due at the end</span><b class="down">${$m(w.debt+R.loanCost)}</b></div>
+    <div class="row"><button id="back" autofocus>Go back</button><button class="gold" id="take">Take loan</button></div>`;
+  document.body.append(m);m.showModal();
+  m.onclose=()=>{m.remove();$('#loan')?.focus({preventScroll:true})};
+  m.querySelector('#take').onclick=async e=>{e.currentTarget.disabled=true;const r=await act({t:'loan'});m.close();if(r.error)toast(r.error);else toast(`${$m(R.loan)} borrowed. Total due ${$m(w.debt+R.loanCost)}.`);lastPanel='';poll()};
+  m.querySelector('#back').onclick=()=>m.close();
 }
-
 /* ---------------- reveal + final ---------------- */
-function revItem(c){const d=c.unsold?0:c.value-c.price;
-  return `<div><img src="${esc(c.art||'')}&tok=${esc(sess.token)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(c.title)}</b><br><span class="muted">${c.unsold?`Unsold · nobody got it`:`${esc(c.owner)} paid ${$m(c.price)}`}</span></span><span style="text-align:right"><b>${$m(c.value)}</b><br>${c.unsold?'':`<span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${$m(Math.abs(d)).replace(/^[−]?\$/,'$')}</span>`}</span></div>`}
+function revItem(c){
+  const profit=c.unsold?0:c.value-c.price;
+  return `<li>${c.art?`<img src="${artURL(c.art)}" alt="">`:shIcon('palette')}<span><b>${esc(c.title)}</b><small>${c.unsold?'Unsold':`${esc(c.owner)} paid ${$m(c.price)}`}</small></span>
+    <span><b>${$m(c.value)}</b>${c.unsold?'':`<small class="${profit>=0?'up':'down'}">${profit>=0?'+':''}${$m(profit)}</small>`}</span></li>`;
+}
 function revealPanel(el){
   const R=S.reveal,c=R.cur;
   const mine=(S.revealed||[]).filter(x=>x.ownerMe&&!x.unsold||x.artistMe&&x.unsold);
-  el.innerHTML=`<div class="phone c"><p class="who">Final reveal · ${R.n} of ${R.of}</p><h2>${esc(c.title)}</h2>
-    <p style="text-align:center;font:800 18px Poppins">True value ${$m(c.value)}${c.ownerMe&&!c.unsold?` · <span class="${c.value>=c.price?'up':'down'}">${c.value>=c.price?'You gain':'You lose'} ${$m(Math.abs(c.value-c.price))}</span>`:''}</p>
-    ${mine.length?`<p style="margin:10px 0 0"><b>Your collection so far</b></p><div class="rev-list">${mine.map(revItem).join('')}</div>`:''}
-    ${S.me.host?`<p style="text-align:center;margin-top:12px"><button id="skip">Next painting →</button></p>`:''}</div>`;
+  el.innerHTML=`<section class="phone record"><p class="who">Final reveal · ${R.n} of ${R.of}</p><h1>${esc(c.title)}</h1>
+    <p class="reveal-v">True value ${$m(c.value)}${c.ownerMe&&!c.unsold?` · <span class="${c.value>=c.price?'up':'down'}">${c.value>=c.price?'You gain':'You lose'} ${$m(Math.abs(c.value-c.price))}</span>`:''}</p>
+    ${mine.length?`<h2>Your collection</h2><ul class="rev-list">${mine.map(revItem).join('')}</ul>`:''}
+    ${S.me.host?`<button class="gold big" id="skip">${shIcon('skip')} Next painting</button>`:''}</section>`;
   const s=$('#skip');if(s)s.onclick=()=>act({t:'skip'}).then(poll);
 }
 function finalPanel(el){
   const me=S.final.find(f=>f.id===S.me.id),rank=S.final.findIndex(f=>f.id===S.me.id)+1;
-  el.innerHTML=`<div class="phone g"><p class="who">${esc(S.me.name)} / Final score</p>
-    ${me?`<div class="final-me">${$m(me.score)}</div><p style="text-align:center;margin:0">${rank===1?'🏆 You leave the richest!':`#${rank} of ${S.final.length}`}</p>
-    <div class="kv"><span>Cash left</span><b>${$m(me.cash)}</b><span>Art you own (${me.owned})</span><b>+ ${$m(me.art)}</b>${me.loans?`<span>${me.loans} loan${me.loans>1?'s':''}</span><b class="red">− ${$m(me.debt)}</b>`:''}<span><b>Total</b></span><b>${$m(me.score)}</b></div>`:''}
-    ${S.note?`<p class="small muted">${esc(S.note)}</p>`:''}
-    <div class="awards">${(S.awards||[]).map(a=>`<div><b>${esc(a.title.toUpperCase())}</b>${esc(a.who)}: ${esc(a.text)}</div>`).join('')}</div>
-    <details class="notes"><summary>🖼️ Every painting (${(S.revealed||[]).length})</summary><div class="rev-list">${(S.revealed||[]).map(revItem).join('')}</div></details>
-    ${S.me.host?`<p style="text-align:center;margin-top:14px"><button class="gold big" id="again">Play again</button></p>`:`<p class="muted" style="text-align:center">The host can start another round.</p>`}</div>`;
+  el.innerHTML=`<section class="phone record"><p class="who">${shIcon('trophy')} ${esc(S.me.name)} · Final score</p>
+    ${me?`<h1 class="final-me">${$m(me.score)}</h1><p>${rank===1?'You leave the richest!':`Ranked #${rank} of ${S.final.length}`}</p>
+    <div class="kv"><span>Cash left</span><b>${$m(me.cash)}</b><span>Artwork (${me.owned})</span><b>+ ${$m(me.art)}</b>${me.loans?`<span>${me.loans} loan${me.loans>1?'s':''}</span><b class="down">− ${$m(me.debt)}</b>`:''}<span>Total</span><b>${$m(me.score)}</b></div>`:''}
+    <div id="ticket-cabinet"></div>
+    ${S.note?`<p class="muted">${esc(S.note)}</p>`:''}
+    ${S.me.host?`<button class="gold big" id="again">${shIcon('refresh')} Play again</button>`:'<p class="muted">The host can start another round.</p>'}
+    <details class="notes"><summary>${shIcon('palette')} Every painting (${(S.revealed||[]).length})</summary><ul class="rev-list">${(S.revealed||[]).map(revItem).join('')}</ul></details>
+    <div class="awards">${(S.awards||[]).map(a=>`<article>${shIcon('star')}<div><b>${esc(a.title)}</b><strong>${esc(a.who)}</strong><p>${esc(a.text)}</p></div></article>`).join('')}</div>
+    </section>`;
   const a=$('#again');if(a)a.onclick=()=>act({t:'again'}).then(poll);
 }
-// pause banner for the host on phones
-setInterval(()=>{if(S&&S.paused&&S.paused.canEnd&&S.me.host&&!$('#endnow')){const b=document.createElement('button');b.id='endnow';b.className='coral';b.textContent='End the game now';b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:70';b.onclick=()=>act({t:'end'}).then(()=>{b.remove();poll()});document.body.appendChild(b)}if(S&&!S.paused){const b=$('#endnow');if(b)b.remove()}},1000);
 
 /* ---------------- start ---------------- */
-const onInvite=()=>{const c=inviteCode();if(!c)return;
+const onInvite=async()=>{const c=inviteCode();if(!c)return;
   if(!sess){home();return}
   if(sess.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
-  if(confirm('Leave this room and join '+c.toUpperCase()+'?')){act({t:'leave'});ls.del('sh-session');sess=null;home()}else history.replaceState(null,'',location.pathname)};
+  if(await askSH('Switch rooms?','Leave this room and join '+c.toUpperCase()+'?', 'Join room')){act({t:'leave'});ls.del('sh-session');sess=null;home()}else history.replaceState(null,'',location.pathname)};
 addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
 if(sess&&sess.code){
   const hash=inviteCode();
   if(hash&&hash.toUpperCase()!==sess.code){ls.del('sh-session');sess=null;home()}
   else{history.replaceState(null,'',location.pathname);startPoll()}
 }else home();
+
 </script>
 </body>
 </html>

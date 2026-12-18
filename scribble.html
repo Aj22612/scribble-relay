@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/arcade/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squad Arcade">
@@ -27,246 +27,61 @@
 <meta name="twitter:image" content="https://squadarcade.net/og-scribble.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Scribble Relay", "url": "https://squadarcade.net/scribble-relay", "description": "Scribble Relay is a free online draw-and-guess telephone game for 2–12 players. Write a prompt, draw what you get, guess the drawing, then watch the chain fall apart.", "genre": "Drawing party game", "image": "https://squadarcade.net/og-scribble.jpg", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 12}, "isPartOf": {"@type": "WebSite", "name": "Squad Arcade", "url": "https://squadarcade.net/"}}</script>
 <!-- /seo -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23ff5a3c%22/%3E%3Crect%20x%3D%227%22%20y%3D%2212%22%20width%3D%2240%22%20height%3D%2238%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20stroke%3D%22%2316182b%22%20stroke-width%3D%223.5%22/%3E%3Cpath%20d%3D%22M14%2038c5-9%2010%203%2015-5s7-3%209-2%22%20fill%3D%22none%22%20stroke%3D%22%231d3dff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22/%3E%3Cg%20transform%3D%22rotate%2835%2048%2026%29%22%3E%3Crect%20x%3D%2243%22%20y%3D%226%22%20width%3D%2210%22%20height%3D%2234%22%20rx%3D%222%22%20fill%3D%22%23ffd23f%22%20stroke%3D%22%2316182b%22%20stroke-width%3D%223.5%22/%3E%3Cpath%20d%3D%22M43%2040l5%209%205-9z%22%20fill%3D%22%2316182b%22/%3E%3C/g%3E%3C/svg%3E">
-<meta name="theme-color" content="#ff5a3c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Sniglet:wght@400;800&family=Patrick+Hand&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ff5a3c,#3a1410);--paper:light-dark(#fffdf7,#1c1c22);--ink:light-dark(#16182b,#f3f1ea);--blue:light-dark(#1d3dff,#8fa2ff);--sun:#ffd23f;--muted:light-dark(#5b5f78,#a9abbd);--soft:light-dark(#fff4d6,#2a2a33)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:19px/1.45 "Patrick Hand",system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.18) 1.5px,transparent 0);background-size:26px 26px}
-h1,h2,h3,button{font-family:Sniglet,system-ui,sans-serif}
-h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0;color:#fff;font-weight:800;text-shadow:3px 3px 0 #16182b}
-h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 10px;font-weight:800}
-button{font-size:18px;min-height:44px;padding:8px 18px;border-radius:14px;border:3px solid #16182b;background:#fff;color:#16182b;cursor:pointer;font-weight:800;box-shadow:0 4px 0 #16182b;transition:transform .08s}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #16182b}
-button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-button.go{background:var(--sun)}button.blue{background:#1d3dff;color:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
-input[type=text]{font:20px "Patrick Hand",sans-serif;padding:10px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-height:48px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* color wheel */
-.wheelbtn{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #16205e33!important;background:radial-gradient(circle,var(--cur,#fff) 0 28%,transparent 30%),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)!important;cursor:pointer}
-.wheelbtn[aria-pressed=true]{outline:3px solid var(--sr-navy,#16205e);outline-offset:2px}
-@media(max-width:700px){.wheelbtn{width:40px!important;height:40px!important;min-height:40px!important}}
-.cpov{position:fixed;inset:0;background:rgba(10,14,40,.45);display:grid;place-items:center;z-index:9999}
-.cp{background:#1e2030;color:#fff;border-radius:14px;padding:0 0 14px;width:min(340px,94vw);box-shadow:0 18px 50px #0008;font-family:inherit}
-.cphead{background:#15161f;border-radius:14px 14px 0 0;padding:8px 14px;font-weight:800;font-size:20px}
-.cpbody{display:flex;gap:18px;justify-content:center;align-items:center;padding:14px}
-.cpwheel{width:220px;height:220px;max-width:62vw;max-height:62vw;touch-action:none;cursor:crosshair}
-.cpbar{width:24px;height:200px;touch-action:none;cursor:ns-resize}
-.cprow{display:flex;align-items:center;gap:10px;padding:0 14px}
-.cpprev{width:38px;height:38px;border-radius:10px;flex:none;border:2px solid #fff3}
-.cp button{background:#2a2d40!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:36px!important;padding:4px 12px!important;font:800 18px/1 inherit!important;box-shadow:none!important;cursor:pointer}
-.cp button:hover{background:#3a3e58!important}
-.cphex{flex:1;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:8px;padding:8px 10px;font:700 15px ui-monospace,monospace;text-align:center}
-.cpnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;margin:12px 14px 0;padding:10px;background:#15161f;border-radius:10px}
-.cpnums label{display:flex;align-items:center;gap:6px;font-weight:800}
-.cpnums input{width:100%;min-width:0;background:#2a2d40;color:#fff;border:0;border-radius:7px;padding:6px;text-align:center;font:700 14px inherit}
-.cprow2{display:flex;gap:8px;margin:12px 14px 0}.cprow2 button{flex:1;font-size:14px!important}
-.cpwheel,.cpbar{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
-.cphint{margin:6px 14px 0;font-size:12px;opacity:.7}
-.invov{position:fixed;inset:0;background:rgba(10,14,40,.5);display:grid;place-items:center;z-index:9998;padding:16px}
-.invcard{max-width:420px;width:100%;text-align:center}.invcard input{width:100%}
-.toolrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.toolrow .tbtn{width:100%}
-.sizeslide{display:flex;align-items:center;gap:10px;margin:8px 0 10px;width:100%}
-.sizeslide input{flex:1;min-width:0;accent-color:#1d3dff;height:28px;cursor:pointer}
-.sizeslide .szdot{width:36px;height:36px;flex:none;display:grid;place-items:center;border:2px solid #16205e;border-radius:10px;background:#fff}
-.sizeslide .szdot i{display:block;border-radius:50%;box-shadow:0 0 0 1px #16205e55}
-.sizeslide b{width:24px;text-align:right;font-size:15px}
-</style>
+<link rel="icon" type="image/svg+xml" href="/arcade/app.svg">
+<meta name="theme-color" content="#141d38">
+<link rel="stylesheet" href="/arcade/party.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<link rel="stylesheet" href="/arcade/scribble-play.css">
+<link rel="stylesheet" href="/arcade/illustrated.css">
+<link rel="stylesheet" href="/arcade/membership.css">
+<link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/dispenser.css">
+<link rel="prefetch" href="/arcade/scribble-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-1.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-2.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-scribble.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
 </head>
-<body>
-<style>
-header{max-width:1100px;margin:0 auto;padding:22px 16px 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header svg{width:58px;height:58px;flex:none}
-header p{margin:0;color:#fff;font-size:20px;flex-basis:100%}
-.back{flex-basis:100%;color:#fff;font:800 17px Sniglet,sans-serif;text-decoration:none;opacity:.9}
-.back:hover{text-decoration:underline;opacity:1}
-main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
-.card{background:var(--paper);border:3px solid #16182b;border-radius:22px;box-shadow:0 8px 0 #16182b;padding:clamp(16px,3vw,28px)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.muted{color:var(--muted)}
-.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-@media(max-width:900px){.home{grid-template-columns:minmax(0,1fr)}}
-.home .card{display:flex;flex-direction:column;gap:12px}
-.home p{margin:0}
-.note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:17px}
-.err{color:light-dark(#c4161c,#ff8a80)}
-#hmbtn{position:fixed;right:16px;bottom:16px;z-index:7;font-size:18px}
-.modal{position:fixed;inset:0;background:rgba(22,24,43,.6);display:grid;place-items:center;padding:16px;z-index:8}
-.hm{width:min(760px,100%);max-height:88vh;overflow:auto}
-.hmlist{display:grid;gap:10px;margin-top:14px}
-.hmp{border:3px solid #16182b;border-radius:16px;padding:8px}
-.hmp.open{background:var(--soft)}
-.hmrow{justify-content:space-between;flex-wrap:nowrap}
-.hmname{flex:1;text-align:left;display:flex;align-items:center;gap:10px;box-shadow:none;border:0;background:transparent;color:var(--ink);font-size:18px}
-.hmname .av{margin-left:0}
-.kick{background:#e63946;color:#fff;font-size:15px;box-shadow:0 3px 0 #16182b;flex:none}
-.hmitems{display:grid;gap:10px;padding:8px 4px 4px}
-.hmi{display:grid;gap:6px;justify-items:start}
-.hmi img{width:100%;max-width:420px;border:3px solid #16182b;border-radius:12px;background:#fff}
-.hmi .bubble{font-size:20px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16182b;color:#fff;padding:10px 18px;border-radius:14px;font-size:18px;z-index:9;max-width:90vw}
+<body class="party-menu" data-party="scribble">
+<header class="party-head"><div class="head-row">
+  <a class="party-brand" href="/" aria-label="Squad Arcade home"><img src="/arcade/pad.svg" alt=""><span>Squad <b>Arcade</b></span></a>
+  <img id="hlogo" hidden src="/arcade/scribble-title.webp" alt="Scribble Relay">
+  <div id="hright"></div>
+  <button type="button" class="party-book" aria-label="How to play" aria-haspopup="dialog"></button>
+  <button type="button" hidden id="game-tickets" aria-label="Tickets and packs" aria-haspopup="dialog"></button>
+  <div id="sa-account"></div>
+</div></header>
+<main id="app"><section class="card sr-loading" role="status"><h2>Opening the sketchbook…</h2></section></main>
+<div id="toast" hidden role="status"></div>
 
-/* ===== Scribble Relay theme (from Ayden's Screens + Drawing designs) ===== */
-:root{--sr-blue:#1f5cff;--sr-navy:#16205e;--sr-cream:#fdf6e3;--sr-tape:#fbe3a1;--sun:#ffc928}
-html{background:var(--sr-blue)}
-body{background:var(--sr-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='300' fill='none' stroke='%237fb0ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' opacity='.55'%3E %3Cpath d='M40 40l7 14 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2z'/%3E %3Cpath d='M250 50l50-20-22 48-8-18z M270 60l-12 10'/%3E%3Cpath d='M232 84c-10 10-30 6-36 18' stroke-dasharray='6 8'/%3E %3Cpath d='M120 200c0-12 18-12 18 0s-26 14-26-2 30-20 34 2'/%3E %3Cpath d='M300 190l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z'/%3E %3Cpath d='M40 240l40-16-18 38-6-14z'/%3E%3Cpath d='M200 150l6-14M214 156l12-8M190 146l-2-14'/%3E %3Cpath d='M330 260c-8 0-14-6-14-14s8-14 16-10'/%3E%3C/svg%3E") 0 0/360px 300px;color:var(--sr-navy);font:600 18px/1.45 Fredoka,Sniglet,system-ui,sans-serif}
-h1,h2,h3,button,.btn,.pill,.timer,.who{font-family:Fredoka,Sniglet,system-ui,sans-serif!important;font-weight:700}
-header{max-width:1100px;margin:0 auto;padding:16px 16px 4px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header .back{flex-basis:100%;color:#fff;font:600 17px Fredoka,sans-serif;text-decoration:none;opacity:.9}
-.srlogo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;position:relative;line-height:.9}
-.srlogo .w1,.srlogo .w2{font:700 clamp(34px,5vw,54px)/1 Fredoka,Sniglet,sans-serif;letter-spacing:.5px;text-shadow:-3px -3px 0 var(--sr-navy),3px -3px 0 var(--sr-navy),-3px 3px 0 var(--sr-navy),3px 3px 0 var(--sr-navy),0 6px 0 var(--sr-navy)}
-.srlogo .w1{color:#fff;transform:rotate(-4deg)}
-.srlogo .w2{color:var(--sun);transform:rotate(-4deg) translateY(8px)}
-.srlogo img{width:clamp(78px,9vw,110px);aspect-ratio:16/10;object-fit:cover;object-position:52% 40%;border:3px solid var(--sr-navy);border-radius:16px;box-shadow:0 4px 0 var(--sr-navy);transform:rotate(4deg);margin-left:6px}
-main{max-width:1100px;margin:0 auto;padding:22px 16px 50px}
-.card{background:var(--sr-cream);border:3px solid var(--sr-navy);border-radius:28px;box-shadow:0 7px 0 var(--sr-navy);color:var(--sr-navy);margin-top:26px}
-.card h2,.card h3{color:var(--sr-navy)}
-.tape{position:relative;display:table;margin:-50px auto 18px;background:var(--sr-tape);color:var(--sr-navy);font:700 clamp(22px,3vw,30px)/1.2 Fredoka,sans-serif;padding:10px 34px;transform:rotate(-1deg);clip-path:polygon(0 4%,4% 0,9% 5%,15% 0,22% 4%,30% 0,38% 5%,46% 0,54% 4%,62% 0,70% 5%,78% 0,86% 4%,93% 0,100% 5%,98% 50%,100% 95%,94% 100%,87% 95%,80% 100%,72% 96%,64% 100%,56% 95%,48% 100%,40% 96%,32% 100%,24% 95%,16% 100%,8% 96%,2% 100%,0 94%,2% 50%);filter:drop-shadow(0 3px 0 rgba(22,32,94,.25))}
-.tapewrap{position:relative}
-.tapewrap::before,.tapewrap::after{content:"";position:absolute;top:-58px;width:54px;height:22px;background:rgba(240,226,190,.85);border:1px solid rgba(160,140,90,.35);z-index:2}
-.tapewrap::before{left:calc(50% - 220px);transform:rotate(-24deg)}.tapewrap::after{right:calc(50% - 220px);transform:rotate(22deg)}
-button,.btn{border-radius:999px!important;border:3px solid var(--sr-navy)!important;box-shadow:0 4px 0 var(--sr-navy)!important;color:var(--sr-navy);background:#fff;font-size:19px}
-button.go,.go{background:var(--sun)!important}
-button.blue{background:var(--sun)!important;color:var(--sr-navy)!important}
-input[type=text]{border:3px solid var(--sr-navy)!important;border-radius:18px!important;background:#fff!important;font:600 20px Fredoka,sans-serif!important;color:var(--sr-navy)!important}
-.muted{color:#5b6390}
-.pill{background:var(--sr-navy)!important;color:#fff!important}
-.timer{position:fixed!important;top:14px;right:16px;z-index:8;display:inline-flex!important;align-items:center;gap:8px;font-size:clamp(24px,3vw,34px)!important;padding:4px 20px!important;border-radius:999px!important;border:3px solid var(--sr-navy)!important;box-shadow:0 4px 0 var(--sr-navy);background:var(--sun)!important;color:var(--sr-navy)!important}
-.timer::before{content:"";width:.9em;height:.9em;border:3px solid var(--sr-navy);border-radius:50%;background:linear-gradient(var(--sr-navy),var(--sr-navy)) 50% 28%/3px 32% no-repeat,linear-gradient(var(--sr-navy),var(--sr-navy)) 62% 50%/30% 3px no-repeat}
-.timer.low{background:#ff6b5b!important;color:#fff!important}
-/* home */
-.home .card{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:stretch}
-.home .card h2{margin:0;font-size:26px}
-.home .ill{height:110px;display:grid;place-items:center}
-.home .ill svg{height:100%;width:auto}
-.subtitle{display:table;margin:6px auto -8px;background:var(--sr-tape);padding:6px 26px;transform:rotate(-2deg);font:700 20px Fredoka,sans-serif;color:var(--sr-navy);clip-path:polygon(0 8%,5% 0,95% 6%,100% 0,98% 50%,100% 100%,94% 92%,6% 100%,0 92%,2% 50%)}
-/* drawing */
-.tools{background:#fff;border:3px solid var(--sr-navy);border-radius:20px;padding:14px;gap:12px!important}
-.tlabel{display:flex;align-items:center;gap:8px;font:700 17px Fredoka,sans-serif;color:var(--sr-navy)}
-.tlabel::before,.tlabel::after{content:"";flex:1;height:2px;background:var(--sr-navy);opacity:.35}
-.swatches{grid-template-columns:repeat(4,44px)!important;gap:10px!important}
-.swatches button{width:44px!important;height:44px!important;min-height:44px!important;border-radius:50%!important;border:3px solid transparent!important;box-shadow:none!important}
-.swatches button[aria-pressed=true]{border-color:var(--sr-navy)!important;outline:3px solid #fff;outline-offset:-6px}
-.sizes button{width:48px!important;height:48px;border-radius:12px!important;box-shadow:none!important;border-width:2px!important;background:#fff!important;color:var(--sr-navy)!important}
-.sizes button[aria-pressed=true]{background:#dbe6ff!important;border-width:3px!important}
-.tbtn{border-radius:14px!important;box-shadow:none!important;border-width:2px!important;font-size:16px!important;background:#fff!important}
-.tbtn[aria-pressed=true]{background:#dbe6ff!important;color:var(--sr-navy)!important}
-canvas{border:3px solid var(--sr-navy)!important;border-radius:14px!important}
-@media(max-width:700px){.swatches{grid-template-columns:repeat(6,40px)!important}.swatches button{width:40px!important;height:40px!important;min-height:40px!important}}
-/* lobby */
-.sticky{position:relative;display:inline-block;background:#fde68a;padding:18px 26px 22px;transform:rotate(-4deg);box-shadow:4px 6px 0 rgba(22,32,94,.25);font:700 clamp(54px,8vw,76px)/1 Fredoka,sans-serif;letter-spacing:.06em;color:var(--sr-navy);margin:8px 0 16px}
-.sticky::before{content:"";position:absolute;top:-12px;left:50%;width:70px;height:24px;transform:translateX(-50%) rotate(3deg);background:rgba(240,226,190,.9)}
-.players li{background:#fff!important;color:var(--sr-navy)!important;border:3px solid var(--sr-navy)!important;border-radius:18px!important;padding:6px 14px!important;font:600 18px Fredoka,sans-serif!important}
-.players li.me{background:#dbe6ff!important}
-.av{width:38px!important;height:38px!important;font-size:26px!important;background:#fff!important;border:0!important;margin-left:-6px!important}
-.tset{background:#fff;border:3px solid var(--sr-navy);border-radius:18px;padding:12px 14px}
-.tset input[type=range]{accent-color:var(--sun)}
-.tset b{background:#fff;border:2px solid var(--sr-navy);border-radius:999px;padding:0 10px;font-size:16px}
-/* reveal */
-.album{display:flex!important;gap:14px;overflow-x:auto;padding:10px 4px 16px;scroll-snap-type:x proximity;align-items:stretch}
-.step{display:flex!important;flex-direction:column;gap:8px;min-width:min(78vw,300px);max-width:320px;background:#fff;border:3px solid var(--sr-navy);border-radius:18px;padding:22px 14px 14px;position:relative;scroll-snap-align:start;box-shadow:0 4px 0 var(--sr-navy)}
-.step::before{content:"";position:absolute;top:-12px;left:50%;width:64px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(240,226,190,.95);border:1px solid rgba(160,140,90,.35)}
-.step+.step{margin-left:34px}
-.step+.step::after{content:"➜";position:absolute;left:-40px;top:45%;font:700 30px Fredoka,sans-serif;color:var(--sun);-webkit-text-stroke:1.5px var(--sr-navy)}
-.step .who{align-self:flex-start;background:var(--sr-navy)!important;font-size:14px!important}
-.step img{max-width:100%!important;border-radius:10px!important}
-.bubble{background:#fff!important;font:700 24px/1.25 Fredoka,sans-serif!important;color:var(--sr-navy);padding:6px 4px!important}
-.clue{background:var(--sr-tape)!important;font:700 clamp(22px,3vw,28px)/1.25 Fredoka,sans-serif!important;color:var(--sr-navy);border-radius:10px!important}
-.waitlist span{border-radius:999px!important;font-family:Fredoka,sans-serif}
-.how li{background:#fff4d0!important}
-#hmbtn{border-radius:999px!important}
-</style>
-<header>
-  <a class="back" href="/">← Squad Arcade</a>
-  <a class="srlogo" href="/scribble-relay" aria-label="Scribble Relay home"><span class="w1">Scribble</span><span class="w2">Relay</span><img src="/sr-mascot.webp" alt=""></a>
-</header>
-<main id="app"><section class="card"><h2>Loading…</h2></section></main>
-<div id="toast" hidden></div>
 
-<style>
-.setup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
-@media(max-width:780px){.setup{grid-template-columns:minmax(0,1fr)}}
-.players{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
-.players li{display:flex;align-items:center;gap:6px;background:var(--sun);color:#16182b;border:3px solid #16182b;border-radius:999px;padding:4px 14px;font-size:20px}
-.players li.me{background:#1d3dff;color:#fff}
-.av{width:30px;height:30px;border-radius:50%;border:2px solid #16182b;display:inline-grid;place-items:center;font:800 15px Sniglet,sans-serif;color:#fff;flex:none;margin-left:-8px}
-.av.anon{background:#8d93a6}
-.toggle[aria-pressed=true]{background:#16182b;color:#fff}
-.players li button{min-height:32px;width:32px;padding:0;border-radius:50%;box-shadow:none;border-width:2px;font-size:16px;margin-right:-8px}
-.how{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.how li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
-.how b{font-family:Sniglet,system-ui,sans-serif;font-size:15px;background:#1d3dff;color:#fff;border-radius:10px;padding:2px 10px;flex:none}
-.opt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
-.opt button{box-shadow:0 3px 0 #16182b;font-size:16px}
-.opt button[aria-pressed=true]{background:#1d3dff;color:#fff}
-.tset{display:grid;gap:12px;margin:8px 0 16px}
-.tset label{display:grid;gap:2px;font-size:18px}
-.tset label span{display:flex;justify-content:space-between;gap:10px}
-.tset b{font-family:Sniglet,system-ui,sans-serif}
-.tset input[type=range]{width:100%;height:32px;accent-color:#1d3dff}
-.tset input[type=range]:disabled{opacity:.4}
-.code{font-family:Sniglet,system-ui,sans-serif;font-weight:800;font-size:clamp(54px,10vw,88px);letter-spacing:.12em;line-height:1;color:var(--blue);margin:4px 0 10px}
-.turnbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pill{font-family:Sniglet,system-ui,sans-serif;font-weight:800;background:#16182b;color:#fff;border-radius:999px;padding:4px 14px;font-size:16px;display:inline-block}
-.timer{font-family:Sniglet,system-ui,sans-serif;font-weight:800;font-size:24px;min-width:70px;text-align:center;background:var(--sun);color:#16182b;border:3px solid #16182b;border-radius:14px;padding:2px 10px}
-.timer.low{background:#ff5a3c;color:#fff}
-.pass{text-align:center;padding:40px 16px}
-.pass .big{font-family:Sniglet,system-ui,sans-serif;font-weight:800;font-size:clamp(38px,7vw,64px);line-height:1.05;color:var(--blue);margin:8px 0 20px;overflow-wrap:anywhere}
-.clue{font-size:clamp(24px,3.5vw,32px);background:var(--soft);border-radius:16px;padding:14px 18px;margin:6px 0 16px;overflow-wrap:anywhere}
-.shown{width:100%;max-width:760px;display:block;margin:6px auto 16px;border:3px solid #16182b;border-radius:16px;background:#fff}
-.waitlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 20px}
-.waitlist span{border:3px solid #16182b;border-radius:999px;padding:2px 14px;background:var(--sun);color:#16182b}
-.waitlist span.done{background:transparent;color:var(--muted);border-color:var(--muted);text-decoration:line-through}
-.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
-@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-</style>
 
-<style>
-.draw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-@media(max-width:700px){.draw{grid-template-columns:minmax(0,1fr)}}
-.tools{display:flex;flex-direction:column;gap:10px}
-@media(max-width:700px){.tools{flex-direction:row;flex-wrap:wrap}}
-.swatches{display:grid;grid-template-columns:repeat(4,36px);gap:6px}
-@media(max-width:700px){.swatches{grid-template-columns:repeat(8,36px)}}
-.swatches button{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid #16182b;box-shadow:none}
-.swatches button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
-.sizes{display:flex;gap:6px}
-.sizes button{width:44px;padding:0;box-shadow:0 3px 0 #16182b;display:grid;place-items:center}
-.sizes button[aria-pressed=true],.tbtn[aria-pressed=true]{background:#1d3dff;color:#fff}
-.sizes i{display:block;border-radius:50%;background:currentColor}
-.tbtn{font-size:15px;padding:6px 10px;box-shadow:0 3px 0 #16182b}
-.cvwrap{position:relative}
-.decoy{position:absolute;inset:0;border:3px solid #16182b;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
-.decoy svg{width:100%;height:100%}
-canvas{width:100%;aspect-ratio:8/5;border:3px solid #16182b;border-radius:16px;background:#fff;touch-action:none;cursor:crosshair;display:block}
-.album{display:grid;gap:16px}
-.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
-.step.new{animation:pop .35s ease}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-.who{font-family:Sniglet,system-ui,sans-serif;font-weight:800;background:#1d3dff;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;max-width:9em;overflow-wrap:anywhere}
-.bubble{background:var(--soft);border-radius:16px;padding:10px 16px;font-size:24px;overflow-wrap:anywhere}
-.step img{width:100%;max-width:620px;border:3px solid #16182b;border-radius:14px;background:#fff;display:block}
-.chains{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
-.chains button{font-size:15px;box-shadow:0 3px 0 #16182b}
-.chains button[aria-current=true]{background:var(--sun)}
-</style>
-
-<script src="/account.js"></script>
+<script src="/arcade/catalog.js"></script><script src="/arcade/wardrobe.js"></script><script src="/arcade/dispenser.js"></script><script src="/account.js"></script>
+<script src="/arcade/party.js"></script><script src="/arcade/account-ui.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AVC=['#e63946','#ff8c1a','#2bb24c','#1d3dff','#8a4fff','#ff6fb5','#22c7d6','#7a4a2a'];
-const ANIMALS=['🐱','🐶','🐰','🐧','🦊','🐼','🐸','🐵','🐯','🐨','🐮','🐷'];
-const av=(name,id,anon)=>{if(anon)return'<span class="av anon" aria-hidden="true">❔</span>';let h=0;for(const ch of String(id||name))h=(h*31+ch.charCodeAt(0))>>>0;return`<span class="av" aria-hidden="true">${ANIMALS[h%ANIMALS.length]}</span>`;return`<span class="av" style="background:${AVC[h%AVC.length]}" aria-hidden="true">${esc(String(name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`};
+
+const ink=key=>Party.icon(key);
+
+const animalStamps=['🐱','🐶','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐷','🐙','🦄','🐧','🦖','🐝','🦉'];
+function av(name,id,anon){
+ if(anon)return '<span class="av anon" aria-hidden="true">'+ink('lock')+'</span>';
+ let hash=0;
+ for(const ch of String(id||name))hash=(hash*31+ch.charCodeAt(0))>>>0;
+ return `<span class="av" aria-hidden="true">${Party.avatar(O?.game?.looks?.[id]||animalStamps[hash%animalStamps.length])}</span>`;
+}
+const passArt=(src='scene')=>`<img class="sr-image" alt="" src="/arcade/scribble-${src}.webp">`;
+const playerCount=n=>`<span class="sr-count">${ink('users')}${n} / ${MAX}</span>`;
+const srChip=(t,n)=>`<span class="sr-count">Turn ${t+1} of ${n}</span>`;
+function srModal(panel){
+  const el=document.createElement('dialog');
+  el.className='sr-modal';
+  el.innerHTML=panel;
+  document.body.append(el);
+  el.addEventListener('close',()=>el.remove(),{once:true});
+  el.onclick=e=>{if(e.target===el){const b=el.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)el.close()}};
+  el.showModal();
+  return el;
+}
 const IDEAS=["a cat running for mayor","grandma doing a kickflip","a shark at the dentist","the moon eating spaghetti","a nervous volcano","a robot learning to swim","a penguin selling ice to a polar bear","a cow on a trampoline","a haunted vending machine","a dog driving a school bus","an octopus playing drums","a snowman on vacation in Florida","a pizza with a jetpack","a frog's first job interview","a giraffe stuck in an elevator","a toaster in love with a waffle","a wizard who is afraid of mice","an alien at a high school dance","a burrito escaping from jail","a T-rex trying to clap","a ghost who is bad at hiding","a squirrel stealing a car","a banana in a sword fight","a sleepy bee","a cactus that wants a hug","a lighthouse at a disco"];
 const idea=()=>IDEAS[Math.floor(Math.random()*IDEAS.length)];
 const DECOYS=[
@@ -317,104 +132,94 @@ function home(msg){
   {const b=document.getElementById('hmbtn');if(b)b.remove();const m=document.getElementById('hm');if(m)m.remove()}
   V.screen='home';V.key='';
   const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('sr-name','');
-  const hashCode=inviteCode();
-  const last=ls.get('sr-last','');
-  const offMsg=online==='checking'?'<p class="note">Connecting<span class="dots"></span></p>'
-    :online==='off'?'<p class="note">Can\'t reach the game server right now. If it was asleep, wait 30 seconds and refresh.</p>':'';
-  // Never lock the buttons: if the server check failed (slow wake-up, school network hiccup), clicking still tries.
-  const dis='';
-  app.innerHTML=`<div class="subtitle">A fun party drawing game!</div><div class="home">
-   <section class="card">
-    <h2>Host a game</h2><div class="ill"><svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="16" width="92" height="74" rx="10" fill="#fff" stroke="#16205e" stroke-width="4"/><rect x="14" y="16" width="92" height="18" rx="8" fill="#4a8cff" stroke="#16205e" stroke-width="4"/><path d="M36 8v16M84 8v16" stroke="#16205e" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="54" r="9" fill="#4a8cff" stroke="#16205e" stroke-width="3"/><circle cx="60" cy="50" r="10" fill="#ff5fb0" stroke="#16205e" stroke-width="3"/><circle cx="80" cy="54" r="9" fill="#6fcf3a" stroke="#16205e" stroke-width="3"/><path d="M26 84c2-12 26-14 28 0M46 84c2-14 26-14 28 0M66 84c2-12 26-14 28 0" fill="#c39cff" stroke="#16205e" stroke-width="3"/><path d="M4 44l-6-4M4 60h-8M116 44l6-4M116 60h8" stroke="#ffc61a" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <p>Make a lobby, get a code, and have friends join from their own computers.</p>
-    <input id="hname" type="text" maxlength="18" placeholder="Your name" value="${esc(name)}" autocomplete="off">
-    <button class="go" id="host" ${dis}>Host game</button>
-    ${offMsg}
-   </section>
-   <section class="card"${hashCode?' style="outline:5px solid var(--sun);outline-offset:4px"':''}>
-    <h2>${hashCode?'You\'re invited!':'Join a game'}</h2><div class="ill"><svg viewBox="0 0 120 100" aria-hidden="true"><g transform="rotate(-10 60 50)"><path d="M14 32h92v12a8 8 0 0 0 0 16v12H14V60a8 8 0 0 0 0-16z" fill="#fff6d6" stroke="#16205e" stroke-width="4" stroke-linejoin="round"/><text x="60" y="61" text-anchor="middle" font-family="Fredoka,Sniglet,sans-serif" font-weight="700" font-size="24" fill="#16205e">ABCD</text></g><path d="M8 30l-6-6M6 46H-2M112 66l6 6M114 50h8" stroke="#ffc61a" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <p>${hashCode?'Type your name and hit Join to hop into lobby <b>'+esc(hashCode.toUpperCase())+'</b>.':'Got a code from a friend? Pop it in here.'}</p>
-    <input id="jcode" type="text" maxlength="4" placeholder="Lobby code, e.g. KFRT" value="${esc(hashCode.toUpperCase())}" autocomplete="off" style="text-transform:uppercase;letter-spacing:.15em">
-    <input id="jname" type="text" maxlength="18" placeholder="Your name" value="${esc(name)}" autocomplete="off">
-    <button class="go" id="join" ${dis}>Join game</button>
-    ${last&&online==='ok'?`<button id="rejoin">Rejoin ${esc(last)}</button>`:''}
-    <p class="err" id="jerr" role="alert">${esc(msg||'')}</p>
-   </section>
-   <section class="card">
-    <h2>One screen</h2><div class="ill"><svg viewBox="0 0 120 100" aria-hidden="true"><rect x="22" y="14" width="76" height="54" rx="6" fill="#fff" stroke="#16205e" stroke-width="4"/><rect x="30" y="22" width="60" height="38" rx="3" fill="#dbe6ff"/><circle cx="50" cy="38" r="7" fill="#4a8cff" stroke="#16205e" stroke-width="3"/><circle cx="70" cy="38" r="7" fill="#ff5c5c" stroke="#16205e" stroke-width="3"/><path d="M38 60c1-9 22-9 24 0M58 60c1-9 22-9 24 0" fill="#c39cff" stroke="#16205e" stroke-width="3"/><path d="M10 72h100l-8 10H18z" fill="#c7cbe0" stroke="#16205e" stroke-width="4" stroke-linejoin="round"/><path d="M10 22l-6-5M8 40H0M110 22l6-5M112 40h8" stroke="#ffc61a" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <p>Everyone's in the same room? Pass one computer or tablet around instead.</p>
-    <ol class="how">
-     <li><b>1</b>Everyone writes a prompt.</li>
-     <li><b>2</b>Prompts get shuffled out to draw.</li>
-     <li><b>3</b>Drawings get passed on to guess.</li>
-     <li><b>4</b>Reveal every chain at the end.</li>
-    </ol>
-    <button class="go" id="local">One screen</button>
-   </section></div>`;
-  const nm=id=>{const v=$(id).value.trim().slice(0,18);if(v)ls.set('sr-name',v);return v};
-  $('#local').onclick=localSetup;
-  $('#host').onclick=async()=>{const n=nm('#hname');if(!n){$('#hname').focus();toast('Type your name first');return}$('#host').disabled=true;try{await hostGame(n)}catch(e){toast(typeof e==='string'?e:'Could not create the lobby. Try again.');$('#host').disabled=false}};
-  const doJoin=async code=>{
-    const n=nm('#jname');code=(code||'').toUpperCase().trim();
-    if(!/^[A-Z]{4}$/.test(code)){$('#jerr').textContent='Codes are 4 letters.';return}
-    if(!n){$('#jname').focus();$('#jerr').textContent='Type your name first.';return}
-    $('#join').disabled=true;$('#jerr').textContent='Joining…';
-    try{await joinGame(code,n)}catch(e){$('#jerr').textContent=(typeof e==='string'&&e)||'Could not join. Check the code and try again.';$('#join').disabled=false}
-  };
-  $('#join').onclick=()=>doJoin($('#jcode').value);
-  $('#jcode').onkeydown=e=>{if(e.key==='Enter')doJoin($('#jcode').value)};
-  $('#jname').onkeydown=e=>{if(e.key==='Enter')doJoin($('#jcode').value)};
-  if(hashCode){const jn=$('#jname');jn.focus();if(jn.value)$('#join').focus()}
-  // Invite link: go straight into the lobby (once the server is awake). If we don't know your name yet, just ask for it.
-  if(hashCode&&online==='ok'&&!inviteTried){
-    inviteTried=true;history.replaceState(null,'',location.pathname);
-    const code=hashCode.toUpperCase();
-    if(name){doJoin(code)}
-    else{
-      const ov=document.createElement('div');ov.className='invov';
-      ov.innerHTML=`<div class="card invcard"><h2>Joining lobby <span style="background:#ffe48a;padding:2px 10px;border-radius:8px;letter-spacing:.12em;display:inline-block;transform:rotate(-2deg)">${esc(code)}</span></h2><p>What should everyone call you?</p><input id="invname" type="text" maxlength="18" placeholder="Your name" autocomplete="off"><div class="row" style="gap:8px;margin-top:10px"><button class="go" id="invgo">Join lobby</button><button id="invno">Cancel</button></div><p class="muted" id="inverr"></p></div>`;
-      document.body.appendChild(ov);const inp=ov.querySelector('#invname');inp.focus();
-      const go=()=>{const v=inp.value.trim();if(!v){ov.querySelector('#inverr').textContent='Type your name first.';inp.focus();return}$('#jname').value=v;ov.remove();doJoin(code)};
-      ov.querySelector('#invgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};ov.querySelector('#invno').onclick=()=>ov.remove();
+  const code=inviteCode().toUpperCase();
+  if(code){inviteTried=true;history.replaceState(null,'',location.pathname)}
+  Party.menu({name,code,last:ls.get('sr-last',''),message:msg||'',local:localSetup,
+    async enter({mode,name,code,emoji}){
+      ls.set('sr-name',name);
+      if(mode==='host')await hostGame(name,emoji);else await joinGame(code,name,emoji);
     }
-  }
-  if($('#rejoin'))$('#rejoin').onclick=()=>doJoin(last);
+  });
 }
 
 /* ---------- turn UI (shared by both modes) ---------- */
+
 function renderTurn({who,turn,n,prev,timer,done,force}){
   stopTimer();curFinish=null;
   const k=kind(turn);
-  const top=`<div class="turnbar"><span class="pill">${esc(who)} · turn ${turn+1}/${n}</span><span class="row">${force?'<button id="force" class="blue" style="font-size:15px">Force finish ⏩</button>':''}<span class="timer" id="timer" hidden></span></span></div>`;
+  const top=`<div class="turnbar">
+    <div class="byline">${srChip(turn,n)}<span class="turn-name">${esc(who)}</span></div>
+    <div class="turn-end">${force?`<button id="force" title="End this turn for everyone">${ink('skip')}Force finish</button>`:''}
+    <span class="timer" id="timer" role="timer" aria-label="Time left" hidden></span></div>
+  </div>`;
   let sent=false;
-  const send=e=>{if(sent)return;sent=true;stopTimer();curFinish=null;done(e,()=>{sent=false})};
-  const prevHTML=p=>p.type==='img'?`<img class="shown" alt="Drawing to guess" src="${esc(p.v)}">`:`<div class="clue">${esc(p.v)}</div>`;
+  const send=e=>{
+    if(sent)return;
+    sent=true;stopTimer();curFinish=null;
+    document.querySelector('dialog.sr-modal')?.close();
+    done(e,()=>{sent=false});
+  };
+  const prevHTML=p=>p?.type==='img'?`<img class="shown" alt="Drawing to guess" src="${esc(p.v)}">`:`<div class="clue">${esc(p?.v)}</div>`;
   if(k==='draw'){
-    app.innerHTML=`<section class="card">${top}
-      <div class="tapewrap"><div class="tape" id="realclue">${prev.type==='img'?'Draw this!':'Draw '+esc(prev.v)}</div><div class="tape" id="fakeclue" hidden></div></div>${prev.type==='img'?prevHTML(prev):''}
-      <div class="draw"><div class="tools" id="tools"></div><div class="cvwrap"><canvas id="cv" width="800" height="500" aria-label="Drawing canvas"></canvas><div class="decoy" id="decoy" hidden></div></div></div>
-      <div class="row" style="justify-content:flex-end;margin-top:16px"><button id="hide" class="toggle" aria-pressed="false">Hide drawing</button><button class="go" id="done" style="font-size:20px">Done drawing ✓</button></div></section>`;
+    const doneLabel=`${ink('check')}Done drawing`;
+    app.innerHTML=`<section class="card easel">
+      ${top}
+      <div class="assignment"><span>${ink('pencil')}Draw</span><h2 id="realclue">${prev?.type==='img'?'Copy this drawing':esc(prev?.v||'Your best guess')}</h2><h2 id="fakeclue" hidden></h2></div>
+      ${prev?.type==='img'?prevHTML(prev):''}
+      <div class="draw">
+        <div class="tools" id="tools" role="group" aria-label="Drawing tools"></div>
+        <div class="canvas-column">
+          <div class="cvwrap">
+            <canvas id="cv" width="800" height="500" aria-label="Drawing canvas. Use your finger, pen or mouse to draw."></canvas>
+            <div class="decoy" id="decoy" hidden></div>
+          </div>
+          <div class="sr-commit"><button id="hide" class="toggle" aria-pressed="false">${ink('eye')}Hide drawing</button><button class="go" id="done">${doneLabel}</button></div>
+        </div>
+      </div></section>`;
     let hidden=false;
-    $('#hide').onclick=()=>{hidden=!hidden;const b=$('#hide');b.setAttribute('aria-pressed',hidden);b.textContent=hidden?'Show my drawing':'Hide drawing';
-      if(hidden){const d=DECOYS[Math.floor(Math.random()*DECOYS.length)];$('#decoy').innerHTML=d.svg;$('#fakeclue').textContent='Draw '+d.clue}
-      $('#decoy').hidden=!hidden;$('#fakeclue').hidden=!hidden;$('#realclue').hidden=hidden;$('#tools').style.visibility=hidden?'hidden':''};
+    $('#hide').onclick=()=>{
+       hidden=!hidden;
+       const b=$('#hide');
+       b.setAttribute('aria-pressed',String(hidden));
+       b.innerHTML=ink('eye')+(hidden?'Show drawing':'Hide drawing');
+       if(hidden){const d=DECOYS[Math.floor(Math.random()*DECOYS.length)];$('#decoy').innerHTML=d.svg;$('#fakeclue').textContent=d.clue}
+       $('#decoy').hidden=!hidden;$('#fakeclue').hidden=!hidden;$('#realclue').hidden=hidden;
+       if(app.querySelector('.shown'))app.querySelector('.shown').hidden=hidden;
+       $('#tools').style.visibility=hidden?'hidden':'';
+       $('#cv').style.visibility=hidden?'hidden':'';
+    };
     const pad=makePad($('#cv'),$('#tools'));
-    const finish=()=>{$('#done').disabled=true;$('#done').textContent='Sending…';send({type:'img',v:pad.data()})};
+    const finish=()=>{$('#done').disabled=true;$('#done').textContent='Sending…';send({type:'img',skip:pad.empty(),v:pad.data()})};
     $('#done').onclick=finish;startTimer(timer,finish);curFinish=finish;
   }else{
     const w=k==='write';
-    app.innerHTML=`<section class="card">${top}
-      ${w?`<div class="tapewrap"><h2 class="tape">Write a prompt</h2></div><p class="muted" style="margin:0 0 12px;text-align:center">Something fun, weird and drawable. Someone else will get it.</p>`
-        :`<div class="tapewrap"><h2 class="tape">What is this drawing?</h2></div>${prevHTML(prev)}`}
-      <form id="f" class="row"><input id="t" type="text" maxlength="90" autocomplete="off" placeholder="${w?'e.g. a cat running for mayor':'Type your best guess'}" style="flex:1 1 260px">
-      ${w?'<button type="button" id="rand">🎲 Random idea</button>':''}<button class="go" id="sub">✓ Submit</button></form></section>`;
-    const t=$('#t');t.focus();
-    if(w)$('#rand').onclick=()=>{t.value=idea();t.focus()};
-    const finish=()=>{$('#sub').disabled=true;send({type:'text',v:t.value.trim().slice(0,90)||(w?idea():'(no guess…)')})};
+    app.innerHTML=`<section class="card sr-turn ${w?'sr-write':'sr-guess'}">${top}
+      ${w?`<div class="studio-window">${passArt()}</div>`:''}
+      <div class="sr-inner">
+        <h2>${w?'Write a secret prompt':'What’s the drawing?'}</h2>
+        ${w?'<p class="muted">Give the next artist something fun to draw.</p>':prevHTML(prev)}
+        <form id="f">
+          <label class="sr-only" for="t">${w?'Your prompt':'Your guess'}</label>
+          <div class="sr-field"><input id="t" type="text" maxlength="90" autocomplete="off" placeholder="${w?'A cat running for mayor':'Type your best guess'}"><output for="t" id="letters" aria-live="off">0 / 90</output></div>
+          <div class="sr-commit">
+            ${w?`<button type="button" id="rand">${ink('dice')}Random idea</button>`:''}
+            <button class="go" id="sub">${ink('send')}${w?'Send prompt':'Send guess'}</button>
+          </div>
+        </form>
+      </div></section>`;
+    const t=$('#t');t.focus({preventScroll:true});
+    t.oninput=()=>$('#letters').textContent=t.value.length+' / 90';
+    if(w)$('#rand').onclick=()=>{t.value=idea();t.oninput();t.focus()};
+    const finish=()=>{
+      $('#sub').disabled=true;
+      const text=t.value.trim().slice(0,90);
+      send({type:'text',skip:!text,v:text||(w?idea():'(no guess…)')});
+    };
     $('#f').onsubmit=e=>{e.preventDefault();finish()};
     startTimer(timer,finish);curFinish=finish;
   }
   if(force&&$('#force'))$('#force').onclick=force;
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 /* ---------- color wheel picker ---------- */
@@ -424,15 +229,15 @@ const hex2rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
 const rgb2hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
 function openPicker(start,slot,onUse,onPin,onReset){
   let [H,S,V]=rgb2hsv(...hex2rgb(start)),touched=false; // first click on the wheel brightens a dark starting color
-  const ov=document.createElement('div');ov.className='cpov';
-  ov.innerHTML=`<div class="cp" role="dialog" aria-label="Pick a color">
-    <div class="cphead">Color</div>
-    <div class="cpbody"><canvas class="cpwheel" width="220" height="220"></canvas><canvas class="cpbar" width="24" height="200"></canvas></div>
-    <div class="cprow"><span class="cpprev"></span><button class="cpok" title="Use this color" aria-label="Use this color">✓</button><button class="cpx" title="Cancel" aria-label="Cancel">✕</button><input class="cphex" maxlength="7" aria-label="Hex color"></div>
+
+  const ov=srModal(`<div class="cp">
+    <div class="sr-between"><h2 id="cphead">Mix a color</h2><button class="cpx icon-only" aria-label="Cancel">${ink('close')}</button></div>
+    <div class="cpbody"><canvas class="cpwheel" width="220" height="220" aria-label="Hue and saturation"></canvas><canvas class="cpbar" width="24" height="200" aria-label="Brightness"></canvas></div>
+    <div class="cprow"><span class="cpprev"></span><input class="cphex" maxlength="7" aria-label="Hex color" spellcheck="false"><button class="cpok go" title="Use this color">${ink('check')}Use color</button></div>
     <div class="cpnums">${['R','G','B','H','S','V'].map(k=>`<label>${k}<input data-k="${k}" inputmode="decimal"></label>`).join('')}</div>
-    <div class="cprow2"><button class="cppin">📌 Save to quick colors</button><button class="cpreset">Reset quick colors</button></div>
-    <div class="cphint">📌 replaces the quick color you had selected.</div></div>`;
-  document.body.appendChild(ov);
+    <div class="cprow2"><button class="cppin">Save swatch</button><button class="cpreset">Reset palette</button></div>
+    <p class="muted">Saving replaces the selected swatch on this device.</p></div>`);
+  ov.setAttribute('aria-labelledby','cphead');
   const $q=q=>ov.querySelector(q),wh=$q('.cpwheel'),bar=$q('.cpbar'),wx=wh.getContext('2d'),bx=bar.getContext('2d');
   // draw the hue/saturation disc once
   const R=106,img=wx.createImageData(220,220);
@@ -459,10 +264,9 @@ function openPicker(start,slot,onUse,onPin,onReset){
   ov.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{const n=+i.value;if(i.value===''||isNaN(n))return;const k=i.dataset.k;
     if('RGB'.includes(k)){const c=hex2rgb(cur());c['RGB'.indexOf(k)]=Math.max(0,Math.min(255,n));[H,S,V]=rgb2hsv(...c)}
     else if(k==='H')H=((n%360)+360)%360;else if(k==='S')S=Math.max(0,Math.min(1,n));else V=Math.max(0,Math.min(1,n));paint(i)});
-  const close=()=>{ov.remove();document.removeEventListener('keydown',esc)};
-  const esc=e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&!e.target.closest?.('button')){onUse(cur());close()}};
-  document.addEventListener('keydown',esc);
-  ov.onpointerdown=e=>{if(e.target===ov)close()};
+
+  const close=()=>ov.close();
+  ov.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();onUse(cur());close()}};
   $q('.cpx').onclick=close;
   $q('.cpok').onclick=()=>{onUse(cur());close()};
   $q('.cppin').onclick=()=>{onPin(cur(),slot);close()};
@@ -498,37 +302,78 @@ function makePad(cv,tools){
   const ctx=cv.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
   let color=COLORS[0],slot=0,size=SIZES[1],erase=false,fill=false,drawing=false,last=null;
-  const hist=[];
-  const snap=()=>{hist.push(ctx.getImageData(0,0,cv.width,cv.height));if(hist.length>30)hist.shift()};
-  const undo=()=>{const h=hist.pop();if(h)ctx.putImageData(h,0,0)};
+
+  const hist=[],future=[];
+  const refreshUndo=()=>{
+    tools.querySelector('#un').disabled=!hist.length;
+    tools.querySelector('#redo').disabled=!future.length;
+  };
+  const image=()=>ctx.getImageData(0,0,cv.width,cv.height);
+  const snap=()=>{hist.push(image());future.length=0;if(hist.length>30)hist.shift();refreshUndo()};
+  function restore(from,to){
+    if(!from.length||drawing)return;
+    to.push(image());ctx.putImageData(from.pop(),0,0);refreshUndo();
+  }
+  const undo=()=>restore(hist,future),redo=()=>restore(future,hist);
   const render=()=>{
-    tools.innerHTML=`<div class="tlabel">Colors</div><div class="swatches">${COLORS.map((c,i)=>`<button data-c="${c}" data-i="${i}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${!erase&&i===slot&&c===color}"></button>`).join('')}<button class="wheelbtn" id="wheel" aria-label="Pick any color" title="Pick any color" aria-pressed="${!erase&&!COLORS.includes(color)}" style="${COLORS.includes(color)?'':`--cur:${color}`}"></button></div>
-     <div class="tlabel">Pen size</div><div class="sizes">${SIZES.map(s=>`<button data-s="${s}" aria-label="Brush size ${s}" aria-pressed="${s===size}"><i style="width:${Math.min(s,24)}px;height:${Math.min(s,24)}px"></i></button>`).join('')}</div>
-     <div class="sizeslide"><input type="range" id="sz" min="1" max="60" step="1" value="${size}" aria-label="Pen size slider"><span class="szdot"><i style="width:${Math.min(size,34)}px;height:${Math.min(size,34)}px;background:${erase?'#fff':color}"></i></span><b id="szn">${size}</b></div>
-     <div class="toolrow"><button class="tbtn" id="fl" aria-pressed="${fill}" title="Fill an area with the color">🪣 Fill</button><button class="tbtn" id="er" aria-pressed="${erase}">Eraser</button><button class="tbtn" id="un">Undo</button><button class="tbtn" id="cl">Clear</button></div>`;
+    const restoreId=tools.contains(document.activeElement)?document.activeElement.id:'';
+    const picked=!erase&&COLORS[slot]!==color;
+    tools.innerHTML=`<div class="toolrow" role="group" aria-label="Tools">
+        <button id="pn" aria-label="Pencil" aria-pressed="${!fill&&!erase}" title="Pencil">${ink('pencil')}<span>Pen</span></button>
+        <button id="fl" aria-label="Fill" aria-pressed="${fill}" title="Fill">${ink('fill')}<span>Fill</span></button>
+        <button id="er" aria-label="Eraser" aria-pressed="${erase}" title="Eraser">${ink('eraser')}<span>Erase</span></button>
+      </div>
+      <div class="paints">
+        <div class="sr-between"><h3>Palette</h3>
+          <button class="wheelbtn" id="wheel" title="Mix a color" aria-label="Mix a color" aria-pressed="${picked}"><i style="--cur:${color}"></i>Mix</button>
+        </div>
+        <div class="swatches">${COLORS.map((c,i)=>`<button id="swatch-${i}" data-c="${c}" data-i="${i}" style="--paint:${c}" aria-label="Color ${c}" title="${c}" aria-pressed="${!erase&&i===slot&&c===color}"></button>`).join('')}</div>
+      </div>
+      <div class="sizebox">
+        <div class="sr-between"><h3 id="size-title">Size</h3><output for="sz" id="szn">${size}px</output></div>
+        <div class="sizes">${SIZES.map(s=>`<button id="size-${s}" data-s="${s}" aria-label="Brush size ${s}" title="${s}px" aria-pressed="${s===size}"><i style="width:${s}px;height:${s}px"></i></button>`).join('')}</div>
+        <div class="sizeslide"><input type="range" id="sz" min="1" max="60" step="1" value="${size}" aria-labelledby="size-title"><span class="szdot"><i style="width:${Math.min(size,30)}px;height:${Math.min(size,30)}px;background:${erase?'#fff':color}"></i></span></div>
+      </div>
+      <div class="history-tools"><button id="un" title="Undo" aria-label="Undo">${ink('undo')}</button><button id="redo" aria-label="Redo" title="Redo">${ink('redo')}</button><button id="cl" aria-label="Clear canvas" title="Clear canvas">${ink('trash')}Clear</button></div>`;
     tools.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;slot=+b.dataset.i;erase=false;render()});
     tools.querySelector('#wheel').onclick=()=>openPicker(color,slot,c=>{color=c;erase=false;render()},(c,i)=>{COLORS[i]=c;savePalette();color=c;slot=i;erase=false;render()},()=>{COLORS=DEFAULT_COLORS.slice();savePalette();color=COLORS[slot];render()});
     tools.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{size=+b.dataset.s;render()});
-    tools.querySelector('#er').onclick=()=>{erase=!erase;if(erase)fill=false;render()};
-    tools.querySelector('#fl').onclick=()=>{fill=!fill;if(fill)erase=false;render()};
+    tools.querySelector('#pn').onclick=()=>{erase=fill=false;render()};
+    tools.querySelector('#er').onclick=()=>{erase=!erase;fill=false;render()};
+    tools.querySelector('#fl').onclick=()=>{fill=!fill;erase=false;render()};
     tools.querySelector('#un').onclick=undo;
-    { const sz=tools.querySelector('#sz'),dot=tools.querySelector('.szdot i'),num=tools.querySelector('#szn');
-      sz.oninput=()=>{size=+sz.value;num.textContent=size;dot.style.width=dot.style.height=Math.min(size,34)+'px';
-        tools.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===size)))}; }
+    tools.querySelector('#redo').onclick=redo;
+    const sz=tools.querySelector('#sz'),dot=tools.querySelector('.szdot i'),num=tools.querySelector('#szn');
+    sz.oninput=()=>{
+      size=+sz.value;num.textContent=size+'px';dot.style.width=dot.style.height=Math.min(size,30)+'px';
+      tools.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===size)))
+    };
     cv.style.cursor=fill?'cell':'crosshair';
     tools.querySelector('#cl').onclick=()=>{snap();ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height)};
+    refreshUndo();
+    if(restoreId)document.getElementById(restoreId)?.focus({preventScroll:true});
   };
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
   const scale=()=>cv.width/cv.getBoundingClientRect().width;
-  cv.onpointerdown=e=>{e.preventDefault();if(fill){snap();const p=pos(e);floodFill(ctx,p.x|0,p.y|0,color);return}cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
+  cv.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();if(fill){snap();const p=pos(e);floodFill(ctx,p.x|0,p.y|0,color);return}cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
     ctx.fillStyle=erase?'#fff':color;ctx.beginPath();ctx.arc(last.x,last.y,size*scale()/2,0,Math.PI*2);ctx.fill()};
-  cv.onpointermove=e=>{if(!drawing)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':color;ctx.lineWidth=size*scale();
+  cv.onpointermove=e=>{if(!drawing||!e.isPrimary)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':color;ctx.lineWidth=size*scale();
     ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
-  cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
-  const key=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}};
+  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.isPrimary)drawing=false};
+
+  const key=e=>{
+    if(!cv.isConnected){document.removeEventListener('keydown',key);return}
+    if(!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open],.sa-ov')||$('#hm')||!$('#decoy').hidden)return;
+    const k=e.key.toLowerCase();
+    if(k==='z'||k==='y'){e.preventDefault();if(e.shiftKey||k==='y')redo();else undo()}
+  };
   document.addEventListener('keydown',key);
   render();
-  return{data:()=>{document.removeEventListener('keydown',key);return cv.toDataURL('image/jpeg',.72)}};
+  return{
+    // Check the final RGB pixels so clearing or undoing every stroke counts as a blank turn.
+    empty:()=>!image().data.some((value,i)=>i%4!==3&&value!==255),
+    data:()=>{document.removeEventListener('keydown',key);return cv.toDataURL('image/jpeg',.92)}
+  };
 }
 
 /* ---------- reveal UI (shared) ---------- */
@@ -537,23 +382,43 @@ function renderReveal({chains,c,step,ctrl,go,again,leave,hostName,extra}){
   const chain=chains[c]||[];
   const doneChain=step>=chain.length;
   const nm=e=>e.name??e.by;
-  app.innerHTML=`<section class="card">
-    <div class="row" style="justify-content:space-between"><h2 class="tape" style="margin:-50px 0 10px">The big reveal!</h2><div class="row">${extra?extra.html:''}${leave?'<button id="leave">Leave</button>':''}</div></div>
-    <div class="chains">${chains.map((ch,i)=>`<button data-ch="${i}" aria-current="${i===c}" ${ctrl?'':'disabled'}>${esc(nm(ch[0]||{}))}'s chain</button>`).join('')}</div>
-    <div class="album">${chain.slice(0,step).map((e,i)=>`<div class="step${i===step-1?' new':''}"><span class="who">${esc(nm(e))}</span>${e.type==='img'?`<img src="${esc(e.v)}" alt="Drawing by ${esc(nm(e))}">`:`<div class="bubble">${i===0?'':'“'}${esc(e.v)}${i===0?'':'”'}</div>`}</div>`).join('')}</div>
-    <div class="row" style="justify-content:space-between;margin-top:20px">
-      <span class="muted">Chain ${c+1} of ${chains.length} · step ${step} of ${chain.length}</span>
-      <div class="row">${!ctrl?`<span class="muted">${esc(hostName||'The host')} is revealing<span class="dots"></span></span>`:doneChain
-        ?(c<chains.length-1?`<button class="go" id="nextc">Next chain →</button>`:`<button class="go" id="again">Play again</button>`)
-        :`<button class="go" id="next">Show next →</button><button id="all">Show all</button>`}</div>
+
+  const mode=i=>i===0?'Prompt':i%2?'Drawing':'Guess';
+  app.innerHTML=`<section class="card exhibit">
+    <div class="sr-between">
+      <div class="sr-heading"><span class="sr-label">Chain ${c+1} of ${chains.length}</span><h2>The big reveal</h2></div>
+      <div class="row">${extra?extra.html:''}${leave?`<button id="leave">${ink('logout')}Leave</button>`:''}</div>
+    </div>
+    <div id="ticket-cabinet"></div>
+    <div class="chains" role="group" aria-label="Choose a chain">
+      ${chains.map((ch,i)=>`<button data-ch="${i}" aria-label="${esc(nm(ch[0]||{}))}’s chain" aria-current="${i===c}" ${ctrl?'':'disabled'}>${av(nm(ch[0]||{}),ch[0]?.by,nm(ch[0]||{})==='Hidden')}${esc(nm(ch[0]||{}))}</button>`).join('')}
+    </div>
+    <ol class="album" tabindex="0" aria-label="Revealed pages">${chain.slice(0,step).map((e,i)=>`
+      <li class="step${i===step-1?' new':''}">
+        <div class="sr-between"><strong class="who">${esc(nm(e))}</strong><span class="sr-label">${e.skip?'Skipped':mode(i)}</span></div>
+        ${e.type==='img'?`<button class="sr-zoom" data-zoom="${i}" aria-label="Enlarge drawing by ${esc(nm(e))}"><img src="${esc(e.v)}" alt="Drawing by ${esc(nm(e))}">${ink('fullscreen')}</button>`:`<div class="bubble">${esc(e.v)}</div>`}
+      </li>`).join('')}</ol>
+    <div class="sr-between reveal-end">
+      <span class="muted" role="status">Page ${step} of ${chain.length}</span>
+      <div class="row">${!ctrl?`<span class="sr-notice">${esc(hostName||'The host')} is revealing<span class="dots"></span></span>`:doneChain
+        ?(c<chains.length-1?`<button class="go" id="nextc">${ink('book')}Next chain</button>`:`<button class="go" id="again">${ink('refresh')}Play again</button>`)
+        :`<button id="all">Show all</button><button class="go" id="next">${ink('eye')}Show next</button>`}</div>
     </div></section>`;
-  const lastStep=app.querySelector('.step.new');if(lastStep&&step>1)lastStep.scrollIntoView({behavior:'smooth',block:'center'});
+  app.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
+    const item=chain[+b.dataset.zoom];
+    const panel=srModal(`<div class="sr-enlarged"><div class="sr-between"><h2 id="sr-artist">${esc(nm(item))}’s drawing</h2><button class="icon-only" aria-label="Close">${ink('close')}</button></div><img src="${esc(item.v)}" alt="Drawing by ${esc(nm(item))}"></div>`);
+    panel.setAttribute('aria-labelledby','sr-artist');
+    panel.querySelector('button').onclick=()=>panel.close();
+  });
+  const track=app.querySelector('.album'),current=app.querySelector('[aria-current="true"]');
+  if(current)current.parentElement.scrollLeft=current.offsetLeft-current.parentElement.clientWidth/2+current.offsetWidth/2;
+  if(step>1)track.scrollLeft=track.scrollWidth;
   const q=id=>app.querySelector('#'+id);
   if(ctrl){
     app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go(+b.dataset.ch,1));
     if(q('next'))q('next').onclick=()=>go(c,step+1);
     if(q('all'))q('all').onclick=()=>go(c,chain.length);
-    if(q('nextc'))q('nextc').onclick=()=>{go(c+1,1);window.scrollTo({top:0,behavior:'smooth'})};
+    if(q('nextc'))q('nextc').onclick=()=>{go(c+1,1);window.scrollTo({top:0})};
     if(q('again'))q('again').onclick=again;
   }
   if(q('leave'))q('leave').onclick=leave;
@@ -565,31 +430,31 @@ let L={players:ls.get('sr-players',[]).slice(0,MAX).map(String),time:'normal'};
 function localSetup(){
   stopTimer();V.screen='local';
   const n=L.players.length;
+
   app.innerHTML=`<div class="setup">
-   <section class="card">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Who's playing?</h2><button id="back">← Back</button></div>
-    <form id="add" class="row" style="margin-top:12px"><input id="name" type="text" maxlength="18" placeholder="Type a name and press Enter" autocomplete="off" style="flex:1 1 200px"><button class="blue">Add</button></form>
-    <ul class="players">${L.players.map((p,i)=>`<li>${esc(p)}<button data-rm="${i}" aria-label="Remove ${esc(p)}">✕</button></li>`).join('')}</ul>
-    <p class="muted" style="margin:0 0 6px">${n<MIN?`Add ${MIN-n} more player${MIN-n>1?'s':''}.`:`${n} players · ${n} turns each`}</p>
-    <h3 style="margin:14px 0 0;font-size:18px">Turn timer</h3>
-    <div class="opt">${Object.keys(TIMES).map(k=>`<button data-time="${k}" aria-pressed="${L.time===k}">${k==='off'?'No timer':k[0].toUpperCase()+k.slice(1)+' · '+TIMES[k]+'s'}</button>`).join('')}</div>
-    <button class="go" id="start" ${n<MIN?'disabled':''} style="font-size:22px;padding:12px 28px">Start game →</button>
+   <section class="card classlist">
+    <div class="sr-between"><div><span class="sr-label">One screen</span><h2>Who’s playing?</h2></div><button id="back">Back</button></div>
+    <form id="add" class="row"><input id="name" type="text" maxlength="18" aria-label="Player name" placeholder="Player name" autocomplete="off" ${n>=MAX?'disabled':''}><button class="blue" ${n>=MAX?'disabled':''}>${ink('plus')} Add</button></form>
+    <ul class="players">${L.players.map((p,i)=>`<li>${av(p)}<span>${esc(p)}</span><button data-rm="${i}" aria-label="Remove ${esc(p)}">${ink('close')}</button></li>`).join('')}</ul>
+    <p class="muted" role="status">${n<MIN?`Add ${MIN-n} more player${MIN-n>1?'s':''}.`:`${n} players · ${n} turns each`}</p>
+    <h3>Turn timer</h3>
+    <div class="opt" role="group" aria-label="Turn timer">${Object.keys(TIMES).map(k=>`<button data-time="${k}" aria-pressed="${L.time===k}">${k==='off'?'No timer':k[0].toUpperCase()+k.slice(1)+' · '+TIMES[k]+'s'}</button>`).join('')}</div>
+    <button class="go start-game" id="start" ${n<MIN?'disabled':''}>${ink('play')}Start game</button>
    </section>
-   <section class="card"><h2>How it works</h2>
-    <ol class="how"><li><b>1</b>Everyone secretly writes a prompt.</li><li><b>2</b>Prompts are shuffled out. Nobody gets their own.</li><li><b>3</b>Draw what you got.</li><li><b>4</b>Guess the drawing you're handed.</li><li><b>5</b>Reveal every chain.</li></ol>
-    <p class="muted" style="margin:14px 0 0">The screen tells you who to pass to. Everyone else looks away.</p>
-   </section></div>`;
-  const inp=$('#name');inp.focus();
+   ${srHow(true)}</div>`;
+  const inp=$('#name');
+  if(n<MIN||L.players.length&&localSetup.focusName)inp.focus({preventScroll:true});
+  localSetup.focusName=false;
   $('#back').onclick=()=>home();
   $('#add').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v||L.players.length>=MAX)return;
-    let nm=v,k=2;while(L.players.includes(nm))nm=v+' '+k++;L.players.push(nm);ls.set('sr-players',L.players);localSetup()};
+    let nm=v,k=2;while(L.players.includes(nm))nm=v+' '+k++;L.players.push(nm);localSetup.focusName=true;ls.set('sr-players',L.players);localSetup()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{L.players.splice(+b.dataset.rm,1);ls.set('sr-players',L.players);localSetup()});
-  app.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{L.time=b.dataset.time;localSetup()});
+  app.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{L.time=b.dataset.time;localSetup();app.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})});
   $('#start').onclick=localStart;
 }
 function localStart(){
   const n=L.players.length;
-  L.chains=L.players.map(()=>[]);L.turn=0;L.idx=0;L.n=n;
+  L.ticketKey=Date.now().toString(36);L.chains=L.players.map(()=>[]);L.turn=0;L.idx=0;L.n=n;
   const ord=shuffle([...Array(n).keys()]);L.pos=[];ord.forEach((p,i)=>L.pos[p]=i);L.at=ord;
   localPass();
 }
@@ -597,14 +462,19 @@ const lchain=(p,t)=>L.at[(L.pos[p]+t)%L.n];
 function localPass(){
   stopTimer();
   const who=L.players[L.idx],k=kind(L.turn);
+
   app.innerHTML=`<section class="card pass">
-    <div class="pill">Turn ${L.turn+1} of ${L.n}</div>
-    <p class="muted" style="margin:18px 0 0">Pass the screen to</p>
-    <div class="big">${esc(who)}</div>
-    <p style="margin:0 0 22px">${k==='write'?'You will write a secret prompt.':k==='draw'?'You will draw what you are given.':'You will guess what a drawing is.'} Everyone else, look away!</p>
-    <button class="go" id="ready" style="font-size:22px;padding:12px 30px">I'm ${esc(who)}, ready</button>
+    <div class="studio-window">${passArt('hero')}</div>
+    <div class="sr-inner">
+      ${srChip(L.turn,L.n)}
+      <p>Pass the screen to</p>
+      <h2 class="big">${esc(who)}</h2>
+      <p class="muted">${k==='write'?'Write a secret prompt.':k==='draw'?'Draw the prompt you’re given.':'Guess what the drawing shows.'} Everyone else, look away!</p>
+      <button class="go" id="ready">${ink('check')}I’m ${esc(who)}, ready!</button>
+    </div>
   </section>`;
-  $('#ready').focus();
+  window.scrollTo({top:0});
+  $('#ready').focus({preventScroll:true});
   $('#ready').onclick=()=>{const ch=L.chains[lchain(L.idx,L.turn)];
     renderTurn({who,turn:L.turn,n:L.n,prev:ch[ch.length-1],timer:TIMES[L.time],done:e=>{
       L.chains[lchain(L.idx,L.turn)].push({by:who,...e});
@@ -615,6 +485,8 @@ function localPass(){
 function localReveal(){
   renderReveal({chains:L.chains,c:L.rev.c,step:L.rev.step,ctrl:true,
     go:(c,s)=>{L.rev={c,step:s};localReveal()},again:localSetup,leave:()=>home()});
+  const turns=L.chains.flat().filter(e=>!e.skip).length;
+  Party.payout({tickets:4*Math.min(8,Math.floor(turns/L.n)),local:true,detail:'One screen · '+turns+' turns',key:'shared-'+L.ticketKey,credited:false});
 }
 
 /* =================== ONLINE MODE =================== */
@@ -630,17 +502,21 @@ const tryApi=(m,msg)=>api(m).catch(e=>toast(typeof e==='string'?e:(msg||'Could n
 (async function check(){
   const was=online;
   try{const r=await fetch('/healthz?t='+Date.now(),{cache:'no-store'});online=r.ok?'ok':'off'}catch(e){online='off'}
-  if(V.screen==='home'&&online!==was){const n=$('#hname'),j=$('#jname'),c=$('#jcode'),keep=[n&&n.value,j&&j.value,c&&c.value];home();if(n&&$('#hname'))$('#hname').value=keep[0]||'';if(j&&$('#jname'))$('#jname').value=keep[1]||'';if(c&&$('#jcode'))$('#jcode').value=keep[2]||''}
+  if(V.screen==='home'&&online!==was){
+    const notice=$('.entry-notice'), offline='Connecting to the game server… One screen is available offline.';
+    if(notice&&!notice.textContent&&online==='off')notice.textContent=offline;
+    if(notice?.textContent===offline&&online==='ok')notice.textContent='';
+  }
   if(online!=='ok')setTimeout(check,4000);
 })();
 
-async function hostGame(name){const d=await api({t:'create',name});await enter(d.code,name)}
-async function joinGame(code,name){const d=await api({t:'join',code,name});await enter(d.code,name)}
+async function hostGame(name,emoji){const d=await api({t:'create',name,emoji});await enter(d.code,name)}
+async function joinGame(code,name,emoji){const d=await api({t:'join',code,name,emoji});await enter(d.code,name)}
 async function enter(code,name){
   stopPoll();
   O={code,name,game:null,entries:{},v:0,e:0};
   ls.set('sr-last',code);V.screen='online';V.key='';
-  app.innerHTML='<section class="card"><h2>Joining lobby<span class="dots"></span></h2></section>';
+  app.innerHTML='<section class="card sr-loading" role="status"><h2>Joining lobby<span class="dots"></span></h2></section>';
   poll();
 }
 function stopPoll(){clearTimeout(pollT);pollT=null}
@@ -655,6 +531,7 @@ async function poll(){
     (d.entries||[]).forEach(x=>me.entries[x.key]=x.e);me.e=d.e;
     if(d.game){me.game=d.game;me.v=d.game.v}
     orender();
+    Party.payout(d.payout||me.game?.payout);
   }catch(e){if(++fails===3)toast('Connection lost. Retrying…')}
   if(O===me)pollT=setTimeout(poll,900);
 }
@@ -691,68 +568,68 @@ function orender(){
   renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:O.curSecs,force:forceFn,done:async(e,retry)=>{
     for(let i=0;i<3;i++){
       try{await api({t:'submit',e});if(O){V.key='';poll()}return}
-      catch(x){if(x==='Drawing was too big.'&&e.type==='img'){try{e={type:'img',v:await shrink(e.v)}}catch(y){}}
+      catch(x){if(x==='Drawing was too big.'&&e.type==='img'){try{e={...e,v:await shrink(e.v)}}catch(y){}}
         else if(typeof x==='string'){toast(x);return}
         await new Promise(r=>setTimeout(r,1200))}
     }
     toast('Could not send. Check your connection and try again.');retry();
-    const b=$('#done')||$('#sub');if(b){b.disabled=false;if(b.id==='done')b.textContent='Done drawing ✓'}
+    const b=$('#done')||$('#sub');if(b){b.disabled=false;if(b.id==='done')b.innerHTML=ink('check')+'Done drawing'}
   }});
 }
-function timeControls(g){
+function timeControls(g,pre=''){
   const off=!!g.noTimer,d=g.drawT||90,q=g.guessT||45;
   return `<div class="tset">
-    <label><span>Drawing time <b id="tdl">${fmt(d)}</b></span><input type="range" id="tdraw" min="10" max="300" step="5" value="${d}" ${off?'disabled':''} aria-label="Drawing time in seconds"></label>
-    <label><span>Writing &amp; guessing time <b id="tgl">${fmt(q)}</b></span><input type="range" id="tguess" min="10" max="300" step="5" value="${q}" ${off?'disabled':''} aria-label="Writing and guessing time in seconds"></label>
-    <div class="opt" style="margin:0"><button class="toggle" id="tnone" aria-pressed="${off}">${off?'No timer ✓':'No timer'}</button></div>
+    <label><span>Drawing time <b id="${pre}tdl">${fmt(d)}</b></span><input type="range" id="${pre}tdraw" min="10" max="300" step="5" value="${d}" ${off?'disabled':''} aria-label="Drawing time in seconds"></label>
+    <label><span>Writing &amp; guesses <b id="${pre}tgl">${fmt(q)}</b></span><input type="range" id="${pre}tguess" min="10" max="300" step="5" value="${q}" ${off?'disabled':''} aria-label="Writing and guessing time in seconds"></label>
+    <div class="opt" style="margin:0"><button class="toggle" id="${pre}tnone" aria-pressed="${off}">${off?'Timer off':'No timer'}</button></div>
   </div>`;
 }
-function bindTimeControls(root){
-  const d=root.querySelector('#tdraw'),q=root.querySelector('#tguess'),n=root.querySelector('#tnone');if(!d)return;
-  d.oninput=()=>root.querySelector('#tdl').textContent=fmt(+d.value);
-  q.oninput=()=>root.querySelector('#tgl').textContent=fmt(+q.value);
+function bindTimeControls(root,pre=''){
+  const d=root.querySelector('#'+pre+'tdraw'),q=root.querySelector('#'+pre+'tguess'),n=root.querySelector('#'+pre+'tnone');if(!d)return;
+  d.oninput=()=>root.querySelector('#'+pre+'tdl').textContent=fmt(+d.value);
+  q.oninput=()=>root.querySelector('#'+pre+'tgl').textContent=fmt(+q.value);
   d.onchange=()=>tryApi({t:'set',drawT:+d.value}).then(poll);
   q.onchange=()=>tryApi({t:'set',guessT:+q.value}).then(poll);
-  n.onclick=()=>{const on=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',on);n.textContent=on?'No timer ✓':'No timer';d.disabled=q.disabled=on;tryApi({t:'set',noTimer:on}).then(poll)};
+  n.onclick=()=>{const on=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',on);n.textContent=on?'Timer off':'No timer';d.disabled=q.disabled=on;tryApi({t:'set',noTimer:on}).then(poll)};
 }
 const turnSecs=(g,t)=>g.noTimer?0:kind(t)==='draw'?(g.drawT||90):(g.guessT||45);
 function syncHostBtn(){
   let b=$('#hmbtn');const want=!!(O&&O.game&&isHost()&&V.screen==='online');
-  if(want&&!b){b=document.createElement('button');b.id='hmbtn';b.className='go';b.textContent='Host menu';b.onclick=hostMenu;document.body.appendChild(b)}
+  if(want&&!b){b=document.createElement('button');b.id='hmbtn';b.innerHTML=ink('settings')+'<span>Host menu</span>';b.setAttribute('aria-label','Host menu');b.onclick=hostMenu;($('#hright')||document.body).appendChild(b)}
   else if(!want){if(b)b.remove();const m=$('#hm');if(m)m.remove()}
 }
 function hostMenu(){
   if($('#hm'))return;
   let sel=null,sure=null;
-  const ov=document.createElement('div');ov.className='modal';ov.id='hm';document.body.appendChild(ov);
-  const close=()=>ov.remove();
+  const ov=srModal('');ov.id='hm';ov.setAttribute('aria-label','Host menu');
+  const close=()=>ov.close();
   const draw=()=>{
     if(!O||!O.game){close();return}
     const g=O.game,kicked=g.kicked||[];
     const ids=g.phase==='lobby'?plist().map(p=>p.id):[...(g.order||[])];
     const mine=id=>Object.entries(O.entries).filter(([k,e])=>e.by===id).map(([k,e])=>({t:+k.split('_')[1],e})).sort((a,b)=>a.t-b.t);
     const label=x=>x.e.skip?'skipped':x.e.type==='img'?'drawing':x.t===0?'prompt':'guess';
-    ov.innerHTML=`<div class="card hm" role="dialog" aria-label="Host menu">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Host menu</h2><button id="hmx">Close</button></div>
-      <h3 style="margin:12px 0 0;font-size:18px">Time settings</h3>
+    ov.innerHTML=`<div class="hm">
+      <div class="sr-between"><h2>Host menu</h2><button id="hmx" class="icon-only" aria-label="Close">${ink('close')}</button></div>
+      <h3 >Time settings</h3>
       <p class="muted" style="margin:0;font-size:16px">Changes apply right away, even mid-turn.</p>
-      ${timeControls(g)}
-      <h3 style="margin:4px 0 0;font-size:18px">Players</h3>
+      ${timeControls(g,'hm-')}
+      <h3 >Players</h3>
       <p class="muted" style="margin:0">Click a player to see their prompts, guesses and drawings.</p>
       <div class="hmlist">${ids.map(id=>{const gone=kicked.includes(id)||!g.players[id];const items=mine(id);
         return `<div class="hmp${sel===id?' open':''}"><div class="row hmrow">
-          <button class="hmname" data-sel="${esc(id)}" aria-expanded="${sel===id}">${av(nameOf(id),id,false)}<span>${esc(nameOf(id))}${id===myId?' (you)':''}${gone?' · kicked':''}</span><span class="muted" style="font-family:'Patrick Hand',system-ui,sans-serif;font-weight:400">${items.length} item${items.length===1?'':'s'}</span></button>
+          <button class="hmname" data-sel="${esc(id)}" aria-expanded="${sel===id}">${av(nameOf(id),id,false)}<span>${esc(nameOf(id))}${id===myId?' (you)':''}${gone?' · kicked':''}</span><span class="muted" >${items.length} item${items.length===1?'':'s'}</span></button>
           ${id!==myId&&!gone?`<button class="kick" data-kick="${esc(id)}">${sure===id?'Sure? Kick':'Kick'}</button>`:''}</div>
           ${sel===id?`<div class="hmitems">${items.length?items.map(x=>`<div class="hmi"><span class="pill">Turn ${x.t+1} · ${label(x)}</span>${x.e.type==='img'?`<img src="${esc(x.e.v)}" alt="Drawing by ${esc(nameOf(id))}">`:`<div class="bubble">${esc(x.e.v)}</div>`}</div>`).join(''):'<p class="muted" style="margin:0">Nothing yet.</p>'}</div>`:''}
         </div>`}).join('')}</div></div>`;
     ov.querySelector('#hmx').onclick=close;
-    bindTimeControls(ov);
-    ov.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.sel?null:b.dataset.sel;sure=null;draw()});
-    ov.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;if(sure!==id){sure=id;draw();return}
+    bindTimeControls(ov,'hm-');
+    ov.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.sel?null:b.dataset.sel;sure=null;draw();[...ov.querySelectorAll('[data-sel]')].find(el=>el.dataset.sel===b.dataset.sel)?.focus()});
+    ov.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const id=b.dataset.kick;if(sure!==id){sure=id;draw();[...ov.querySelectorAll('[data-kick]')].find(el=>el.dataset.kick===id)?.focus();return}
       sure=null;b.disabled=true;const nm=nameOf(id);
       api({t:'kick',pid:id}).then(()=>{toast(nm+' was kicked');return poll()}).catch(e=>toast(typeof e==='string'?e:'Could not kick.')).finally(()=>setTimeout(draw,1000))});
   };
-  ov.onclick=e=>{if(e.target===ov)close()};
+  
   ov.onkeydown=e=>{if(e.key==='Escape')close()};
   draw();ov.querySelector('#hmx').focus();
 }
@@ -762,55 +639,83 @@ function forceFinish(){
 }
 function shrink(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=480;c.height=300;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,480,300);x.drawImage(im,0,0,480,300);res(c.toDataURL('image/jpeg',.5))};im.onerror=rej;im.src=src})}
 
+
+function srHow(shared=false){
+  return `<aside class="card sr-how">
+    ${passArt(shared?'hero':'scene')}
+    <div class="sr-inner">
+      <h2>How to play</h2>
+      <ol class="how">
+        <li>${ink('edit')}<div><strong>Write</strong>Everyone writes a secret prompt.</div></li>
+        <li>${ink('brush')}<div><strong>Draw</strong>Sketch the prompt passed to you.</div></li>
+        <li>${ink('eye')}<div><strong>Guess</strong>Describe someone else’s drawing.</div></li>
+        <li>${ink('book')}<div><strong>Reveal</strong>Flip through each chain together.</div></li>
+      </ol>
+      ${shared?'<p class="sr-notice">Pass the device when prompted. Keep your turn a secret!</p>':''}
+    </div>
+  </aside>`;
+}
 function lobbyView(){
   stopTimer();
   const g=O.game,h=isHost(),ps=plist(),n=ps.length;
   const key='lobby:'+g.v;if(V.key===key)return;V.key=key;
-  app.innerHTML=`<div class="setup">
-   <section class="card">
-    <div class="row" style="justify-content:space-between"><span class="pill">Lobby code</span><button id="leave">Leave</button></div>
-    <div class="sticky" aria-label="Lobby code ${esc(O.code)}">${esc(O.code)}</div>
-    <div class="row" style="margin:0 0 8px"><button class="blue" id="invite">Copy invite link</button>${window.SA&&SA.user()?'<button id="invfr">👋 Invite friends</button>':''}<span class="muted" id="invmsg" style="font-size:16px"></span></div>
-    <p class="muted" style="margin:0">Send the link, or have friends type the code on the home page.</p>
-    <ul class="players">${ps.map(p=>`<li class="${p.id===myId&&!g.anon?'me':''}">${av(p.name,p.id,g.anon)}${g.anon?'Hidden':esc(p.name)+(p.id===g.host?' (host)':'')+(p.id===myId?' · you':'')}${h&&p.id!==myId?`<button data-kick="${esc(p.id)}" aria-label="Remove a player">✕</button>`:''}</li>`).join('')}</ul>
-    <p class="muted" style="margin:0 0 6px">${n} of ${MAX} players${n<MIN?' · need at least '+MIN:''}${n>=MIN&&n<4?' · more is funnier':''}</p>
-    ${h?`<h3 style="margin:14px 0 0;font-size:18px">Turn timer</h3>
+  const focusId=app.contains(document.activeElement)?document.activeElement.id:null;
+  app.innerHTML=`<div class="setup lobby">
+   <section class="card classlist">
+    <div class="sr-between"><h2>Game lobby</h2><button id="leave">${ink('logout')}Leave</button></div>
+    <div class="invites">
+      <div class="sticky"><span class="sr-label">Room code</span><strong>${esc(O.code)}</strong></div>
+      <div class="invite-copy">
+        <p>Share the code or invite your friends with a link.</p>
+        <div class="row"><button class="blue" id="invite">${ink('copy')}Copy link</button>${window.SA&&SA.user()?`<button id="invfr">${ink('users')}Invite friends</button>`:''}</div>
+        <span class="muted" role="status" id="invmsg"></span>
+      </div>
+    </div>
+    <div class="sr-between"><h3>Players</h3>${playerCount(n)}</div>
+    <ul class="players">${ps.map(p=>`<li class="${p.id===myId&&!g.anon?'me':''}">${av(p.name,p.id,g.anon)}<span>${g.anon?'Hidden':esc(p.name)}${!g.anon&&p.id===myId?' <small>you</small>':''}</span>${p.id===g.host&&!g.anon?'<b>Host</b>':''}${h&&p.id!==myId?`<button data-kick="${esc(p.id)}" aria-label="Remove ${g.anon?'a player':esc(p.name)}">${ink('close')}</button>`:''}</li>`).join('')}</ul>
+    ${h?`
+      <div class="sr-between timer-title"><h3>Turn timers</h3></div>
       ${timeControls(g)}
-      <h3 style="margin:4px 0 0;font-size:18px">Secret mode</h3>
-      <div class="opt"><button class="toggle" id="anon" aria-pressed="${!!g.anon}">${g.anon?'Names hidden ✓':'Hide everyone\'s names'}</button></div>
-      <p class="muted" style="margin:-8px 0 14px;font-size:16px">Everyone shows as “Hidden” with the same avatar, so nobody knows who wrote or drew what.</p>
-      <button class="go" id="start" ${n<MIN?'disabled':''} style="font-size:22px;padding:12px 28px">Start game →</button>`
-     :`<p class="note">Waiting for ${g.anon?'the host':esc(nameOf(g.host))} to start<span class="dots"></span></p>`}
+      <div class="sr-between anon-setting"><div><strong>Secret mode</strong><p class="muted">Hide everyone’s names and avatars.</p></div><button class="toggle" id="anon" aria-pressed="${!!g.anon}" aria-label="Secret mode">${g.anon?'On':'Off'}</button></div>
+      <button class="go start-game" id="start" ${n<MIN?'disabled':''}>${ink('play')}${n<MIN?'Waiting for another player':'Start game'}</button>`
+    :`<p class="sr-notice">${ink('timer')} Waiting for ${g.anon?'the host':esc(nameOf(g.host))} to start<span class="dots"></span></p>`}
    </section>
-   <section class="card"><h2>How it works</h2>
-    <ol class="how"><li><b>1</b>Everyone writes a secret prompt.</li><li><b>2</b>Prompts are shuffled out. Nobody gets their own.</li><li><b>3</b>Draw the prompt you got.</li><li><b>4</b>Guess the drawing you're handed.</li><li><b>5</b>The host reveals every chain for everyone.</li></ol>
-   </section></div>`;
+   ${srHow()}</div>`;
+  if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
   $('#leave').onclick=()=>{ls.set('sr-last','');home()};
   {const fr=document.getElementById('invfr');if(fr)fr.onclick=()=>SA.inviteFriends('scribble',O.code);}
   $('#invite').onclick=()=>{
     const link=location.origin+'/scribble-relay?join='+O.code.toLowerCase();
-    const done=ok=>{$('#invmsg').textContent=ok?'Copied! Paste it to your friends.':link};
+    const done=ok=>{const info=$('#invmsg');if(info)info.textContent=ok?'Link copied.':link};
     try{navigator.clipboard.writeText(link).then(()=>done(true),()=>done(false))}catch(e){done(false)}
   };
   if(!h)return;
   bindTimeControls(app);
   $('#anon').onclick=()=>tryApi({t:'set',anon:!g.anon}).then(poll);
   app.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>tryApi({t:'kick',pid:b.dataset.kick}).then(poll));
-  $('#start').onclick=()=>{$('#start').disabled=true;api({t:'start'}).then(poll).catch(e=>{toast(typeof e==='string'?e:'Could not start.');$('#start').disabled=false})};
+  $('#start').onclick=()=>{$('#start').disabled=true;api({t:'start'}).then(poll).catch(e=>{toast(typeof e==='string'?e:'Could not start.');if($('#start'))$('#start').disabled=false})};
 }
 
 function waitView(T,n,missing,spectator){
   stopTimer();
   const key='wait:'+T;
-  const list=()=>anon()?`<span>${missing.filter(m=>m.done).length} of ${missing.length} done</span>`:missing.map(m=>`<span class="${m.done?'done':''}">${esc(nameOf(m.id))}</span>`).join('');
-  if(V.key===key){const w=$('#wl');if(w)w.innerHTML=list();return}
+
+  const list=()=>{
+    const count=missing.filter(m=>m.done).length;
+    return `<div class="sr-progress"><span>${count} of ${missing.length} finished</span><progress max="${missing.length}" value="${count}" aria-label="Players finished"></progress></div>`+
+    (anon()?'':missing.map(m=>`<span class="${m.done?'done':''}">${av(nameOf(m.id),m.id)}${esc(nameOf(m.id))}${ink(m.done?'check':'timer')}<span class="sr-only">${m.done?'finished':'working'}</span></span>`).join(''));
+  };
+  if(V.key===key){const w=$('#wl');if(w&&w.dataset.version!==String(O.game.v)){w.innerHTML=list();w.dataset.version=O.game.v}return}
   V.key=key;
-  app.innerHTML=`<section class="card pass">
-    <div class="pill">Turn ${T+1} of ${n} · ${kind(T)==='write'?'writing':kind(T)==='draw'?'drawing':'guessing'}</div>
-    <div class="big" style="font-size:clamp(30px,5vw,46px)">${spectator?'Game in progress':'Nice! Waiting for the others'}<span class="dots"></span></div>
-    <div class="waitlist" id="wl">${list()}</div>
-    ${isHost()?`<div class="row" style="justify-content:center"><button id="force" class="blue">Force finish ⏩</button><button id="skip">Skip anyone still going</button></div><p class="muted" style="margin:10px 0 0">Force finish sends whatever everyone has right now. Skip fills in anyone who left.</p>`:''}
-    <p style="margin-top:20px"><button id="leave">Leave game</button></p>
+  app.innerHTML=`<section class="card pass sr-wait">
+    <div class="studio-window">${passArt()}</div>
+    <div class="sr-inner">
+      <span class="sr-label">Turn ${T+1} of ${n} · ${kind(T)==='write'?'writing':kind(T)==='draw'?'drawing':'guessing'}</span>
+      <h2>${spectator?'Game in progress':'Waiting for the others'}<span class="dots"></span></h2>
+      <div class="waitlist" id="wl" role="status" data-version="${O.game.v}">${list()}</div>
+      ${isHost()?`<div class="row wait-actions"><button id="force" class="blue">${ink('skip')}Force finish</button><button id="skip">Skip unfinished turns</button></div><p class="muted">Force finish sends work in progress. Skip moves on without it.</p>`:''}
+      <button id="leave">${ink('logout')}Leave game</button>
+    </div>
   </section>`;
   $('#leave').onclick=()=>home();
   if($('#skip'))$('#skip').onclick=()=>tryApi({t:'skip'}).then(poll);
@@ -832,6 +737,7 @@ function onlineReveal(order){
 }
 
 home();
+
 }
 </script>
 </body>

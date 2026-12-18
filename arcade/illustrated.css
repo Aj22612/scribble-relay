@@ -1,0 +1,110 @@
+/* Painted stock, controls and physical tabs. All labels are live text. */
+body[data-party] .pic-ico{display:inline-block;object-fit:contain;flex:none;vertical-align:middle;width:1.48em;height:1.48em;border:0;background:none;aspect-ratio:1;max-width:none}
+body[data-party] .party-avatar.custom-look::before{display:none}
+.party-avatar.custom-look{background:none;overflow:visible;border-radius:0}
+.party-head{background:#0c1d47 url(nav-wood.webp) center / cover no-repeat}
+#game-tickets{background:none;color:#151d36;border:none;display:flex;align-items:center;justify-content:center;font:900 14px/1 var(--body);gap:6px;padding:8px 15px 12px;min-height:42px;min-width:78px;border-image:url(ink-sun.webp) 58 166 66 fill /11px 18px 13px/0 stretch}
+body:not(.party-menu) #game-tickets{display:none}
+.party-head .sfx-btn{border:none}
+body[data-party] .party-head :is(.sfx-btn,.party-book) .ico{width:27px;height:27px}
+.party-sheet{background:transparent;border:0;box-shadow:none;border-radius:0;padding:36px 40px 37px;filter:drop-shadow(1px 6px 3px #08102975)}
+body[data-party=scribble] .party-sheet{border-image:url(scribble-panel.webp) 145 215 211 165 fill / 46px 68px 67px 52px / 0 stretch;padding:30px 33px 38px 60px}
+body[data-party=jokejam] .party-sheet{border-image:url(jokejam-panel.webp) 151 fill / 47px /0 stretch;padding:45px 44px}
+body[data-party=scamhammer] .party-sheet{border-image:url(scamhammer-panel.webp) 206 fill / 68px /0 stretch}
+.mode-strip{overflow:visible;border:none;border-radius:0;background:none;gap:5px}
+.party-sheet .mode-strip button,.entry-cta,.party-help .entry-cta{background:none;border:none;color:var(--ink);border-radius:0;box-shadow:none;padding:8px 5px 14px;gap:6px;min-height:51px;font:900 1.34rem/1 var(--display);text-transform:uppercase;border-image:url(ink-paper.webp) 58 166 66 fill/13px 22px 15px/0 stretch;transition:transform .13s,filter .13s}
+.party-sheet .mode-strip button[aria-pressed=true]{border-image-source:url(ink-navy.webp);color:white}
+.party-sheet .mode-strip button:hover,.entry-cta:not(:disabled):hover{filter:brightness(1.09);transform:translateY(-2px);background:none;box-shadow:none}
+body[data-party] .mode-strip .ico{width:22px;height:22px}
+.party-sheet #party-enter{margin-top:12px;gap:13px}
+#party-name,#party-code{background:transparent url(sketch-input.webp) center 54%/100% 141% no-repeat;border:0;appearance:none;font:800 1.15rem var(--body);color:var(--ink);min-height:52px;box-shadow:none;padding:12px 17px}
+#party-code{letter-spacing:.18em}
+.entry-cta,.party-help .entry-cta{border-image:url(ink-sun.webp) 58 166 66 fill/16px 40px 18px/0 stretch;min-height:62px;font-size:1.73rem;padding:9px 14px 17px;gap:10px;letter-spacing:.025em}
+body[data-party] .entry-cta .ico{width:25px;height:25px}
+body[data-party=scamhammer] .entry-cta{border-image-source:url(ink-mint.webp)}
+#party-enter .entry-faces{display:flex;align-items:center;gap:15px;justify-content:space-between}
+.entry-faces button{background:none;display:flex;align-items:center;gap:9px;text-align:left;padding:0;border:0;font:bold 1rem/1.24 var(--body);color:var(--accent)}
+#wardrobe-entry .custom-look{width:78px;height:78px;transform:rotate(-4deg);transition:transform .22s}
+#wardrobe-entry b{font:900 1.45rem var(--display);display:block;text-transform:uppercase;color:var(--ink)}
+#wardrobe-entry:hover .custom-look{transform:rotate(4deg) scale(1.08)}
+#wardrobe-entry:hover span,#prize-entry:hover span{text-decoration:underline}
+#prize-entry{flex-direction:column;gap:4px;padding:5px 15px}
+body[data-party] #prize-entry .ico{width:44px;height:44px;transition:transform .16s}
+#prize-entry:hover .ico{transform:rotate(8deg)}
+.field-guide .guide-line h2{background:url(sketch-mark.webp) center 100%/100% 40% no-repeat;padding:0 12px 5px}
+.field-guide .guide-line::before{background:none}
+.party-inner{grid-template-columns:minmax(0,1.34fr) minmax(417px,1fr)}
+.party-help{border:none;border-radius:0;box-shadow:none;background:transparent;border-image:url(scribble-panel.webp) 145 215 211 165 fill/36px 50px 47px 42px/0 stretch;padding:22px 22px 25px 45px}
+.party-help .rulebook{padding:12px 8px}
+.party-help .rules-pic{border:0;border-radius:9px;aspect-ratio:3.4}
+.party-help .party-x{right:26px;top:24px}
+#ticket-cabinet:empty{display:none}
+@media(max-width:1000px){
+ .party-inner{grid-template-columns:minmax(0,1fr) 408px}
+ .party-sheet .mode-strip button{font-size:1.22rem}
+ .party-head .party-book span{display:none}
+}
+@media(max-width:840px){
+ .party-inner{grid-template-columns:1fr;gap:23px}
+ .party-inner .party-sheet{width:min(495px,100%);margin:auto}
+ .party-head .head-row{gap:7px}
+ .party-head .party-brand>span{display:none}
+}
+@media(max-width:520px){
+ .party-inner .party-sheet{--pad:21px}
+ body[data-party=scribble] .party-sheet{padding:22px 20px 28px 37px;border-image-width:31px 46px 45px 34px}
+ body[data-party=scamhammer] .party-sheet{padding:24px 22px;border-image-width:49px}
+ body[data-party=jokejam] .party-sheet{padding:29px;border-image-width:31px}
+ .party-sheet .mode-strip button{font-size:clamp(1rem,4.5vw,1.26rem);min-height:45px;padding-inline:5px;gap:4px;border-image-width:10px 14px 12px}
+ body[data-party] .mode-strip .ico{width:18px;height:18px}
+ .party-sheet #party-enter{gap:7px}
+ #wardrobe-entry .custom-look{width:65px;height:65px}
+ .entry-cta{min-height:53px;font-size:1.52rem}
+ .entry-faces button{font-size:.92rem}
+ .party-head #sa-account #sa-me>span:not(.sa-av){display:none}
+ #game-tickets{padding-inline:10px;font-size:.86rem;gap:4px}
+ body[data-party] .party-head #sa-account #sa-me{padding-inline:4px}
+ body[data-party] .party-head #sa-account #sa-me .ico{display:none}
+ .head-row #hlogo{max-width:31vw}
+}
+@media(max-width:379px){
+ body[data-party] .mode-strip .ico{display:none}
+ .party-head .head-row{gap:3px}
+ .party-head :is(.party-book,.sfx-btn){width:33px}
+}
+
+[data-party=scribble]{--launch:url(scribble-bar.webp)}
+[data-party=jokejam]{--launch:url(jokejam-bar.webp)}
+[data-party=scamhammer]{--launch:url(scamhammer-bar.webp)}
+body[data-party] .entry-cta:is(button,#party-submit){border:none;border-image:none;background:var(--launch) center /100% 100% no-repeat;min-height:55px;color:#fffbdf;font:900 italic 1.51rem/1 var(--display);padding:9px 20%;text-shadow:1px 1px #121226;letter-spacing:.024em;white-space:nowrap}
+body[data-party] .entry-cta .ico{display:none}
+body[data-party] .entry-cta:not(:disabled):hover{filter:brightness(1.14)}
+body[data-party] .entry-cta:not(:disabled):active{filter:brightness(.98);transform:translateY(1px)}
+#party-enter :is(#party-name,#party-code):focus-visible{outline-offset:2px;outline:3px solid #207ac2}
+@media(max-width:520px){
+ body[data-party] .entry-cta:is(button,#party-submit){font-size:clamp(1.1rem,5.5vw,1.35rem);min-height:48px}
+}
+#app #ticket-cabinet:not(:empty){margin-block:12px}
+
+
+/* Match the start action to the game even when a lobby is waiting for a fourth seat. */
+body[data-party]:not(.party-menu) #app :is(button#start,button#again,button#go):is(.go,.gold),
+body[data-party]:not(.party-menu) #app #play button#go.gold.big{
+  border:none!important;background:var(--launch) center/100% 100% no-repeat!important;
+  color:#fffce7;box-shadow:none!important;border-radius:0;text-transform:uppercase;
+  min-width:min(235px,100%);min-height:52px;padding:10px 16%;
+  font:900 italic clamp(18px,2vw,24px)/1.05 var(--display);letter-spacing:.014em
+}
+body[data-party] #app :is(button#start,button#again,button#go):is(.go,.gold) .ico{display:none}
+body[data-party] #app :is(button#start,button#again,button#go):enabled:hover{filter:brightness(1.16)}
+body[data-party] #app :is(#start,#go,#again):is(.go,.gold):disabled{font-size:1.05rem;padding-inline:14%}
+body[data-party=scribble] #app #again.go,body[data-party=jokejam] #app #again.go{padding-inline:35px;min-height:44px;min-width:min(214px,100%);font-size:19px}
+
+
+@media(max-width:389px){
+ .party-specs{font-size:clamp(11px,3.45vw,13px);gap:7px}
+ .party-specs span{gap:4px}
+ .party-specs span+span{padding-left:7px}
+ body[data-party] .party-specs .ico{width:17px;height:17px}
+}
+

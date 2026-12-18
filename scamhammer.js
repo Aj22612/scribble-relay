@@ -95,10 +95,12 @@ function uniqueName(g, want, exceptId) {
   while (taken.has(name.toLowerCase())) name = base.slice(0, 15) + ' ' + n++;
   return name;
 }
+// server.js checks owned pieces before passing a custom portrait to this game.
+const isOutfit = require('./arcade/catalog').valid;
 function addPlayer(g, name, emoji, watch) {
   const id = tok().slice(0, 10), t = tok();
   const used = new Set(Object.values(g.players).map(p => p.emoji));
-  const em = EMOJI.includes(emoji) && !used.has(emoji) ? emoji : (EMOJI.find(e => !used.has(e)) || pick(EMOJI));
+  const em = isOutfit(emoji) || (EMOJI.includes(emoji) && !used.has(emoji)) ? emoji : (EMOJI.find(e => !used.has(e)) || pick(EMOJI));
   const p = { id, token: t, name: uniqueName(g, name), emoji: em, joined: now(), seen: now(), left: false, watcher: !!watch, cash: 0, loans: 0 };
   g.players[id] = p;
   if (!watch && g.phase === 'lobby' && seated(g).length < MAX_SEATS) g.seats.push(id);
@@ -300,15 +302,18 @@ function finishMatch(g, why) {
   if (worst) A.push({ key: 'worst', title: 'Worst Investment', who: nm(g, worst.l.owner), text: `Paid ${money(worst.l.price)} for “${worst.l.title}”, worth ${money(worst.l.value)}.`, lot: worst.l.id });
   if (steal) A.push({ key: 'steal', title: 'Steal of the Night', who: nm(g, steal.l.owner), text: `Got “${steal.l.title}” for ${money(steal.l.price)}. It was worth ${money(steal.l.value)}.`, lot: steal.l.id });
   if (debtor) A.push({ key: 'loan', title: 'Loan Shark Bait', who: debtor.name, text: `Took ${debtor.loans} loan${debtor.loans > 1 ? 's' : ''} and owes ${money(debtor.debt)}.` });
-  if (resultHook && !why) {
+  if (resultHook && !why && !M.resultsStarted) {
+    M.resultsStarted = true;
     const rows = tot.map((x, i) => {
       const p = g.players[x.id];
       const scams = M.lots.filter(l => l.artist === x.id && !l.unsold && l.price).map(l => l.price - l.value);
       const steals = M.lots.filter(l => l.owner === x.id && !l.unsold && l.price).map(l => l.value - l.price);
-      return { uid: p && p.uid, place: 1 + tot.filter(y => y.score > x.score).length, players: tot.length, score: x.score, won: i === 0 || x.score === tot[0].score,
+      return { seat: x.id, uid: p && p.uid, place: 1 + tot.filter(y => y.score > x.score).length, players: tot.length, score: x.score, won: i === 0 || x.score === tot[0].score,
         detail: { bestScam: Math.max(0, ...scams), bestSteal: Math.max(0, ...steals), loans: x.loans } };
-    });
-    resultHook(rows).catch(() => {});
+    }).filter(row => !g.players[row.seat].left);
+    resultHook(rows, payouts => {
+      if (g.match === M) { M.payouts = payouts; bump(g); }
+    }).catch(() => {});
   }
   M.awards = A; M.final = tot; M.endNote = why || null; M.line = tot[0] ? `${tot[0].name} leaves the richest. Congratulations, you magnificent swindler.` : '';
   setPhase(g, 'final', null);
@@ -409,7 +414,7 @@ function act(m) {
     case 'profile': {
       if (ph === 'lobby' || ph === 'final') {
         if (m.name) me.name = uniqueName(g, m.name, me.id);
-        if (EMOJI.includes(m.emoji) && !Object.values(g.players).some(p => p.id !== me.id && p.emoji === m.emoji)) me.emoji = m.emoji;
+        if (isOutfit(m.emoji) || (EMOJI.includes(m.emoji) && !Object.values(g.players).some(p => p.id !== me.id && p.emoji === m.emoji))) me.emoji = m.emoji;
       }
       bump(g); return {};
     }
@@ -504,6 +509,7 @@ function view(g, me) {
     out.revealed = M.revealOrder.slice(0, upto).map(show);
   }
   if (ph === 'final') {
+    if (inMatch && M.payouts?.[me.id]) out.payout = M.payouts[me.id];
     out.final = M.final; out.awards = M.awards; out.note = M.endNote;
   }
   return out;

@@ -332,6 +332,8 @@ function logMissed(prompt, typed) {
 
 async function finish(run) {
   const out = { score: run.score, mode: run.mode, results: run.results.map(r => ({ prompt: r.prompt, typed: r.typed, answer: r.answer, tier: r.tier, pts: r.pts })), saved: false };
+  const result = { uid: run.user?.id, score: run.score, detail: { mode: run.mode, tiers: out.results.map(r => r.tier) } };
+  out.payout = accounts.ticketReceipt('farout', result, 'farout-' + run.id);
   if (!run.user || !accounts.enabled) return out;
   const name = run.user.name || 'Player';
   try {
@@ -351,7 +353,9 @@ async function finish(run) {
     if (e.status === 409) out.already = true; else { console.error('Far Out save failed', e.message); out.saveError = true; }
   }
   if (!out.already) {
-    const got = await accounts.recordResults('farout', [{ uid: run.user.id, score: run.score, detail: { mode: run.mode, tiers: out.results.map(r => r.tier) } }]).catch(() => ({}));
+    const got = await accounts.recordResults('farout', [result], () => {
+      out.payout.credited = out.payout.tickets > 0;
+    }).catch(() => ({}));
     out.unlocked = got[run.user.id] || [];
   }
   return out;

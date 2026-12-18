@@ -22,149 +22,35 @@
 <!-- /seo -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/arcade/touch.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Squad Arcade">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#14132D;--cream:#FFF4D5;--rasp:#FF327F;--gold:#FFCF24;--teal:#20DFE3;--plum:#32072B;--paper:#FFF9E9}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{background:#1b0618}
-body{margin:0;min-height:100vh;color:var(--ink);font:700 18px/1.4 Nunito,system-ui,sans-serif;
-  background:linear-gradient(rgba(30,4,28,.35),rgba(30,4,28,.55)),url(/jj-stage.webp) center/cover fixed #2a0726}
-h1,h2,h3,.btn,button,.disp{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-weight:400;letter-spacing:.3px}
-a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:14px 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-height:62px}
-header .back{color:var(--cream);text-decoration:none;font-weight:800;text-shadow:0 2px 0 #000}
-header .logo{height:52px}
-.chip{display:inline-flex;align-items:center;gap:8px;background:var(--cream);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;box-shadow:0 3px 0 var(--ink);font-weight:900}
-.timer{background:var(--gold);font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:24px;min-width:92px;justify-content:center}
-.timer.low{background:var(--rasp);color:#fff}
-.card{background:var(--cream);border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink),0 0 0 6px rgba(255,50,127,.35);padding:22px;margin:16px 0}
-.btn,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;border-radius:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:19px;cursor:pointer;box-shadow:0 4px 0 var(--ink);text-decoration:none}
-button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.go{background:var(--gold)}.pink{background:var(--rasp);color:#fff}.teal{background:var(--teal)}
-.big{font-size:26px;min-height:62px;padding:10px 30px}
-input,textarea,select{font:700 18px Nunito,system-ui,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;background:#fff;color:var(--ink);width:100%}
-textarea{resize:vertical}
-label{font-weight:800}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
-.muted{opacity:.75}.small{font-size:15px}.err{color:#c4004f;font-weight:800;min-height:1.4em;margin:6px 0 0}
-.center{text-align:center}
-.title{font-size:clamp(34px,6vw,56px);color:var(--cream);text-align:center;margin:6px 0;text-shadow:0 4px 0 var(--rasp),0 7px 0 var(--ink)}
-.title b{color:var(--gold);font-weight:400}
-.berry{width:min(260px,52vw);display:block;margin:0 auto}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:10px}
-.hero img.logo{width:100%;max-width:520px}
-@media(max-width:780px){.hero{grid-template-columns:1fr}.hero img.logo{margin:0 auto;display:block}}
-.tag{color:var(--cream);font-size:20px;text-align:center;text-shadow:0 2px 0 #000;margin:4px 0 0}
-.avatars{display:flex;flex-wrap:wrap;gap:6px}
-.avatars button{min-height:0;width:44px;height:44px;padding:0;font-size:24px;border-radius:50%;box-shadow:0 3px 0 var(--ink)}
-.avatars button[aria-pressed=true]{background:var(--gold);outline:3px solid var(--rasp)}
-.code{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:44px;background:var(--rasp);color:var(--gold);border:4px solid var(--ink);border-radius:18px;padding:0 18px;letter-spacing:4px;text-shadow:0 3px 0 var(--ink)}
-.roster{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:12px 0}
-.pl{width:116px;text-align:center;position:relative}
-.pl .av{width:92px;height:92px;margin:0 auto;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font-size:48px;background:#bde7ff;box-shadow:0 4px 0 var(--ink)}
-.pl:nth-child(4n+2) .av{background:#ffc2dd}.pl:nth-child(4n+3) .av{background:#d9c7ff}.pl:nth-child(4n+4) .av{background:#c9f5b7}
-.pl .nm{display:inline-block;margin-top:-10px;position:relative;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-weight:900;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl .crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px}
-.pl .off{opacity:.45}.pl .x{position:absolute;top:0;right:4px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;font-size:16px;box-shadow:0 2px 0 var(--ink)}
-.pl .sc{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:20px}
-.ticket{position:relative;background:#ffe9a8;border:3px solid var(--ink);border-radius:14px;padding:14px 18px;font-weight:900;font-size:22px;line-height:1.25}
-.ticket.twist{background:var(--rasp);color:#fff;font-size:18px;transform:rotate(-1.2deg);display:inline-block;margin-top:8px;padding:8px 14px}
-.ticket.twist:before{content:"🎟 TWIST: ";font-family:"Lilita One",Sniglet,system-ui,sans-serif}
-.ticket.gold{background:var(--gold);font-size:26px}
-.ticket.old{background:#fff;font-size:17px;transform:rotate(1deg)}
-.task{border:3px solid var(--ink);border-radius:20px;padding:14px;background:#fff;margin:12px 0}
-.task .cnt{font-size:14px;text-align:right;margin-top:4px}
-.ready{display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px;color:var(--cream);text-shadow:0 2px 0 #000}
-.setup{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:clamp(28px,4.6vw,46px);text-align:center;color:var(--cream);text-shadow:0 3px 0 var(--ink);margin:6px 0 4px;line-height:1.15}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:16px}
-@media(max-width:700px){.vs{grid-template-columns:1fr}.vs .star{display:none}}
-.bub{position:relative;background:var(--cream);border:4px solid var(--ink);border-radius:30px;padding:30px 20px 22px;min-height:150px;font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:clamp(22px,3.2vw,32px);display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 8px 0 var(--rasp);cursor:default;overflow-wrap:anywhere;color:var(--ink);width:100%}
-.bub.b{box-shadow:0 8px 0 var(--teal)}
-button.bub{cursor:pointer;line-height:1.2}
-.bub .lt{position:absolute;top:-20px;left:18px;width:46px;height:46px;border-radius:14px;border:3px solid var(--ink);display:grid;place-items:center;font-size:26px;background:#ff6a5b}
-.bub.b .lt{background:var(--teal)}
-.bub.sel{outline:6px solid var(--gold);outline-offset:3px}
-.bub.sel:after{content:"✓ Your pick";position:absolute;bottom:-18px;right:16px;background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-size:16px}
-.bub.win{box-shadow:0 0 0 6px var(--gold),0 8px 0 var(--ink)}
-.bub .who{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-size:18px;white-space:nowrap;animation:flip .5s}
-.bub .pts{position:absolute;top:-22px;right:14px;background:var(--gold);border:3px solid var(--ink);border-radius:12px;padding:0 10px;font-size:20px;animation:pop .5s}
-.star{align-self:center;font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:34px;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:50%;width:70px;height:70px;display:grid;place-items:center}
-.bar{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--rasp);width:0;animation:grow 1s forwards}
-.bub.b .bar i{background:var(--teal)}
-.stamp{display:inline-block;font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:30px;background:var(--gold);border:4px solid var(--ink);border-radius:16px;padding:4px 18px;transform:rotate(-4deg);animation:pop .6s;box-shadow:0 5px 0 var(--ink)}
-.status{text-align:center;color:var(--cream);font-size:22px;text-shadow:0 2px 0 #000;margin:14px 0}
-.stand{display:grid;gap:8px}
-.stand .r{display:grid;grid-template-columns:44px 48px 1fr auto auto;gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 12px}
-.stand .r .pos{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:26px}.stand .r .em{font-size:32px}
-.stand .r .gain{color:#0c8a5b;font-weight:900}.stand .r .s{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:24px}
-.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.choice{position:relative;text-align:left;justify-content:flex-start;align-items:flex-start;min-height:110px;font-family:Nunito,system-ui,sans-serif;font-weight:900;font-size:19px;padding:30px 14px 14px;background:#fff;border-radius:18px;line-height:1.3;white-space:normal}
-.choice .n{position:absolute;top:6px;left:10px;font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:18px;opacity:.6}
-.choice .pk{position:absolute;top:-14px;right:10px;font-family:"Lilita One",Sniglet,system-ui,sans-serif;border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-size:16px}
-.choice .pk.p1{background:var(--gold)}.choice .pk.p2{background:#dfe6ee}
-.choice.mine{background:#eee;opacity:.75;cursor:not-allowed}
-.choice.p1{outline:5px solid var(--gold)}.choice.p2{outline:5px solid #9fb0c2}
-.foot{position:sticky;bottom:0;background:var(--cream);border:4px solid var(--ink);border-radius:18px;padding:10px 14px;margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-.win-name{font-size:clamp(36px,7vw,64px);color:var(--cream);text-align:center;text-shadow:0 4px 0 var(--rasp),0 7px 0 var(--ink);margin:0}
-.win-name b{color:var(--gold);font-weight:400}
-.bigpts{font-family:"Lilita One",Sniglet,system-ui,sans-serif;font-size:clamp(34px,6vw,56px);text-align:center;background:#fff;border:4px solid var(--ink);border-radius:999px;width:max-content;max-width:100%;margin:8px auto;padding:2px 30px}
-.recap .j{border-top:2px dashed #d6c39a;padding:10px 0}
-.recap .ln{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.toggle{display:inline-flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
-.toggle button{border:0;border-radius:0;box-shadow:none;min-height:40px;font-size:16px;padding:4px 14px}
-.toggle button[aria-pressed=true]{background:var(--rasp);color:#fff}
-.set{display:grid;gap:12px}
-.set .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px dashed #d6c39a;padding-bottom:10px}
-.banner{background:var(--rasp);color:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 16px;margin:10px 0;font-weight:900;text-align:center}
-.modal{position:fixed;inset:0;background:rgba(20,10,30,.7);display:grid;place-items:center;padding:12px;z-index:50}
-.modal .box{background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);width:min(980px,100%);max-height:92vh;overflow:auto;padding:20px}
-.banks{display:grid;grid-template-columns:260px 1fr;gap:16px}
-@media(max-width:780px){.banks{grid-template-columns:1fr}}
-.blist{display:grid;gap:8px;align-content:start}
-.blist .b{display:flex;gap:8px;align-items:center;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 10px;cursor:pointer}
-.blist .b.on{background:var(--rasp);color:#fff}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.tabs button{min-height:40px;font-size:17px}
-.tabs button[aria-pressed=true]{background:var(--rasp);color:#fff}
-.rows{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:4px}
-.prow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
-.prow.off{opacity:.5}
-.prow .t{font-size:13px;opacity:.7}
-.prow button{min-height:34px;padding:2px 10px;font-size:15px;box-shadow:0 2px 0 var(--ink)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;z-index:60;font-weight:800}
-.dots:after{content:"…";animation:dots 1.4s infinite}
-@keyframes grow{to{width:var(--w)}}
-@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}70%{transform:scale(1.12) rotate(-4deg)}100%{transform:scale(1) rotate(-4deg)}}
-@keyframes flip{from{transform:translateX(-50%) rotateX(90deg)}to{transform:translateX(-50%) rotateX(0)}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes dots{0%{content:"."}33%{content:".."}66%{content:"…"}}
-.bob{animation:bob 2.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.bar i{width:var(--w)}}
-.sfx-btn{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:22px;border:3px solid #16182b;background:#fff;box-shadow:0 3px 0 #16182b;cursor:pointer}
-</style>
+<link rel="icon" href="/arcade/app.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1b1737">
+<link rel="stylesheet" href="/arcade/party.css">
+<link rel="stylesheet" href="/arcade/account.css">
+<link rel="stylesheet" href="/arcade/jokejam-play.css">
+<link rel="stylesheet" href="/arcade/illustrated.css">
+<link rel="stylesheet" href="/arcade/membership.css">
+<link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/dispenser.css">
+<link rel="prefetch" href="/arcade/jokejam-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-1.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-2.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-jokejam.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
 </head>
-<body>
-<div class="wrap">
-  <header><a class="back" href="/">← Squad Arcade</a><img class="logo" src="/jj-logo.webp" alt="Joke Jam" id="hlogo" hidden><div class="row" id="hright"></div></header>
-  <main id="app"><section class="card center"><h2>Loading<span class="dots"></span></h2></section></main>
-</div>
-<script src="/account.js"></script>
+<body class="party-menu" data-party="jokejam">
+<header class="party-head"><div class="head-row">
+  <a class="party-brand" href="/" aria-label="Squad Arcade home"><img src="/arcade/pad.svg" alt=""><span>Squad <b>Arcade</b></span></a>
+  <img id="hlogo" hidden src="/arcade/jokejam-title.webp" alt="Joke Jam">
+  <div id="hright"></div>
+  <button type="button" class="party-book" aria-label="How to play" aria-haspopup="dialog"></button><button type="button" class="sfx-btn" aria-label="Mute sounds"></button>
+  <button type="button" hidden id="game-tickets" aria-label="Tickets and packs" aria-haspopup="dialog"></button>
+  <div id="sa-account"></div>
+</div></header>
+<main id="app"><div class="jj-note" role="status">Loading…</div></main>
+<script src="/arcade/catalog.js"></script><script src="/arcade/wardrobe.js"></script><script src="/arcade/dispenser.js"></script><script src="/account.js"></script>
 <script src="/sfx.js"></script>
+<script src="/arcade/party.js"></script><script src="/arcade/account-ui.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -175,7 +61,7 @@ const inviteCode=()=>(((new URLSearchParams(location.search).get('join')||'').ma
 const EMOJI=['🐶','🐱','🦊','🐼','🐸','🐵','🦁','🐯','🐨','🐷','🐙','🦄','🐧','🦖','🐝','🦉'];
 const app=$('#app');
 let S=null, sess=ls.get('jj-session',null), offset=0, pollT=null, lastKey='', busy=false;
-const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
 async function act(body){
   try{const r=await fetch('/api/jj/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...body,code:sess&&sess.code,token:sess&&sess.token})});return await r.json()}
   catch(e){return{error:'Can’t reach the server. Check your connection.'}}
@@ -186,85 +72,119 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 /* ---------------- home: host / join / watch ---------------- */
 function home(msg){
-  stopPoll(); S=null; $('#hlogo').hidden=true; $('#hright').innerHTML='';
-  const hash=inviteCode();
+  stopPoll();S=null;PS=null;lastKey='';lastMine='';delete app.dataset.show;
+  document.body.classList.remove('tv','jj-tv');
   const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('jj-name',ls.get('sr-name',''));
   let em=window.SA&&SA.user()&&EMOJI.includes(SA.user().emoji)?SA.user().emoji:ls.get('jj-emoji',EMOJI[Math.floor(Math.random()*EMOJI.length)]);
-  app.innerHTML=`<div class="hero"><div><img class="logo" src="/jj-logo.webp" alt="Joke Jam"><p class="tag">Write two jokes. Win the room. Bring back the best line for one last laugh.</p><p class="tag small">3–8 players • 8–15 minutes</p></div>
-    <img class="berry bob" src="/jj-berry.webp" alt="Berry, the strawberry jam jar host"></div>
-    ${msg?`<div class="banner">${esc(msg)}</div>`:''}
-    <div class="grid3">
-      <section class="card"><h2>Host a game</h2>
-        <label for="hn">Your name</label><input id="hn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
-        <p class="small" style="margin:10px 0 6px">Pick your avatar</p><div class="avatars" id="avs">${EMOJI.map(e=>`<button data-e="${e}" aria-pressed="${e===em}" aria-label="Avatar ${e}">${e}</button>`).join('')}</div>
-        <p style="margin:14px 0 0"><button class="go big" id="host" style="width:100%">Host a game</button></p><p class="err" id="herr"></p></section>
-      <section class="card"><h2>${hash?'You’re invited!':'Join a game'}</h2>
-        <label for="jc">Room code</label><input id="jc" maxlength="4" autocomplete="off" placeholder="e.g. JAMZ" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
-        <label for="jn" style="display:block;margin-top:10px">Your name</label><input id="jn" maxlength="18" autocomplete="off" value="${esc(name)}" placeholder="Your name">
-        <p style="margin:14px 0 0"><button class="pink big" id="join" style="width:100%">Join a game</button></p><p class="err" id="jerr"></p>
-        <p class="small muted">Uses the avatar picked on the left.</p></section>
-      <section class="card"><h2>Watch the show</h2><p class="small">Put the show on a TV or a shared screen. Nobody's prompts or answers show up early.</p>
-        <label for="wc">Room code</label><input id="wc" maxlength="4" autocomplete="off" placeholder="e.g. JAMZ" style="text-transform:uppercase;letter-spacing:.2em" value="${esc(hash.toUpperCase())}">
-        <label class="row small" style="margin-top:10px"><input type="checkbox" id="wv" style="width:auto"> I'm on my own device and want to vote as audience (if the host allows it)</label>
-        <p style="margin:12px 0 0"><button class="teal big" id="watch" style="width:100%">Watch</button></p><p class="err" id="werr"></p></section>
-    </div>`;
-  $$('#avs button').forEach(b=>b.onclick=()=>{em=b.dataset.e;ls.set('jj-emoji',em);$$('#avs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  const go=async(body,errEl)=>{
-    errEl.textContent='';
-    const r=await fetch('/api/jj/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'Can’t reach the server.'}));
-    if(r.error){errEl.textContent=r.error;return}
-    sess={code:r.code,token:r.token,id:r.id};ls.set('jj-session',sess);
-    history.replaceState(null,'',location.pathname);startPoll();
-  };
-  $('#host').onclick=()=>{const n=$('#hn').value.trim();if(!n){$('#herr').textContent='Type your name first.';$('#hn').focus();return}ls.set('jj-name',n);go({t:'create',name:n,emoji:em},$('#herr'))};
-  const join=()=>{const c=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim();if(!/^[A-Z]{4}$/.test(c)){$('#jerr').textContent='Codes are 4 letters.';return}if(!n){$('#jerr').textContent='Type your name first.';$('#jn').focus();return}ls.set('jj-name',n);go({t:'join',code:c,name:n,emoji:em},$('#jerr'))};
-  $('#join').onclick=join;$('#jn').onkeydown=e=>{if(e.key==='Enter')join()};$('#jc').onkeydown=e=>{if(e.key==='Enter')join()};
-  $('#watch').onclick=()=>{const c=$('#wc').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('#werr').textContent='Codes are 4 letters.';return}go({t:'join',code:c,watch:true,vote:$('#wv').checked,name:$('#wv').checked?(name||'Fan'):'TV'},$('#werr'))};
-  // invite link: jump straight in with a saved name
-  if(hash&&name){history.replaceState(null,'',location.pathname);go({t:'join',code:hash.toUpperCase(),name,emoji:em},$('#jerr'))}
-  else if(hash){ // first time here: ask only for a name, then go straight into the lobby
-    history.replaceState(null,'',location.pathname);
-    const m=document.createElement('div');m.className='modal';
-    m.innerHTML=`<div class="box" style="max-width:440px;text-align:center" role="dialog" aria-modal="true" aria-labelledby="it">
-      <img src="/jj-berry.webp" alt="" style="width:120px"><h2 id="it" style="margin:4px 0">Joining room <span class="code" style="font-size:30px;padding:0 10px">${esc(hash.toUpperCase())}</span></h2>
-      <p>What should everyone call you?</p><input id="iname" maxlength="18" autocomplete="off" placeholder="Your name">
-      <div class="row" style="justify-content:center;margin-top:12px"><button class="go big" id="igo">Join the show</button><button id="ino">Cancel</button></div><p class="err" id="ierr"></p></div>`;
-    document.body.appendChild(m);const inp=m.querySelector('#iname');inp.focus();
-    const join=()=>{const v=inp.value.trim();if(!v){m.querySelector('#ierr').textContent='Type your name first.';inp.focus();return}
-      ls.set('jj-name',v);m.remove();go({t:'join',code:hash.toUpperCase(),name:v,emoji:em},$('#jerr'))};
-    m.querySelector('#igo').onclick=join;inp.onkeydown=e=>{if(e.key==='Enter')join();if(e.key==='Escape')m.remove()};m.querySelector('#ino').onclick=()=>m.remove();
-  }
+  const code=inviteCode().toUpperCase();
+  if(code)history.replaceState(null,'',location.pathname);
+  Party.menu({name,emoji:em,code,message:msg||'',
+    async enter({mode,name,code,emoji,vote}){
+      const watch=mode==='extra';
+      if(!watch)ls.set('jj-name',name);
+      const body=mode==='host'?{t:'create',name,emoji}:watch?{t:'join',code,watch:true,vote,name:vote?(name||'Fan'):'TV'}:{t:'join',code,name,emoji};
+      const r=await SA.api('/api/jj/act',body);
+      if(r.error)throw r.error;
+      sess={code:r.code,token:r.token,id:r.id};ls.set('jj-session',sess);
+      history.replaceState(null,'',location.pathname);startPoll();
+    }
+  });
 }
 
-/* ---------------- polling ---------------- */
 function startPoll(){stopPoll();poll();pollT=setInterval(poll,1000)}
 function stopPoll(){clearInterval(pollT);pollT=null}
 let pf=0;const recon=on=>{let b=document.getElementById('recon');if(on&&!b){b=document.createElement('div');b.id='recon';b.setAttribute('role','status');b.textContent='Reconnecting… the server is restarting. Hang tight, your game is saved.';b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;background:#16172f;color:#ffda46;border:2px solid #ffda46;border-radius:12px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;max-width:92vw;text-align:center';document.body.appendChild(b)}if(!on&&b)b.remove()};
 async function poll(){
   if(!sess||busy)return;
-  busy=true;
+  busy=true;const activeSession=sess;
   let r;try{r=await fetch(`/api/jj/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;if(++pf===3)recon(true);return}
+  if(sess!==activeSession){busy=false;return}
   pf=0;recon(false);
   busy=false;
-  if(r.gone||r.kicked){ls.del('jj-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
-  offset=r.now-Date.now();S=r;render();
+  if(r.gone||r.kicked){document.querySelectorAll(".jj-dialog").forEach(m=>m.close());ls.del('jj-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
+  offset=r.now-Date.now();S=r;render();Party.payout(r.payout);
 }
 setInterval(()=>{ // timers tick between polls
-  const t=$('#tm');if(t&&t.dataset.end){const s=left(+t.dataset.end);t.textContent='⏱ '+fmt(s);t.classList.toggle('low',s<=10)}
+  const t=$('#tm');if(t&&t.dataset.end){const s=left(+t.dataset.end);t.textContent=fmt(s);t.parentElement.classList.toggle('low',s<=10)}
 },250);
 
 /* ---------------- render ---------------- */
-const P=id=>S.players.find(p=>p.id===id)||{name:'?',emoji:'❔'};
+const P=id=>S.players.find(p=>p.id===id)||{name:'?',emoji:EMOJI[0]};
+// The stage only shows public match information. The server supplies the viewer's own tasks separately.
+const jIcon = k=>Party.icon(k);
+const number = n=>Number(n||0).toLocaleString();
+const say = (n,what)=>number(n)+' '+what+(n===1?'':'s');
+const starburst = `<svg class="jj-versus" aria-hidden="true" viewBox="0 0 105 100">
+  <path d="m9 31 22 3-2-21 14 11L54 4l7 21 26-14-8 24 21 1-14 18 14 17-25-2 3 21-19-12-11 18-8-19-20 10 4-19-19-3 14-17Z" fill="#141d38" stroke="#141d38" stroke-linejoin="round" stroke-width="6"/>
+  <path d="m9 27 22 3-2-21 14 11L54 2l7 19 26-14-8 24 21 1-14 18 14 17-25-2 3 21-19-12-11 18-8-19-20 10 4-19-19-3 14-17Z" fill="#ffcf44" stroke="#141d38" stroke-linejoin="round" stroke-width="3"/>
+  <path d="m15 31 13 3m44-7 9-12M30 72l6-4" fill="none" stroke="#fffce6" stroke-width="3" stroke-linecap="round"/>
+  <path d="m30 35 9-1 3 21 5-22 10-2-12 34-10 1Zm29 19q6 5 10 0 0-2-7-5-6-3-4-11 3-11 20-8l-2 7q-10-2-10 2 0 1 6 4 8 4 4 13-3 8-19 6Z" fill="#141d38"/>
+</svg>`;
+const micBadge = `<svg class="jj-mic" aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke="#141d38" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m55 62 13 4m-8-12 14 1m-20 13 7 7M18 22l-9-9m5 17-11-2m22-11-4-11" stroke="#ffca39" stroke-width="4"/>
+  <g transform="rotate(24 40 40)">
+  <path fill="#f44168" d="M19 18c2-17 40-20 42 0v22c0 17-41 16-42 0Z"/>
+  <path fill="#fff6db" d="M22 18c2-13 32-14 34 0v22c0 12-34 11-34 0Z"/>
+  <path fill="#99c5dc" d="M38 13v31q6 0 13-3V17q-3-5-13-4"/>
+  <path stroke="#141d38" d="M31 18h17m-21 7h24m-24 7h24m-21 7h18m-9-22v23"/>
+  <path fill="#ffca39" d="M14 31h6v11q2 15 20 15 19 0 20-15V31h6v12q0 16-22 21v9h-8v-9Q13 60 14 43Z"/>
+  <circle cx="17" cy="31" r="5" fill="#fcdf74"/><circle cx="62" cy="31" r="5" fill="#fcdf74"/>
+  </g></svg>`;
+const titleCard=(label,title,detail='')=>`<div class="jj-heading">
+  <div class="jj-set">${micBadge}<span>${label}</span></div>
+  <h1>${title}</h1>${detail?`<p>${detail}</p>`:''}</div>`;
+const twist=v=>v?`<span class="jj-twist">${jIcon('ticket')}<span><b>Twist</b> ${esc(v)}</span></span>`:'';
+const settingsLine=(title,hint,field,current,choices)=>`<div class="setting">
+  <div><strong>${title}</strong>${hint?`<small>${hint}</small>`:''}</div>
+  <div class="segments" role="group" aria-label="${esc(title)}">${choices.map(([v,t])=>`<button type="button" data-${field}="${v}" aria-pressed="${String(current)===String(v)}">${t}</button>`).join('')}</div></div>`;
+const bools=[[0,'Off'],[1,'On']];
+const readiness=()=>`<div class="ready" role="status" aria-live="polite"><span class="jj-meter" aria-hidden="true">${Array.from({length:S.total||0},(_,i)=>`<i class="${i<S.ready?'lit':''}"></i>`).join('')}</span>
+  <b>${S.ready} of ${S.total} ready${S.early?'!':''}</b></div>`;
+const hold=(label,title,detail='',status=false)=>`<section class="jj-hold paper"><img src="/arcade/jokejam-hero.webp" alt="">
+  <div><span class="kicker">${label}</span><h1>${title}</h1>${detail?`<p>${detail}</p>`:''}${status?readiness():''}</div></section>`;
+
+// Keyboard-friendly popups, including destructive confirmations and bank editing.
+function askJam(title,{note='',fields=[],action='Continue',danger=false}={}){
+  return new Promise(resolve=>{
+    const m=document.createElement('dialog');
+    m.className='jj-dialog jj-ask';
+    m.setAttribute('aria-label',title);
+    m.innerHTML=`<form method="dialog">
+      <h2>${esc(title)}</h2>${note?`<p>${esc(note)}</p>`:''}
+      ${fields.map(([label,value='',max=100],i)=>`<label>${esc(label)}<input type="text" autocomplete="off" maxlength="${max}" ${!i?'autofocus':''} value="${esc(value)}"></label>`).join('')}
+      <div class="actions"><button value="yes" class="${danger?'pink':'go'}">${esc(action)}</button>
+      <button value="no" formnovalidate ${fields.length?'':'autofocus'}>Cancel</button></div>
+    </form>`;
+    m.onclose=()=>{const v=m.returnValue==='yes'?[...m.querySelectorAll('input')].map(x=>x.value.trim()):null;m.remove();resolve(v)};
+    document.body.append(m);m.showModal();
+  });
+}
+async function confirmJam(title,action,note=''){
+  const scene=S;
+  const yes=await askJam(title,{action,note,danger:true});
+  return !!yes&&scene?.code===S?.code&&scene?.phase===S?.phase;
+}
+let previousHead='';
 function header(){
   $('#hlogo').hidden=false;
   const end=S.paused?null:(S.phase.startsWith('face')&&S.face?S.face.end:S.end);
-  $('#hright').innerHTML=`<span class="chip">Room ${esc(S.code)}</span>${end?`<span class="chip timer" id="tm" data-end="${end}">⏱ ${fmt(left(end))}</span>`:''}<button id="leave" style="min-height:36px;font-size:15px;padding:2px 12px">Leave</button>`;
-  $('#leave').onclick=async()=>{if(S.phase!=='lobby'&&S.phase!=='awards'&&S.me.seated&&!confirm('Leave the show? You won\u2019t be in the next deal.'))return;await act({t:'leave'});ls.del('jj-session');sess=null;lastKey='';home()};
+  const next=JSON.stringify([S.code,end]);
+  if(next===previousHead&&$('#leave'))return;
+  previousHead=next;
+  $('#hright').innerHTML=`<span class="jj-room">Room <b>${esc(S.code)}</b></span>
+    ${end?`<span class="jj-time ${left(end)<=10?'low':''}">${jIcon('timer')}<span id="tm" role="timer" data-end="${end}">${fmt(left(end))}</span></span>`:''}
+    <button id="leave">${jIcon('logout')}Leave</button>`;
+  $('#leave').onclick=async()=>{
+    if(!['lobby','awards'].includes(S.phase)&&S.me.seated&&!await confirmJam('Leave the show?','Leave','You won’t be in the next deal.'))return;
+    stopPoll();await act({t:'leave'});ls.del('jj-session');sess=null;lastKey='';home();
+  };
 }
-function keyOf(){ // rerender only when something visible changes; inputs keep focus while typing
-  return JSON.stringify([S.v,S.phase,S.face&&S.face.stage,S.face&&S.face.idx,S.paused&&S.paused.canEnd,S.me.host,!!S.early]);
+function keyOf(){
+  return JSON.stringify([S.code,S.v,S.phase,S.face?.stage,S.face?.idx,!!S.paused,S.paused?.canEnd,S.me.host,!!S.early,
+    S.phase==='lobby'?[S.players.map(p=>p.online),S.audienceCount]:null,S.ready,S.total]);
 }
 let lastMine='';
+
 // Sound effects on phase changes (everyone hears them; there's a mute button).
 let PS=null;
 function sounds(a,b){
@@ -279,242 +199,368 @@ function sounds(a,b){
   if(f&&(!g||g.idx!==f.idx||g.stage!==f.stage)){if(f.stage==='vote')SFX.play('pop');else if(f.stage==='result'||f.stage==='reveal')SFX.play('gain')}
 }
 function render(){
+  const previous=PS;
   sounds(PS,S);PS=S;
-  if(window.SFX&&!document.querySelector('.sfx-btn'))SFX.button(document.body);
   header();
-  // While you're typing an answer, only refresh the "ready" count (don't rebuild the page under your cursor).
-  const ae=document.activeElement, typing=ae&&ae.matches&&ae.matches('input[data-mid],#enc');
-  const mine=JSON.stringify([S.phase,(S.tasks||[]).map(t=>t.locked),S.encore&&S.encore.mine&&S.encore.mine.locked,!!S.paused]);
-  if(typing&&mine===lastMine&&/^write/.test(S.phase)){const r=$('.ready');if(r)r.innerHTML=`<img src="/jj-berry.webp" alt="" style="width:80px" class="bob"> ${S.ready} of ${S.total} ready${S.early?' • here we go!':''}`;return}
+  document.body.classList.toggle('jj-tv',!!S.me.watcher&&!S.me.voter);
+  app.dataset.show=S.phase;
+  const oldPhase=previous?.phase;
+  if(oldPhase!==S.phase||previous?.code!==S.code){
+    document.querySelectorAll('.jj-dialog').forEach(m=>m.close());
+    if((oldPhase&&S.phase==='lobby')||previous?.code!==S.code){
+      picks={first:null,second:null};
+      for(const k in drafts)delete drafts[k];
+    }
+    for(const k in draftT){clearTimeout(draftT[k]);delete draftT[k]}
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  const ae=document.activeElement;
+  const mine=JSON.stringify([S.code,S.phase,(S.tasks||[]).map(t=>t.locked),S.encore?.mine?.locked,!!S.paused,S.paused?.canEnd,S.me.host]);
+  if(mine===lastMine&&/^write/.test(S.phase)&&$('#app .ready')){
+    // Keep drafts, focus and selection when the room's ready count changes.
+    if(S.ready!==previous?.ready||S.total!==previous?.total||!!S.early!==!!previous?.early)$('#app .ready').outerHTML=readiness();
+    return;
+  }
   lastMine=mine;
   const k=keyOf();
-  if(k===lastKey&&document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(k===lastKey)return;
   lastKey=k;
-  const ph=S.phase;
+  const ph=S.phase,oldFight=previous?.face?.idx;
+  const changed=oldPhase!==ph||oldFight!==S.face?.idx||previous?.face?.stage!==S.face?.stage;
+  const focusKey=!changed&&app.contains(ae)?[...ae.attributes].find(a=>a.name.startsWith('data-')||a.name==='id'):null;
+  const before=!!$('#recap')&&!$('#recap').hidden;
+  const beforeSettings=!!$('#jj-settings')&&$('#jj-settings').open;
   let html='';
-  if(S.paused)html+=`<div class="banner">Waiting for players to reconnect. The show needs ${S.min} people online.${S.paused.canEnd?' <button class="go" id="endnow" style="margin-left:10px">End with current standings</button>':''}</div>`;
-  if(S.me.waiting)html+=`<div class="banner">You joined mid-show. You'll get a seat next match. Enjoy the show!</div>`;
-  const fn={lobby:lobby,sound:sound,write1:writing,write2:writing,review1:review,review2:review,review3:review,face1:face,face2:face,stand1:standings,stand2:standings,callback:callback,write3:encoreWrite,ballot:ballot,awards:awards}[ph];
-  app.innerHTML=html+(fn?fn():'');
-  const e=$('#endnow');if(e)e.onclick=()=>act({t:'end'});
+  if(S.paused)html+=`<div class="banner" role="status">${jIcon('pause')}Waiting for players to reconnect. The show needs ${S.min} people online.${S.paused.canEnd?' <button class="go" id="endnow">End with current standings</button>':''}</div>`;
+  if(S.me.waiting)html+='<div class="banner">You joined mid-show. You’ll get a seat in the next match.</div>';
+  const fn={lobby,sound,write1:writing,write2:writing,review1:review,review2:review,review3:review,face1:face,face2:face,stand1:standings,stand2:standings,callback,write3:encoreWrite,ballot,awards}[ph];
+  app.innerHTML=`<div class="jj-show ${changed?'jj-in':''}" data-phase="${esc(ph)}">${html}${fn?fn():''}</div>`;
+  const e=$('#endnow');if(e)e.onclick=()=>act({t:'end'}).then(poll);
   if(wire[ph])wire[ph]();
+  if(!changed){
+    if(before&&$('#recap')){$('#recap').hidden=false;$('#recapb').setAttribute('aria-expanded','true')}
+    if($('#jj-settings'))$('#jj-settings').open=beforeSettings;
+    if(focusKey){
+      const field=[...app.querySelectorAll('button,input,summary,a')].find(el=>el.getAttribute(focusKey.name)===focusKey.value);
+      field?.focus({preventScroll:true});
+    }
+  }
 }
 const wire={};
 
-/* lobby */
 function lobby(){
-  const me=S.me, seats=S.players.filter(p=>p.seated), n=seats.filter(p=>p.online).length, set=S.settings;
-  const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();
-  let why='';
-  if(seats.length<S.min)why=`Need at least ${S.min} players (${seats.length} here).`;
-  else if(n<S.min)why=`Waiting for players to reconnect.`;
-  const banks=selBanks(), counts=customCounts();
-  return `<section class="card center">
-    <div class="row" style="justify-content:center"><span class="disp" style="font-size:24px">INVITE CODE:</span><span class="code">${esc(S.code)}</span><button id="copy">Copy invite link</button>${window.SA&&SA.user()?'<button id="invfr">👋 Invite friends</button>':''}</div>
-    <div class="roster">${seats.map(p=>`<div class="pl">${p.host?'<span class="crown" title="Host">👑</span>':''}<div class="av ${p.online?'':'off'}">${p.emoji}</div><span class="nm" title="${esc(p.name)}">${esc(p.name)}${p.id===me.id?' (you)':''}</span>${me.host&&p.id!==me.id?`<button class="x" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}</div>`).join('')}
-      ${Array.from({length:Math.max(0,S.max-seats.length)}).slice(0,3).map(()=>`<div class="pl muted"><div class="av" style="background:#fff;font-size:30px">＋</div><span class="nm">Open seat</span></div>`).join('')}</div>
-    <p class="small">${seats.length} of ${S.max} seats${S.audienceCount?` • ${S.audienceCount} watching`:''}</p>
-    ${me.seated?`<div class="set" style="max-width:560px;margin:0 auto;text-align:left"><div class="line"><span>Can we put your name in jokes? <span class="small muted">(Only you see this. You can change it anytime.)</span></span>
-      <div class="toggle"><button data-consent="1" aria-pressed="${me.consent}">Yes</button><button data-consent="0" aria-pressed="${!me.consent}">No</button></div></div>
-      ${me.consent?`<p class="small" style="margin:0">Example: “What did <b>${esc(me.name)}</b> do to get banned from the school talent show?”</p>`:''}</div>`:''}
-    ${me.host?`<p style="margin:18px 0 4px"><button class="go big" id="start" ${why?'disabled':''}>Start show</button></p><p class="err" id="serr">${esc(why)}</p>`
-      :`<p class="status" style="color:var(--ink);text-shadow:none">Waiting for the host to start the show<span class="dots"></span></p>`}
-  </section>
-  ${me.host?`<section class="card"><h2>Game settings</h2><div class="set">
-    <div class="line"><span>Timing <span class="small muted">(relaxed doubles writing and voting time)</span></span><div class="toggle"><button data-relax="0" aria-pressed="${!set.relaxed}">Standard</button><button data-relax="1" aria-pressed="${set.relaxed}">Relaxed</button></div></div>
-    <div class="line"><span>Audience voting <span class="small muted">(people watching on their own devices)</span></span><div class="toggle"><button data-aud="0" aria-pressed="${!set.audience}">Off</button><button data-aud="1" aria-pressed="${set.audience}">On</button></div></div>
-    <div class="line"><span>Check jokes before they're shown <span class="small muted">(you can hide lines; no names shown)</span></span><div class="toggle"><button data-mod="0" aria-pressed="${!set.moderation}">Off</button><button data-mod="1" aria-pressed="${set.moderation}">On</button></div></div>
-    <div class="line"><span>Use player names <span class="small muted">(only players who said Yes)</span></span><div class="toggle">${['off','sometimes','often'].map(v=>`<button data-names="${v}" aria-pressed="${set.names===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>
-    <div class="line"><span>Prompt banks</span><div class="toggle">${[['builtin','Built-in'],['mix','Mix'],['custom','Custom only']].map(([v,l])=>`<button data-mode="${v}" aria-pressed="${set.mode===v}">${l}</button>`).join('')}</div></div>
-    ${set.mode==='mix'?`<div class="line"><span>Custom share</span><div class="toggle">${[25,50,75].map(v=>`<button data-mix="${v}" aria-pressed="${set.mix===v}">${v}%</button>`).join('')}</div></div>`:''}
-    ${set.mode!=='builtin'?`<div class="line"><span>${banks.length?`Using: <b>${banks.map(b=>esc(b.name)).join(', ')}</b><br><span class="small">${counts.O} Open Mic • ${counts.T} Plot Twist • ${counts.E} Encore</span>`:'No custom banks selected yet.'}</span><button class="pink" id="mb">My prompt banks</button></div>`:`<div class="line"><span class="small">Using the built-in library of 1,000 prompts.</span><button id="mb">My prompt banks</button></div>`}
-  </div></section>`:''}`;
+  const me=S.me,seats=S.players.filter(p=>p.seated),n=seats.filter(p=>p.online).length,set=S.settings;
+  const why=seats.length<S.min?`Invite ${say(S.min-seats.length,'more player')} to start.`:n<S.min?'Waiting for players to reconnect.':'';
+  const banks=selBanks(),counts=customCounts();
+  return `<div class="playbill">
+    <section class="admit paper">
+      <div class="stub">
+        <h1 class="kicker">${jIcon('ticket')} Room code</h1><b class="jj-code">${esc(S.code)}</b>
+        <div class="actions"><button id="copy">${jIcon('copy')} Copy link</button>
+          ${window.SA&&SA.user()?`<button id="invfr">${jIcon('users')} Invite friends</button>`:''}</div>
+      </div>
+      <img src="/arcade/jokejam-hero.webp" alt="Berry at the microphone">
+    </section>
+    <section class="paper lineup">
+      <div class="subheading"><h2>Tonight’s lineup</h2><b>${jIcon('users')} ${seats.length} / ${S.max}</b></div>
+      <ul class="roster">${seats.map(p=>`<li class="pl ${p.online?'':'off'}">
+        <span class="avatar">${Party.avatar(p.emoji)}</span>
+        <span class="by"><b>${esc(p.name)}</b><small>${[p.host?'Host':'',p.id===me.id?'You':'',!p.online?'Offline':''].filter(Boolean).join(' · ')}</small></span>
+        ${me.host&&p.id!==me.id?`<button class="exit" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}" title="Remove player">${jIcon('close')}</button>`:''}</li>`).join('')}
+        ${Array.from({length:Math.max(0,Math.min(2,S.max-seats.length))},()=>`<li class="pl open">${jIcon('plus')} Open seat</li>`).join('')}</ul>
+      ${S.audienceCount?`<p class="crowd">${jIcon('eye')} ${S.audienceCount} watching</p>`:''}
+      ${me.seated?settingsLine('Use my name in jokes','Only you can see this choice.','consent',+me.consent,[[1,'Yes'],[0,'No']]):''}
+      ${me.consent?`<p class="sample">“What got ${esc(me.name)} banned from the talent show?”</p>`:''}
+      ${me.host?`<button class="go big" id="start" ${why?'disabled':''}>${jIcon('mic')} Start show</button><p class="err" role="alert" id="serr">${esc(why)}</p>`:
+         '<p class="waiting" role="status">Waiting for the host to start the show…</p>'}
+    </section>
+    ${me.host?`<details class="paper settings" id="jj-settings" ${matchMedia('(min-width: 841px)').matches?'open':''}>
+      <summary><span>${jIcon('settings')} Show settings</span>${jIcon('down')}</summary>
+      <div class="jj-settings-body">
+        ${settingsLine('Timing','Relaxed gives twice as long to write and vote.','relax',+set.relaxed,[[0,'Standard'],[1,'Relaxed']])}
+        ${settingsLine('Audience voting','Let spectators on their own devices vote.','aud',+set.audience,bools)}
+        ${settingsLine('Review jokes','Hide lines before they go on stage.','mod',+set.moderation,bools)}
+        ${settingsLine('Player names','Only with each player’s permission.','names',set.names,[['off','Off'],['sometimes','Sometimes'],['often','Often']])}
+        ${settingsLine('Prompts','','mode',set.mode,[['builtin','Built-in'],['mix','Mix'],['custom','Custom only']])}
+        ${set.mode==='mix'?settingsLine('Custom share','','mix',set.mix,[[25,'25%'],[50,'50%'],[75,'75%']]):''}
+        <div class="bank-tools"><p>${set.mode==='builtin'?'Using the built-in prompt library.':banks.length?`<b>${banks.map(b=>esc(b.name)).join(', ')}</b><br>${counts.O} Open Mic · ${counts.T} Plot Twist · ${counts.E} Encore`:'Select a custom bank to play.'}</p>
+          <button id="mb">${jIcon('book')} My prompt banks</button></div>
+      </div>
+    </details>`:''}
+  </div>`;
 }
 wire.lobby=()=>{
   const fr=$('#invfr');if(fr)fr.onclick=()=>SA.inviteFriends('jokejam',S.code);
-  const c=$('#copy');if(c)c.onclick=async()=>{const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();try{await navigator.clipboard.writeText(link);toast('Invite link copied!')}catch(e){prompt('Copy this link:',link)}};
-  $$('[data-kick]').forEach(b=>b.onclick=()=>{if(confirm('Remove this player?'))act({t:'kick',pid:b.dataset.kick})});
+  $('#copy').onclick=async()=>{
+    const link=location.origin+'/joke-jam?join='+S.code.toLowerCase();
+    try{await navigator.clipboard.writeText(link);toast('Invite link copied.')}
+    catch(e){askJam('Copy invite link',{fields:[['Invite link',link,512]],action:'Done'});document.querySelector('.jj-ask input')?.select()}
+  };
+  $$('[data-kick]').forEach(b=>b.onclick=async()=>{
+    if(await confirmJam('Remove '+P(b.dataset.kick).name+' from the show?','Remove'))act({t:'kick',pid:b.dataset.kick}).then(poll);
+  });
   $$('[data-consent]').forEach(b=>b.onclick=()=>act({t:'profile',consent:b.dataset.consent==='1'}).then(poll));
-  const s=(o)=>act({t:'settings',...o}).then(poll);
-  $$('[data-relax]').forEach(b=>b.onclick=()=>s({relaxed:b.dataset.relax==='1'}));
-  $$('[data-aud]').forEach(b=>b.onclick=()=>s({audience:b.dataset.aud==='1'}));
-  $$('[data-mod]').forEach(b=>b.onclick=()=>s({moderation:b.dataset.mod==='1'}));
-  $$('[data-names]').forEach(b=>b.onclick=()=>s({names:b.dataset.names}));
-  $$('[data-mode]').forEach(b=>b.onclick=()=>s({mode:b.dataset.mode}));
-  $$('[data-mix]').forEach(b=>b.onclick=()=>s({mix:+b.dataset.mix}));
+  for(const [field,key] of [['relax','relaxed'],['aud','audience'],['mod','moderation'],['names','names'],['mode','mode'],['mix','mix']]){
+    $$('[data-'+field+']').forEach(b=>b.onclick=()=>{
+      const value=b.dataset[field];
+      act({t:'settings',[key]:field==='mix'?Number(value):['0','1'].includes(value)?value==='1':value}).then(poll);
+    });
+  }
   const mb=$('#mb');if(mb)mb.onclick=bankManager;
-  const st=$('#start');if(st)st.onclick=async()=>{st.disabled=true;const r=await act({t:'start',custom:S.settings.mode==='builtin'?[]:customRows()});if(r.error){$('#serr').textContent=r.error;st.disabled=false}else poll()};
+  const st=$('#start');if(st)st.onclick=async()=>{
+    st.disabled=true;
+    const r=await act({t:'start',custom:S.settings.mode==='builtin'?[]:customRows()});
+    if(r.error&&st.isConnected){$('#serr').textContent=r.error;st.disabled=false}else poll();
+  };
 };
 
-/* sound check */
 function sound(){
-  return `<img class="berry bob" src="/jj-berry.webp" alt="" style="width:200px"><section class="card center"><h2>Sound check!</h2>
-    <p>Two of you get the same setup. Write in secret. Everyone else picks the line that lands. Keep an ear out. One of tonight's jokes is coming back.</p>
-    <div class="ticket" style="max-width:560px;margin:12px auto">The worst thing to hear from your dentist</div>
-    <div class="vs" style="max-width:640px;margin:22px auto 0"><div class="bub"><span class="lt">A</span>Have you seen my ring?</div><div class="star">VS</div><div class="bub b"><span class="lt">B</span>Okay, now you try.</div></div>
-    <p class="small muted" style="margin-top:22px">Just an example. No points yet.</p>${S.me.host?'<button id="skip">Skip</button>':''}</section>`;
+  return `<section class="duel">${titleCard('Sound check','The worst thing to hear from your dentist')}
+    <div class="match">${punchline('A','Have you seen my ring?')}${starburst}${punchline('B','Okay, now you try.')}</div>
+    <div class="jj-note"><b>Two players write in secret. Everyone else votes.</b>
+      <span>This one’s just an example. A winning joke returns in the Encore.</span>
+      ${S.me.host?`<button id="skip">${jIcon('skip')} Skip sound check</button>`:''}</div></section>`;
 }
-wire.sound=()=>{const b=$('#skip');if(b)b.onclick=()=>act({t:'skip'})};
+wire.sound=()=>{const b=$('#skip');if(b)b.onclick=()=>act({t:'skip'}).then(poll)};
 
-/* writing */
 const drafts={};let draftT={};
+function entry(id,label,saved,encore=false){
+  const max=encore?100:90,draft=drafts[id]??saved??'';
+  return `<div class="jj-entry">
+    <input ${encore?'id="enc"':''} type="text" data-mid="${esc(id)}" maxlength="${max}" autocomplete="off"
+      placeholder="${encore?'Write a follow-up…':'Write your punchline…'}" value="${esc(draft)}" aria-label="${esc(label)}">
+    <div><button class="pass" data-pass="${esc(id)}">${jIcon('skip')} Pass${encore?'':' this prompt'}</button>
+      <span class="cnt" data-cnt="${esc(id)}">${draft.length}/${max}</span></div></div>`;
+}
+function finishWriting(){
+  return `<div class="submit-row">${readiness()}<button class="go big" id="lockin">${jIcon('lock')} Lock in</button>
+    <p class="err" role="alert" id="werr"></p></div>`;
+}
 function writing(){
-  const r=S.round, name=r===1?'Open Mic':'Plot Twist';
-  const status=`<div class="ready"><img src="/jj-berry.webp" alt="" style="width:80px" class="bob"> ${S.ready} of ${S.total} ready${S.early?' • here we go!':''}</div>`;
-  if(!S.tasks)return `<h1 class="title">${name}</h1>${status}<p class="status">Everyone's writing in secret<span class="dots"></span></p>`;
-  const done=S.tasks.every(t=>t.locked);
-  if(done)return `<h1 class="title">${name}</h1><section class="card center"><img class="berry" src="/jj-berry.webp" alt="" style="width:150px"><h2>You're in. Save your laugh for the reveal.</h2></section>${status}`;
-  return `<h1 class="title">Write your jokes</h1><p class="status small">${r===1?'Each prompt goes to you and one other player. Funniest answer wins the vote.':'Plot Twist! Every prompt has a twist. Points are worth more this round.'}</p>
-  <section class="card">${S.tasks.map((t,i)=>`<div class="task">
-    <div class="ticket">${esc(t.prompt)}</div>${t.twist?`<div class="ticket twist">${esc(t.twist)}</div>`:''}
-    ${t.locked?`<p><b>${t.passed?'Passed.':'Locked in:'}</b> ${esc(t.draft)}</p>`:`
-    <p style="margin:10px 0 0"><input data-mid="${t.mid}" maxlength="90" placeholder="Type your answer here…" value="${esc(drafts[t.mid]??t.draft)}" aria-label="Your answer for prompt ${i+1}"></p>
-    <div class="row" style="justify-content:space-between"><button class="small" data-pass="${t.mid}" style="min-height:36px;font-size:15px">Pass this prompt</button><span class="cnt" data-cnt="${t.mid}">${(drafts[t.mid]??t.draft).length}/90</span></div>`}
-  </div>`).join('')}
-  <p class="center"><button class="go big" id="lockin">Lock in</button></p><p class="err center" id="werr"></p></section>${status}`;
+  const r=S.round,name=r===1?'Open Mic':'Plot Twist';
+  if(!S.tasks)return hold('Set '+r+' · '+name,'The room is writing…','Punchlines stay secret until the vote.',true);
+  if(S.tasks.every(t=>t.locked))return hold(name,'You’re in!','Get ready to vote on the other acts.',true);
+  return `<section class="writer">
+    ${titleCard('Set '+r+' of 3 · '+name,'Write your jokes',r===1?'One other player has each setup. Win the room with your punchline.':'Follow the twist on each ticket. Every matchup is worth 1,500 points.')}
+    <div class="notebooks">${S.tasks.map((t,i)=>`<article class="task paper">
+      <div class="kicker">${jIcon('pen')} Prompt ${i+1}${t.topic?`<span>${esc(t.topic)}</span>`:''}</div>
+      <div class="setup"><h2>${esc(t.prompt)}</h2>${twist(t.twist)}</div>
+      ${t.locked?`<p class="locked">${jIcon('check')} ${t.passed?'Passed':esc(t.draft)}</p>`:entry(t.mid,'Your answer for prompt '+(i+1),t.draft)}
+    </article>`).join('')}</div>
+    ${finishWriting()}</section>`;
 }
-function wireWriting(maxLen){
-  $$('input[data-mid]').forEach(inp=>{
-    inp.oninput=()=>{const id=inp.dataset.mid;drafts[id]=inp.value;const c=$(`[data-cnt="${id}"]`);if(c)c.textContent=inp.value.length+'/'+maxLen;
-      clearTimeout(draftT[id]);draftT[id]=setTimeout(()=>act({t:'draft',mid:id,text:inp.value}),600)};
-    inp.onkeydown=e=>{if(e.key==='Enter'){const all=$$('input[data-mid]');const i=all.indexOf(inp);if(i<all.length-1)all[i+1].focus();else $('#lockin').click()}};
+function wireWriting(encore=false){
+  const max=encore?100:90;
+  const rows=$$('input[data-mid]');
+  const submit=$('#lockin');if(!submit)return;
+  rows.forEach((inp,idx)=>{
+    const id=inp.dataset.mid;
+    inp.oninput=()=>{
+      drafts[id]=inp.value;
+      const c=$(`[data-cnt="${id}"]`);if(c)c.textContent=inp.value.length+'/'+max;
+      clearTimeout(draftT[id]);
+      draftT[id]=setTimeout(()=>act({t:'draft',mid:encore?undefined:id,text:inp.value}),600);
+    };
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){if(idx<rows.length-1)rows[idx+1].focus();else submit.click()}};
   });
-  $$('[data-pass]').forEach(b=>b.onclick=async()=>{if(!confirm('Pass this prompt? Your opponent wins it by default.'))return;await act({t:'pass',mid:b.dataset.pass});lastKey='';poll()});
-  const L=$('#lockin');if(L)L.onclick=async()=>{
-    const ins=$$('input[data-mid]');const empty=ins.filter(i=>!i.value.trim());
-    if(empty.length){$('#werr').textContent='Fill in both answers (or pass one) before locking in.';empty[0].focus();return}
-    for(const i of ins){const r=await act({t:'lock',mid:i.dataset.mid,text:i.value});if(r.error){$('#werr').textContent=r.error;return}}
-    lastKey='';poll()};
+  $$('[data-pass]').forEach(b=>b.onclick=async()=>{
+    if(!await confirmJam(encore?'Pass on the Encore?':'Pass this prompt?','Pass',encore?'You can still vote on the final ballot.':'Your opponent wins by default.'))return;
+    const id=b.dataset.pass;
+    clearTimeout(draftT[id]);
+    const r=await act({t:'pass',mid:encore?undefined:id});
+    if(r.error)return toast(r.error);
+    lastKey='';poll();
+  });
+  submit.onclick=async()=>{
+    const empty=rows.find(i=>!i.value.trim());
+    if(empty){$('#werr').textContent='Write a line or pass the prompt.';empty.focus();return}
+    submit.disabled=true;
+    for(const i of rows){
+      clearTimeout(draftT[i.dataset.mid]);
+      const r=await act({t:'lock',mid:encore?undefined:i.dataset.mid,text:i.value});
+      if(r.error){if(submit.isConnected){$('#werr').textContent=r.error;submit.disabled=false}else toast(r.error);return}
+    }
+    lastKey='';poll();
+  };
 }
-wire.write1=()=>wireWriting(90);wire.write2=wire.write1;
+wire.write1=wire.write2=()=>wireWriting();
+wire.write3=()=>wireWriting(true);
 
-/* moderation review (host) */
 function review(){
-  if(!S.me.host||!S.review)return `<section class="card center"><img class="berry bob" src="/jj-berry.webp" alt="" style="width:150px"><h2>The host is checking the jokes<span class="dots"></span></h2></section>`;
-  return `<section class="card"><h2>Check the jokes</h2><p class="small">No names are shown. Hide anything that shouldn't go up on stage, then publish.</p>
-    <div class="rows" style="max-height:none">${S.review.map(x=>`<div class="prow ${x.hidden?'off':''}"><span></span><div>${x.prompt?`<div class="t">${esc(x.prompt)}</div>`:''}${esc(x.text)}</div><button data-hide='${esc(JSON.stringify({kind:x.kind,mid:x.mid||'',w:x.w}))}' ${x.hidden?'disabled':''}>${x.hidden?'Hidden':'Hide'}</button></div>`).join('')||'<p>No jokes to check.</p>'}</div>
-    <p class="center"><button class="go big" id="pub">Publish and continue</button></p></section>`;
+  if(!S.me.host||!S.review)return hold('Backstage','The host is checking the jokes…','The show will resume shortly.');
+  return `<section class="review paper">
+    <span class="kicker">${jIcon('shield')} Host review</span>
+    <h1>Check the jokes</h1><p>Hide anything you don’t want on stage. Names are kept off this list.</p>
+    <div class="jokes">${S.review.map(x=>`<div class="joke ${x.hidden?'off':''}">
+      <div>${x.prompt?`<small>${esc(x.prompt)}</small>`:''}<b>${esc(x.text)}</b></div>
+      <button data-hide='${esc(JSON.stringify({kind:x.kind,mid:x.mid||'',w:x.w}))}' ${x.hidden?'disabled':''}>${x.hidden?jIcon('check')+'Hidden':'Hide'}</button></div>`).join('')||'<p>No jokes to check.</p>'}</div>
+    <button class="go" id="pub">${jIcon('play')} Publish and continue</button></section>`;
 }
 wire.review1=wire.review2=wire.review3=()=>{
-  $$('[data-hide]').forEach(b=>b.onclick=()=>act({t:'hide',...JSON.parse(b.dataset.hide)}).then(()=>{lastKey='';poll()}));
+  $$('[data-hide]').forEach(b=>b.onclick=async()=>{await act({t:'hide',...JSON.parse(b.dataset.hide)});lastKey='';poll()});
   const p=$('#pub');if(p)p.onclick=()=>act({t:'publish'}).then(poll);
 };
 
-/* face-off */
+
+// A matched pair of speech bubbles. Identities and totals appear only on the reveal.
+function punchline(side,text,f={}){
+  const R=f.result,r=R?.[side],voting=f.stage==='vote'&&['voter','audience'].includes(f.role);
+  const tag=voting?'button':'div',chosen=voting&&side===f.my,win=r?.win&&R.kind==='vote';
+  const counts=R?.kind==='vote',bonus=R?.aud===side;
+  const ratio=counts?(r.votes+Number(bonus))/Math.max(1,R.A.votes+R.B.votes+Number(!!R.aud)):0;
+  return `<${tag} class="bubble bubble-${side} ${win?'won':''}" ${voting?`data-vote="${side}" aria-pressed="${chosen}"`:''}>
+    <span class="letter">${side}</span>
+    <span class="line">${text==null?'<i>No answer</i>':esc(text)}</span>
+    ${chosen?`<span class="chosen">${jIcon('check')} Your vote</span>`:''}
+    ${counts?`<span class="vote-total"><span class="score-track"><i style="width:${100*ratio}%"></i></span>
+        ${say(r.votes,'vote')}${bonus?' + 1 from the audience':''}</span>`:''}
+    ${r?`<span class="author">${Party.avatar(r.emoji)} <b>${esc(r.name)}</b><strong>${win?jIcon('trophy'):''} +${number(r.pts)}</strong></span>`:''}
+  </${tag}>`;
+}
 function face(){
   const f=S.face;if(!f)return '';
-  const head=`<p class="status small">${f.round===1?'Open Mic':'Plot Twist'} • matchup ${f.idx} of ${f.of}</p><div class="setup">${esc(f.prompt)}</div>${f.twist?`<p class="center"><span class="ticket twist">${esc(f.twist)}</span></p>`:''}`;
-  if(f.stage==='read')return head+`<p class="status">Get ready<span class="dots"></span></p>`;
-  const R=f.result, canVote=f.stage==='vote'&&(f.role==='voter'||f.role==='audience');
-  const bub=(side,text)=>{
-    const r=R&&R[side], cls=side==='B'?'b':'';
-    const inner=`<span class="lt">${side}</span><span>${text==null?'<i class="muted">(no answer)</i>':esc(text)}</span>
-      ${r&&R.kind==='vote'?`<div style="position:absolute;left:18px;right:18px;bottom:12px"><div class="bar"><i style="--w:${(r.votes/Math.max(1,R.A.votes+R.B.votes))*100}%"></i></div><div class="small" style="font-family:Nunito,system-ui,sans-serif">${r.votes} vote${r.votes===1?'':'s'}${R.aud===side?' + audience':''}</div></div>`:''}
-      ${r?`<span class="who">${r.emoji||''} ${esc(r.name)}</span>`:''}${r&&r.pts?`<span class="pts">+${r.pts}</span>`:''}`;
-    if(canVote)return `<button class="bub ${cls} ${f.my===side?'sel':''}" data-vote="${side}" aria-pressed="${f.my===side}">${inner}</button>`;
-    return `<div class="bub ${cls} ${r&&r.win&&R.kind==='vote'?'win':''}" style="${R&&R.kind==='vote'?'padding-bottom:64px':''}">${inner}</div>`;
-  };
+  const R=f.result,label=`${f.round===1?'Open Mic':'Plot Twist'} · Match ${f.idx} of ${f.of}`;
+  const head=titleCard(label,esc(f.prompt),twist(f.twist));
+  if(f.stage==='read')return `<section class="duel read">${head}<div class="jj-note">Get ready…</div></section>`;
   let note='';
   if(f.stage==='vote'){
-    note=f.role==='writer'?'You’re on stage. The room is voting.':f.role==='voter'?(f.my?`Vote in. You can change it until time's up.`:'Pick the funnier answer'):f.role==='audience'?'Audience vote: pick your favorite':'The room is voting';
-    note+=` <span class="small">(${f.ballots} of ${f.eligible} voted)</span>`;
+    const msg=f.role==='writer'?'You’re on stage. The room is voting.':
+      f.my?'Vote in! You can change it until time’s up.':
+      f.role==='voter'?'Pick the funnier answer':f.role==='audience'?'Vote for the audience favorite':'The room is voting…';
+    note=`<b>${msg}</b><span>${f.ballots} of ${f.eligible} players voted</span>`;
+  }else if(R){
+    if(R.kind==='same')note='<b>Same brain!</b> Both wrote the same thing. Points split evenly.';
+    else if(R.kind==='solo')note='One answer came in. It takes half the points.';
+    else if(R.jar)note=`<b>${jIcon('trophy')} Jar Drop!</b> A clean sweep!`;
+    else if(R.A.win&&R.B.win)note='<b>It’s a tie!</b>';
+    else if(!R.aud&&!R.A.votes&&!R.B.votes)note='Nobody voted on this one.';
   }
-  if(R){
-    if(R.kind==='same')note='<span class="stamp">Same brain!</span> Both wrote the same thing. Points split evenly.';
-    else if(R.kind==='solo')note='Only one answer came in. It takes half the points.';
-    else if(R.jar)note='<span class="stamp">🫙 JAR DROP!</span> A clean sweep!';
-    else if(R.A.win&&R.B.win)note='It’s a tie!';
-    else if(R.A.votes+R.B.votes===0)note='Nobody voted on this one.';
-  }
-  return head+`<div class="vs">${bub('A',f.A)}<div class="star">VS</div>${bub('B',f.B)}</div><p class="status" style="margin-top:30px">${note}</p>`;
+  return `<section class="duel">${head}
+    <div class="match">${punchline('A',f.A,f)}${starburst}${punchline('B',f.B,f)}</div>
+    ${note?`<div class="jj-note" role="status">${note}</div>`:''}</section>`;
 }
-wire.face1=wire.face2=()=>{$$('[data-vote]').forEach(b=>b.onclick=async()=>{await act({t:'vote',side:b.dataset.vote});lastKey='';poll()})};
+wire.face1=wire.face2=()=>{$$('[data-vote]').forEach(b=>b.onclick=async()=>{
+  const r=await act({t:'vote',side:b.dataset.vote});if(r.error)toast(r.error);lastKey='';poll();
+})};
 
-/* standings */
+function scores(final=false){
+  const st=S.standings||[],gained=final?{}:S.gained||{};
+  const prior=p=>p.score-(gained[p.id]||0);
+  return `<ol class="stand">${st.map(p=>{
+    const rank=1+st.filter(x=>x.score>p.score).length;
+    const d=1+st.filter(x=>prior(x)>prior(p)).length-rank;
+    return `<li class="${rank===1?'leading':''}">
+      <span class="place">${rank}</span>${Party.avatar(p.emoji)}
+      <b class="player">${esc(p.name)}${p.id===S.me.id?' <small>(you)</small>':''}</b>
+      <span class="gain">${gained[p.id]?'+'+number(gained[p.id]):''}
+      ${d?`<span class="${d>0?'up':'dropped'}" aria-label="${d>0?'up':'down'} ${Math.abs(d)} places">${jIcon('down')}${Math.abs(d)}</span>`:''}</span>
+      <strong>${number(p.score)}</strong></li>`;
+  }).join('')}</ol>`;
+}
 function standings(){
-  const st=S.standings||[], gained=S.gained||{};
-  // place change: compare with rank before this round's points
-  const before=st.map(p=>({id:p.id,s:p.score-(gained[p.id]||0)})).sort((a,b)=>b.s-a.s);
-  const rankBefore=id=>1+before.filter(x=>x.s>before.find(y=>y.id===id).s).length;
-  const rank=p=>1+st.filter(x=>x.score>p.score).length;
-  return `<h1 class="title">${S.round===1?'After the Open Mic':'Before the Encore'}</h1><section class="card"><div class="stand">${st.map(p=>{const d=rankBefore(p.id)-rank(p);
-    return `<div class="r"><span class="pos">${rank(p)}</span><span class="em">${p.emoji}</span><b>${esc(p.name)}${p.id===S.me.id?' (you)':''}</b><span class="gain">${gained[p.id]?'+'+gained[p.id].toLocaleString():''} ${d>0?'▲'+d:d<0?'▼'+(-d):''}</span><span class="s">${p.score.toLocaleString()}</span></div>`}).join('')}</div></section>
-    <p class="status">${S.round===1?'Next up: Plot Twist. Every prompt comes with a twist.':'One of tonight’s jokes is coming back<span class="dots"></span>'}</p>`;
+  return `<section class="scoreboard">${titleCard('Standings',S.round===1?'After the Open Mic':'Before the Encore')}
+    <div class="paper">${scores()}</div>
+    <div class="jj-note">${S.round===1?'Plot Twist is up next. Each prompt comes with a rule.':'One of tonight’s jokes is coming back…'}</div></section>`;
 }
 
-/* encore */
+// Encore keeps the winning joke attached to the follow-up through both rounds of voting.
+function seedJoke(full=false){
+  const {seed:s,follow}=S.encore;
+  return `<div class="seed"><p>${esc(s.prompt)}</p>${full?twist(s.twist):''}
+    <blockquote>“${esc(s.answer)}”</blockquote>${full&&s.author?`<cite>by ${esc(s.author)}</cite>`:''}</div>
+    ${!full?`<h2 class="follow">${esc(follow)}</h2>`:''}`;
+}
 function callback(){
-  const e=S.encore;
-  return `<h1 class="title">ENCORE!</h1><p class="status">${e.seed.house?'The house has a joke for you':'The biggest laugh of the night is back'}</p>
-  <section class="card center"><div class="ticket" style="max-width:640px;margin:0 auto">${esc(e.seed.prompt)}</div>${e.seed.twist?`<div class="ticket twist">${esc(e.seed.twist)}</div>`:''}
-  <p class="disp" style="font-size:clamp(28px,4.5vw,42px);margin:16px 0 4px">“${esc(e.seed.answer)}”</p>${e.seed.author?`<p class="small">by ${esc(e.seed.author)}</p>`:''}</section>`;
+  return `<section class="callback">${titleCard('Set 3 of 3','Encore!',S.encore.seed.house?'The house has a joke for you.':'The biggest laugh of the night is back.')}
+    <div class="paper">${seedJoke(true)}</div></section>`;
 }
 function encoreWrite(){
-  const e=S.encore, ctx=`<div class="ticket old" style="max-width:640px;margin:0 auto">${esc(e.seed.prompt)}<br>“${esc(e.seed.answer)}”</div>`;
-  const status=`<div class="ready"><img src="/jj-berry.webp" alt="" style="width:80px" class="bob"> ${S.ready} of ${S.total} ready</div>`;
-  const follow=`<div class="ticket gold" style="max-width:700px;margin:14px auto 0">${esc(e.follow)}</div>`;
-  if(!e.mine)return `<h1 class="title">Encore</h1><section class="card center">${ctx}${follow}</section>${status}`;
-  if(e.mine.locked)return `<h1 class="title">Encore</h1><section class="card center">${ctx}${follow}<h2>You're in!</h2></section>${status}`;
-  return `<h1 class="title">Encore</h1><section class="card center">${ctx}${follow}
-    <p style="margin:14px 0 0"><input id="enc" data-mid="enc" maxlength="100" placeholder="Your follow-up line…" value="${esc(drafts.enc??e.mine.draft)}" aria-label="Your Encore line"></p>
-    <div class="row" style="justify-content:space-between"><button data-pass="enc" style="min-height:36px;font-size:15px">Pass</button><span class="cnt small" data-cnt="enc">${(drafts.enc??e.mine.draft).length}/100</span></div>
-    <p><button class="go big" id="lockin">Lock in</button></p><p class="err" id="werr"></p></section>${status}`;
+  const mine=S.encore.mine,playing=mine&&!mine.locked;
+  return `<section class="encore">
+    ${titleCard('Encore',!mine?'The room is writing…':playing?'Write the follow-up':'You’re in!')}
+    <div class="paper">${seedJoke()}${playing?entry('enc','Your follow-up',mine.draft,true):''}</div>
+    ${playing?finishWriting():`<div class="submit-row">${readiness()}</div>`}</section>`;
 }
-wire.write3=()=>{
-  const inp=$('#enc');if(!inp)return;
-  inp.oninput=()=>{drafts.enc=inp.value;$('[data-cnt="enc"]').textContent=inp.value.length+'/100';clearTimeout(draftT.enc);draftT.enc=setTimeout(()=>act({t:'draft',text:inp.value}),600)};
-  inp.onkeydown=e=>{if(e.key==='Enter')$('#lockin').click()};
-  $('[data-pass="enc"]').onclick=async()=>{if(confirm('Pass on the Encore?')){await act({t:'pass'});lastKey='';poll()}};
-  $('#lockin').onclick=async()=>{const r=await act({t:'lock',text:inp.value});if(r.error){$('#werr').textContent=r.error;return}lastKey='';poll()};
-};
 let picks={first:null,second:null};
 function ballot(){
-  const e=S.encore, b=e.ballot||{};
-  if(e.ballot)picks={first:b.first,second:b.second};
-  const seat=S.me.seated, fan=!seat&&S.me.voter&&S.settings.audience, done=b&&b.done;
-  const head=`<h1 class="title">Final ballot</h1><div class="ticket old" style="max-width:640px;margin:0 auto 10px">${esc(e.seed.prompt)} “${esc(e.seed.answer)}”</div><div class="ticket gold" style="max-width:700px;margin:0 auto">${esc(e.follow)}</div>`;
-  const cards=e.choices.map(c=>{const p=c.n===picks.first?1:c.n===picks.second?2:0, fp=e.fanPick===c.n;
-    return `<button class="choice ${c.mine?'mine':''} ${p?'p'+p:''} ${fp?'p1':''}" data-c="${c.n}" ${c.mine||!(seat||fan)||done?'disabled':''} aria-pressed="${!!p||fp}">
-      <span class="n">#${c.n}</span>${esc(c.text)}${c.mine?'<span class="pk p2">Yours</span>':''}${p?`<span class="pk p${p}">${p===1?'★★ First':'★ Second'}</span>`:''}${fp?'<span class="pk p1">Fan pick</span>':''}</button>`}).join('');
-  const foot=seat?(done?`<div class="foot"><b>Ballot in! ✓</b><span class="small">${e.done} of ${e.voters} done</span></div>`
-    :`<div class="foot"><span>${picks.first?`★★ First: #${picks.first}`:'Tap your favorite'} ${picks.second?` • ★ Second: #${picks.second}`:e.choices.filter(c=>!c.mine).length>1?' • then your second favorite':''}</span><button class="go" id="sub" ${picks.first?'':'disabled'}>Submit ballot</button></div>`)
-    :fan?`<div class="foot"><span>Audience: tap your Fan Favorite.</span></div>`:'';
-  return head+`<section class="card"><div class="choices">${cards}</div>${foot}</section>`;
+  const e=S.encore,b=e.ballot;
+  if(b)picks={first:b.first,second:b.second};
+  const seat=S.me.seated,fan=!seat&&S.me.voter&&S.settings.audience,done=b?.done;
+  const cards=e.choices.map(c=>{
+    const p=c.n===picks.first?1:c.n===picks.second?2:0,fp=e.fanPick===c.n;
+    return `<button class="choice ${c.mine?'mine':''} ${fp?'p1':'p'+p}" data-c="${c.n}" ${c.mine||!(seat||fan)||done?'disabled':''} aria-pressed="${!!p||fp}">
+      <span class="letter">${c.n}</span><span>${esc(c.text)}</span>
+      ${c.mine?'<small>Yours</small>':''}${p?`<small>${jIcon('star').repeat(p===1?2:1)} ${p===1?'First':'Second'}</small>`:''}
+      ${fp?`<small>${jIcon('heart')} Fan pick</small>`:''}</button>`;
+  }).join('');
+  const second=e.choices.filter(c=>!c.mine).length>1;
+  const foot=seat?(done?`<b>${jIcon('check')} Ballot in!</b> ${e.done} of ${e.voters} done`:
+    `<span>${picks.first?`<b>First</b> #${picks.first}`:'Choose your favorite'}${picks.second?` · <b>Second</b> #${picks.second}`:second?(picks.first?' · Choose your second favorite':', then your runner-up'):''}</span>
+       <button class="go" id="sub" ${picks.first?'':'disabled'}>Submit ballot ${jIcon('send')}</button>`):
+       fan?'Pick the audience favorite.':`${e.done} of ${e.voters} players voted`;
+  return `<section class="ballot">
+    ${titleCard('Encore','Final ballot')}
+    <div class="paper">${seedJoke()}<div class="choices">${cards}</div><div class="foot">${foot}</div></div></section>`;
 }
 wire.ballot=()=>{
   $$('[data-c]').forEach(b=>b.onclick=async()=>{
     const n=+b.dataset.c;
     if(!S.me.seated){await act({t:'ballot',fan:n});lastKey='';return poll()}
-    if(picks.first===n){picks.first=picks.second;picks.second=null}       // tap again to deselect, second gets promoted
+    if(picks.first===n){picks.first=picks.second;picks.second=null}
     else if(picks.second===n)picks.second=null;
     else if(!picks.first)picks.first=n;
     else picks.second=n;
-    await act({t:'ballot',first:picks.first,second:picks.second});lastKey='';poll()});
-  const s=$('#sub');if(s)s.onclick=async()=>{await act({t:'ballot',first:picks.first,second:picks.second,done:true});lastKey='';poll()};
+    await act({t:'ballot',first:picks.first,second:picks.second});lastKey='';poll();
+  });
+  const s=$('#sub');if(s)s.onclick=async()=>{
+    const r=await act({t:'ballot',first:picks.first,second:picks.second,done:true});if(r.error)toast(r.error);lastKey='';poll();
+  };
 };
 
-/* awards */
 function awards(){
-  const A=S.awards||{winners:[]}, st=S.standings||[], e=S.encore;
+  const A=S.awards||{winners:[]},e=S.encore,B=A.best,C=A.comeback,fan=e?.choices?.find(c=>c.n===e?.result?.fan);
   const names=A.winners.map(w=>esc(w.name));
-  const title=!names.length?'Thanks for playing!':names.length===1?`${names[0]} <b>WINS!</b>`:`${names.join(' & ')} <b>TIE!</b>`;
-  const hostCtl=S.me.host;
-  return `${A.note?`<div class="banner">${esc(A.note)}</div>`:''}<div class="hero" style="grid-template-columns:auto 1fr"><img class="berry" src="/jj-berry.webp" alt="" style="width:200px"><div><h1 class="win-name">${title}</h1>${A.winners[0]?`<div class="bigpts">🏆 ${A.winners[0].score.toLocaleString()} pts</div>`:''}</div></div>
-  <div class="grid2"><section class="card"><h2>Final standings</h2><div class="stand">${st.map((p,i)=>{const rk=1+st.filter(x=>x.score>p.score).length;return `<div class="r"><span class="pos">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</span><span class="em">${p.emoji}</span><b>${esc(p.name)}</b><span></span><span class="s">${p.score.toLocaleString()}</span></div>`}).join('')}</div></section>
-  <section class="card"><h2>Awards</h2>
-    ${A.best?`<p><b>😂 Strongest joke</b> by ${esc(A.best.author)}<br><span class="small">${esc(A.best.prompt)}${A.best.twist?' • '+esc(A.best.twist):''}</span><br>“${esc(A.best.text)}”</p>`:''}
-    ${A.comeback?`<p><b>📈 Biggest Comeback:</b> ${esc(A.comeback.name)} climbed ${A.comeback.climb} place${A.comeback.climb>1?'s':''} in the Encore</p>`:''}
-    ${e&&e.result&&e.result.fan&&e.choices?`<p><b>💖 Fan Favorite:</b> “${esc((e.choices.find(c=>c.n===e.result.fan)||{}).text)}”</p>`:''}
-    ${e&&e.choices&&e.choices.length?`<h3 style="margin:14px 0 6px">Encore results</h3>${e.choices.slice().sort((a,b)=>(b.stars||0)-(a.stars||0)).map(c=>`<p class="small" style="margin:4px 0">${c.stars!=null?'★'.repeat(Math.min(c.stars,12))+' ':''}“${esc(c.text)}” — ${esc((c.authors||[]).join(' & '))}</p>`).join('')}`:''}
-  </section></div>
-  <div class="row" style="justify-content:center;margin:10px 0">${hostCtl?'<button class="go big" id="again">Play again</button>':'<span class="status">Waiting for the host to start a rematch…</span>'}<a class="btn" href="/">Back to arcade</a><button id="recapb">${S.recap&&S.recap.length?'All the jokes':''}</button></div>
-  <section class="card recap" id="recap" hidden><h2>Every joke tonight</h2>${(S.recap||[]).map(j=>`<div class="j"><b>${esc(j.prompt)}</b>${j.twist?` <span class="small">(${esc(j.twist)})</span>`:''}${j.lines.map(l=>`<div class="ln">${l.win?'🏅':'•'} “${esc(l.text)}” <span class="small">— ${esc(l.name)}, +${l.pts}</span>${hostCtl?` <button class="small" data-hide='${esc(JSON.stringify({kind:'m',mid:j.mid,w:l.w}))}' style="min-height:30px;font-size:13px;padding:0 8px">Hide</button>`:''}</div>`).join('')}</div>`).join('')}</section>`;
+  const title=!names.length?'Thanks for playing!':names.length===1?`${names[0]} wins!`:`${names.join(' &amp; ')} tie!`;
+  const host=S.me.host,recap=S.recap?.length;
+  return `<section class="final">
+    ${A.note?`<div class="banner">${esc(A.note)}</div>`:''}
+    <div class="admit paper">
+      <div class="stub">
+        <span class="kicker">${jIcon('trophy')} Curtain call</span><h1>${title}</h1>
+        ${names.length?`<b class="bigpts">${number(A.winners[0].score)} points</b>`:''}
+      </div>
+      <img src="/arcade/jokejam-hero.webp" alt="">
+    </div>
+    <div id="ticket-cabinet"></div>
+    <div class="actions">${host?`<button class="go big" id="again">${jIcon('refresh')} Play again</button>`:'<span>Waiting for the host to start a rematch…</span>'}
+      ${recap?`<button id="recapb" aria-expanded="false" aria-controls="recap">${jIcon('book')} All the jokes</button>`:''}
+      <a class="btn" href="/">Back to arcade ${jIcon('arrow')}</a></div>
+    ${recap?`<div class="paper" id="recap" hidden><h2>Every joke tonight</h2>${S.recap.map(j=>`
+      <article><h3>${esc(j.prompt)}</h3>${twist(j.twist)}
+        ${j.lines.map(l=>`<div class="joke"><div>${l.win?jIcon('trophy'):''} “${esc(l.text)}” <small>${esc(l.name)} · +${number(l.pts)}</small></div>
+          ${host?`<button data-hide='${esc(JSON.stringify({kind:'m',mid:j.mid,w:l.w}))}'>Hide</button>`:''}</div>`).join('')}</article>`).join('')}</div>`:''}
+    <div class="prizes">
+      <div class="paper"><h2>Final standings</h2>${scores(true)}</div>
+      ${B||C||e?.choices?.length?`<div class="paper">
+        <h2>Awards</h2>
+        ${B?`<article><h3>${jIcon('mic')} Strongest joke · ${esc(B.author)}</h3>
+            <small>${esc(B.prompt)}${B.twist?' · '+esc(B.twist):''}</small><blockquote>“${esc(B.text)}”</blockquote></article>`:''}
+        ${C?`<article><h3>${jIcon('chart')} Biggest comeback</h3>
+              ${esc(C.name)} climbed ${say(C.climb,'place')} in the Encore.</article>`:''}
+        ${fan?`<article><h3>${jIcon('heart')} Fan favorite</h3><blockquote>“${esc(fan.text)}”</blockquote></article>`:''}
+        ${e?.choices?.length?`<article><h3>${jIcon('star')} Encore results</h3>
+          ${[...e.choices].sort((a,b)=>(b.stars||0)-(a.stars||0)).map(c=>`<div class="joke">
+            <div>“${esc(c.text)}” <small>${esc((c.authors||[]).join(' & '))}</small></div>
+            ${c.stars!=null?`<b>${jIcon('star')} ${c.stars}</b>`:''}</div>`).join('')}</article>`:''}
+      </div>`:''}
+    </div></section>`;
 }
 wire.awards=()=>{
-  const a=$('#again');if(a)a.onclick=()=>act({t:'again'}).then(()=>{picks={first:null,second:null};for(const k in drafts)delete drafts[k];poll()});
-  const rb=$('#recapb');if(rb){if(!rb.textContent.trim())rb.hidden=true;rb.onclick=()=>{$('#recap').hidden=!$('#recap').hidden}}
-  $$('#recap [data-hide]').forEach(b=>b.onclick=()=>{if(confirm('Hide this joke from the recap?'))act({t:'hide',...JSON.parse(b.dataset.hide)}).then(()=>{lastKey='';poll().then(()=>{$('#recap').hidden=false})})});
+  const a=$('#again');if(a)a.onclick=()=>act({t:'again'}).then(poll);
+  const rb=$('#recapb');if(rb)rb.onclick=()=>{const el=$('#recap');el.hidden=!el.hidden;rb.setAttribute('aria-expanded',String(!el.hidden))};
+  $$('#recap [data-hide]').forEach(b=>b.onclick=async()=>{
+    if(await confirmJam('Hide this joke from the recap?','Hide')){await act({t:'hide',...JSON.parse(b.dataset.hide)});lastKey='';poll()}
+  });
 };
 
 /* ---------------- prompt banks (saved in this browser) ---------------- */
@@ -567,59 +613,69 @@ function exportCSV(b){
 }
 function bankManager(){
   let cur=BANKS[0]?BANKS[0].id:null, tab='O', search='', undo=null, msg='';
-  const m=document.createElement('div');m.className='modal';document.body.appendChild(m);
-  const close=()=>{m.remove();lastKey='';render()};
-  m.onclick=e=>{if(e.target===m)close()};m.onkeydown=e=>{if(e.key==='Escape')close()};
+  const m=document.createElement('dialog');m.className='jj-dialog jj-banks';m.setAttribute('aria-label','Prompt banks');document.body.appendChild(m);
+  const close=()=>m.close();
+  m.onclose=()=>{m.remove();if(S?.phase==='lobby'){lastKey='';render();$('#mb')?.focus({preventScroll:true})}};
+  m.onclick=e=>{if(e.target===m)close()};
   const draw=()=>{
+    if(!m.isConnected)return;
+    const focused=m.contains(document.activeElement)?document.activeElement:null;
+    const key=focused&&[...focused.attributes].find(a=>a.name==='id'||a.name.startsWith('data-'));
+    const scroll=m.querySelector('.rows')?.scrollTop||0;
     const b=BANKS.find(x=>x.id===cur);
     const rows=b?b.rows.map((r,i)=>({r,i})).filter(({r})=>r.round===tab&&(!search||(r.prompt+' '+r.twist+' '+r.topic).toLowerCase().includes(search.toLowerCase()))):[];
-    m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Prompt banks"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Prompt banks</h2><button id="bx">Done</button></div>
-      <p class="small">Saved in this browser only (clearing browser data removes them). Share a bank by exporting a CSV file. Checked banks are used in Mix and Custom only.</p>
+    m.innerHTML=`<div class="box" ><div class="row" style="justify-content:space-between"><h2>${jIcon("book")} Prompt banks</h2><button id="bx" class="go">${jIcon("check")} Done</button></div>
+      <p class="small">Choose banks for Mix and Custom only. Your prompts live in this browser. Export a CSV before clearing browser data or to share with friends.</p>
       ${msg?`<div class="banner" style="text-align:left">${msg}</div>`:''}
       <div class="banks"><div class="blist">
         <b class="disp">MY BANKS</b>
-        ${BANKS.map(x=>`<div class="b ${x.id===cur?'on':''}" data-b="${x.id}"><input type="checkbox" data-use="${x.id}" ${x.use?'checked':''} style="width:auto" aria-label="Use ${esc(x.name)}"><span style="flex:1">${esc(x.name)}</span><span class="small">${x.rows.length}</span></div>`).join('')||'<p class="small">No banks yet.</p>'}
-        <button class="go" id="nb">+ New bank</button>
-        <label class="btn" style="cursor:pointer">⬇ Import CSV<input type="file" accept=".csv,text/csv" id="imp" hidden></label>
+        ${BANKS.map(x=>`<div class="b ${x.id===cur?'on':''}"><input type="checkbox" data-use="${esc(x.id)}" ${x.use?'checked':''} style="width:auto" aria-label="Use ${esc(x.name)}"><button data-b="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)} <span class="small">${x.rows.length}</span></button></div>`).join('')||'<p class="small">No banks yet.</p>'}
+        <button class="go" id="nb">${jIcon("plus")} New bank</button>
+        <button id="imbtn">${jIcon("download")} Import CSV</button><input type="file" accept=".csv,text/csv" id="imp" hidden>
         <button id="ex">Load the example bank</button>
         <a class="small" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿id,round,topic,prompt,twist\r\n')}" download="Blank-Bank.csv">Download a blank template</a>
       </div>
       <div>${b?`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(b.name)}</h2><div class="row"><button id="rn">Rename</button><button id="dup">Duplicate</button><button id="exp">Export CSV</button><button id="del" class="pink">Delete</button></div></div>
         ${b.desc?`<p class="small">${esc(b.desc)}</p>`:''}
         <div class="tabs">${['O','T','E'].map(k=>`<button data-tab="${k}" aria-pressed="${tab===k}">${RNAMES[k]} (${b.rows.filter(r=>r.round===k).length})</button>`).join('')}</div>
-        <input id="srch" placeholder="Search prompts…" value="${esc(search)}" style="margin-bottom:8px">
-        <div class="rows">${rows.map(({r,i})=>`<div class="prow ${r.off?'off':''}"><input type="checkbox" data-on="${i}" ${r.off?'':'checked'} style="width:auto" aria-label="Use this prompt"><div><div class="t">${esc(r.topic)}</div>${esc(r.prompt).replace('{player}','<b style="color:var(--rasp)">{player}</b>')}${r.twist?`<div class="t">🎟 ${esc(r.twist)}</div>`:''}</div><div class="row"><button data-ed="${i}">Edit</button><button data-rm="${i}">✕</button></div></div>`).join('')||'<p class="small">No prompts in this round yet.</p>'}</div>
+        <input id="srch" aria-label="Search prompts" placeholder="Search prompts…" value="${esc(search)}" style="margin-bottom:8px">
+        <div class="rows">${rows.map(({r,i})=>`<div class="prow ${r.off?'off':''}"><input type="checkbox" data-on="${i}" ${r.off?'':'checked'} style="width:auto" aria-label="Use this prompt"><div><div class="t">${esc(r.topic)}</div>${esc(r.prompt).replace('{player}','<b style="color:var(--rasp)">{player}</b>')}${r.twist?`<div class="t">${jIcon("ticket")} ${esc(r.twist)}</div>`:''}</div><div class="row"><button data-ed="${i}">Edit</button><button data-rm="${i}" aria-label="Remove prompt">${jIcon("trash")}</button></div></div>`).join('')||'<p class="small">No prompts in this round yet.</p>'}</div>
         ${undo?'<p><button id="undo">Undo remove</button></p>':''}
         <details style="margin-top:10px" open><summary class="disp" style="cursor:pointer">+ Add prompt</summary>
-          <div class="grid2" style="margin-top:8px"><div><label>Topic</label><input id="ftopic" maxlength="30" placeholder="Custom"></div>
+          <div class="grid2" style="margin-top:8px"><div><label for="ftopic">Topic</label><input id="ftopic" maxlength="30" placeholder="Custom"></div>
           ${tab!=='E'?`<div style="align-self:end"><button id="ins">Insert player name</button></div>`:'<div></div>'}</div>
-          <label>Prompt</label><input id="fprompt" maxlength="160" placeholder="${tab==='E'?'What does the group decide to call this incident?':'Why did the group chat go silent?'}">
-          ${tab==='T'?'<label>Twist</label><input id="ftwist" maxlength="100" placeholder="Write the principal’s announcement.">':''}
+          <label for="fprompt">Prompt</label><input id="fprompt" maxlength="160" placeholder="${tab==='E'?'What does the group decide to call this incident?':'Why did the group chat go silent?'}">
+          ${tab==='T'?'<label for="ftwist">Twist</label><input id="ftwist" maxlength="100" placeholder="Write the principal’s announcement.">':''}
           <p class="small" id="fprev"></p><div class="row"><button class="go" id="fadd">Add prompt</button><span class="err" id="ferr"></span></div></details>
         <details style="margin-top:10px"><summary class="disp" style="cursor:pointer">Quick paste</summary>
-          <p class="small">One setup per line.${tab==='T'?' Put a tab between the setup and its twist.':''}</p><textarea id="qp" rows="5"></textarea>
+          <p class="small">One setup per line.${tab==='T'?' Put a tab between the setup and its twist.':''}</p><textarea id="qp" aria-label="Paste prompts" rows="5"></textarea>
           <p class="small" id="qprev"></p><button id="qadd">Add these</button></details>`
         :'<p>Make a new bank or import one to start.</p>'}</div></div></div>`;
+    if(!m.open)m.showModal();
+    if(m.querySelector('.rows'))m.querySelector('.rows').scrollTop=scroll;
+    if(key)[...m.querySelectorAll('button,input')].find(el=>el.getAttribute(key.name)===key.value)?.focus({preventScroll:true});
     $('#bx').onclick=close;
+    $('#imbtn').onclick=()=>$('#imp').click();
     m.querySelectorAll('[data-b]').forEach(el=>el.onclick=e=>{if(e.target.matches('input'))return;cur=el.dataset.b;search='';undo=null;msg='';draw()});
     m.querySelectorAll('[data-use]').forEach(el=>el.onchange=()=>{BANKS.find(x=>x.id===el.dataset.use).use=el.checked;saveBanks()});
-    $('#nb').onclick=()=>{const n=prompt('Name your new bank:','Inside jokes');if(!n)return;const d=prompt('Optional description:','')||'';const nb={id:'b'+Date.now(),name:n.slice(0,40),desc:d.slice(0,120),use:true,rows:[]};BANKS.push(nb);saveBanks();cur=nb.id;msg='';draw()};
+    $('#nb').onclick=async()=>{const [n,d]=await askJam('New prompt bank',{action:'Create bank',fields:[['Name','Inside jokes',40],['Description (optional)','',120]]})||[];if(!n)return;const nb={id:'b'+Date.now(),name:n.slice(0,40),desc:d.slice(0,120),use:true,rows:[]};BANKS.push(nb);saveBanks();search='';undo=null;cur=nb.id;msg='';draw()};
     $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=importCSV(await f.text(),f.name.replace(/\.csv$/i,''));if(r.error){msg=esc(r.error);return draw()}
-      BANKS.push(r.bank);saveBanks();cur=r.bank.id;msg=esc(r.report)+(r.errs.length?'<br><span class="small">'+r.errs.slice(0,8).map(esc).join('<br>')+'</span>':'');draw()};
-    $('#ex').onclick=async()=>{const t=await fetch('/jokejam-example-bank.csv').then(r=>r.text()).catch(()=>'');const r=importCSV(t,'Inside jokes (example)');if(r.error){msg=esc(r.error);return draw()}BANKS.push(r.bank);saveBanks();cur=r.bank.id;msg=esc(r.report);draw()};
+      BANKS.push(r.bank);saveBanks();search='';undo=null;cur=r.bank.id;msg=esc(r.report)+(r.errs.length?'<br><span class="small">'+r.errs.slice(0,8).map(esc).join('<br>')+'</span>':'');draw()};
+    $('#ex').onclick=async()=>{const t=await fetch('/jokejam-example-bank.csv').then(r=>r.text()).catch(()=>'');const r=importCSV(t,'Inside jokes (example)');if(r.error){msg=esc(r.error);return draw()}BANKS.push(r.bank);saveBanks();search='';undo=null;cur=r.bank.id;msg=esc(r.report);draw()};
     if(!b)return;
-    $('#rn').onclick=()=>{const n=prompt('New name:',b.name);if(n){b.name=n.slice(0,40);saveBanks();draw()}};
-    $('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(b));c.id='b'+Date.now();c.name=(b.name+' copy').slice(0,40);c.use=false;BANKS.push(c);saveBanks();cur=c.id;draw()};
+    $('#rn').onclick=async()=>{const [n]=await askJam('Rename bank',{fields:[['Name',b.name,40]],action:'Save'})||[];if(n){b.name=n.slice(0,40);saveBanks();draw()}};
+    $('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(b));c.id='b'+Date.now();c.name=(b.name+' copy').slice(0,40);c.use=false;BANKS.push(c);saveBanks();search='';undo=null;cur=c.id;draw()};
     $('#exp').onclick=()=>exportCSV(b);
-    $('#del').onclick=()=>{if(confirm(`Delete "${b.name}"? This can't be undone.`)){BANKS=BANKS.filter(x=>x!==b);saveBanks();cur=BANKS[0]?BANKS[0].id:null;draw()}};
+    $('#del').onclick=async()=>{if(await confirmJam('Delete “'+b.name+'”?','Delete','This can’t be undone.')){BANKS=BANKS.filter(x=>x!==b);saveBanks();search='';undo=null;cur=BANKS[0]?BANKS[0].id:null;draw()}};
     m.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{tab=el.dataset.tab;draw()});
     const s=$('#srch');s.oninput=()=>{search=s.value;const pos=s.selectionStart;draw();const n=$('#srch');n.focus();n.setSelectionRange(pos,pos)};
     m.querySelectorAll('[data-on]').forEach(el=>el.onchange=()=>{b.rows[+el.dataset.on].off=!el.checked;saveBanks();draw()});
     m.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>{const i=+el.dataset.rm;undo={row:b.rows[i],i};b.rows.splice(i,1);saveBanks();draw()});
     const u=$('#undo');if(u)u.onclick=()=>{b.rows.splice(undo.i,0,undo.row);undo=null;saveBanks();draw()};
-    m.querySelectorAll('[data-ed]').forEach(el=>el.onclick=()=>{const r=b.rows[+el.dataset.ed];
-      const p=prompt('Edit the prompt:',r.prompt);if(p==null)return;const tw=r.round==='T'?prompt('Edit the twist:',r.twist):'';if(tw==null)return;
-      const nr={...r,prompt:p.trim(),twist:(tw||'').trim()};const e=checkRow(nr);if(e){alert(e);return}Object.assign(r,nr);saveBanks();draw()});
+    m.querySelectorAll('[data-ed]').forEach(el=>el.onclick=async()=>{const r=b.rows[+el.dataset.ed];
+      const fields=[['Prompt',r.prompt,160]];if(r.round==='T')fields.push(['Twist',r.twist,100]);
+      const [p,tw]=await askJam('Edit prompt',{fields,action:'Save'})||[];if(p==null)return;
+      const nr={...r,prompt:p.trim(),twist:(tw||'').trim()};const e=checkRow(nr);if(e){msg=esc(e);draw();m.scrollTop=0;return}Object.assign(r,nr);saveBanks();draw()});
     const fp=$('#fprompt'),prev=()=>{const v=fp.value;$('#fprev').innerHTML=v?'Preview: '+esc(v).replace('{player}','<b style="color:var(--rasp)">Mia</b>'):''};fp.oninput=prev;
     const ins=$('#ins');if(ins)ins.onclick=()=>{if(fp.value.includes('{player}'))return;const a=fp.selectionStart??fp.value.length;fp.value=fp.value.slice(0,a)+'{player}'+fp.value.slice(a);fp.focus();prev()};
     $('#fadd').onclick=()=>{const row={id:'r'+Date.now().toString(36),round:tab,topic:($('#ftopic').value.trim()||'Custom').slice(0,30),prompt:fp.value.replace(/\s+/g,' ').trim(),twist:tab==='T'?$('#ftwist').value.replace(/\s+/g,' ').trim():'',off:false};
@@ -637,16 +693,17 @@ function bankManager(){
 /* ---------------- start ---------------- */
 window.addEventListener('beforeunload',()=>{});
 // A new invite link pasted into this same tab doesn't reload the page, so watch for it.
-const onInvite=()=>{const c=inviteCode();if(!c)return;
+const onInvite=async()=>{const c=inviteCode();if(!c)return;
   if(!sess){home();return}
   if(sess.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
-  if(confirm('Leave this room and join '+c.toUpperCase()+'?')){act({t:'leave'});ls.del('jj-session');sess=null;lastKey='';home()}else history.replaceState(null,'',location.pathname)};
+  if(await confirmJam('Leave this room and join '+c.toUpperCase()+'?','Join')){document.querySelectorAll('.jj-dialog').forEach(m=>m.close());act({t:'leave'});ls.del('jj-session');sess=null;lastKey='';home()}else history.replaceState(null,'',location.pathname)};
 addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
 if(sess&&sess.code){
   const hash=inviteCode();
   if(hash&&hash.toUpperCase()!==sess.code){ls.del('jj-session');sess=null;home()}
   else{history.replaceState(null,'',location.pathname);startPoll()}
 }else home();
+
 </script>
 </body>
 </html>

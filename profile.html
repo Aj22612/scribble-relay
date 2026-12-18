@@ -30,7 +30,7 @@
 .quiet{color:var(--muted);font-size:14px}
 .kicker{font:700 12px/1.35 var(--mono);letter-spacing:.07em;text-transform:uppercase}
 .entry{width:min(100%,540px);margin:3vh auto;text-align:center;overflow:hidden}
-.entry img{display:block;width:100%;max-height:238px;object-fit:cover;border-bottom:var(--line)}
+.entry>img{display:block;width:100%;max-height:238px;object-fit:cover;border-bottom:var(--line)}
 .entry>div{padding:26px;display:grid;justify-items:center;gap:14px}
 .entry h1{font-size:36px}
 #app .entry p{color:var(--muted);max-width:34ch}
@@ -48,9 +48,9 @@
 .scenery img{width:100%;height:100%;object-fit:cover;object-position:58% 48%;display:block;clip-path:polygon(calc(10% + 3px) 0,100% 0,100% 100%,3px 100%)}
 .identity{width:54%;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px clamp(18px,2.6vw,35px);padding:30px 24px 34px clamp(24px,3vw,44px)}
 .frame{position:relative;grid-row:span 2;transform:rotate(-5deg);padding:7px;background:var(--paper);border:var(--line);border-radius:17px;box-shadow:3px 4px var(--ink)}
-.frame>svg{position:absolute;bottom:-15px;right:-16px;width:46%;filter:drop-shadow(0 2px var(--ink))}
+.frame>.pin{position:absolute;bottom:-15px;right:-16px;width:46%;filter:drop-shadow(0 2px var(--ink))}
 .portrait{display:grid;place-items:center;overflow:hidden;width:clamp(96px,11vw,134px);aspect-ratio:1;border-radius:10px;border:var(--line);font:900 clamp(54px,6vw,80px)/1 var(--display);color:var(--ink);background:#ffd162}
-.portrait img{width:100%;height:100%;object-fit:cover}
+.portrait>img{width:100%;height:100%;object-fit:cover}
 .bio .kicker{display:flex;align-items:center;gap:7px;color:#435069}
 .bio h1{font-size:clamp(40px,5vw,66px);margin-block:4px}
 .bio .handle{color:var(--muted);font-weight:800}
@@ -76,7 +76,7 @@
 .record{padding:20px clamp(14px,1.8vw,24px) 18px}
 .record+.record{border-left:2px dashed #141d3838}
 .game-name{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
-.game-name img,.history img{flex:none;width:60px;height:54px;object-fit:cover;border-radius:10px;border:var(--line)}
+.game-name img,.history li>img{flex:none;width:60px;height:54px;object-fit:cover;border-radius:10px;border:var(--line)}
 .game-name .ico{margin-left:auto;color:var(--muted);width:18px;flex:none}
 .game-name:hover{color:var(--blue)}
 .game-name:hover img{transform:rotate(-4deg)}
@@ -92,7 +92,7 @@
 #app .block{padding:4px 20px}
 .block li+li{border-top:var(--rule)}
 .history li,.friend{display:flex;align-items:center;gap:14px;padding:13px 0}
-.history img{width:46px;height:42px;border-radius:8px}
+.history li>img{width:46px;height:42px;border-radius:8px}
 .history strong,.friend strong,.badge strong{font-weight:900;display:block}
 .history time,.friend small,.badge small{display:block;color:var(--muted);font-size:14px;line-height:1.35}
 .outcome{margin-left:auto;text-align:right;font-size:15px;font-weight:800}
@@ -148,10 +148,6 @@
 #editbox .quiet{margin-top:6px}
 #editbox .pic-tools{display:flex;align-items:center;gap:15px;margin-top:14px}
 #editbox .pic-tools .portrait{width:74px;font-size:38px}
-.emojis{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:7px;margin-top:12px}
-.emojis button{font-size:23px;line-height:1;padding:8px 0;border-radius:9px;border:2px solid transparent;background:#f2ebdb}
-.emojis button[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
-.emojis button:hover{border-color:var(--ink)}
 #editbox summary{cursor:pointer;color:#aa271e}
 #editbox .danger{background:#ac281e;color:white}
 #editbox .danger:disabled{opacity:.65}
@@ -191,7 +187,7 @@
  .identity .frame{margin-top:-48px}
  .member .portrait{width:clamp(72px,20vw,100px)}
  .frame{padding:4px;border-radius:13px}
- .frame>svg{right:-10px;bottom:-10px}
+ .frame>.pin{right:-10px;bottom:-10px}
  .bio .kicker{font-size:10px;letter-spacing:.025em}
  .bio h1{font-size:clamp(33px,8.5vw,48px)}
  .bio .handle{font-size:14px}
@@ -237,19 +233,23 @@
  .member .portrait{width:64px;font-size:38px}
  .identity .actions .btn{padding-inline:6px;font-size:14px}
  .history strong,.outcome{font-size:14px}
- .history img{width:34px;height:34px}
+ .history li>img{width:34px;height:34px}
  .game-name{display:grid}
  .game-name img{width:100%;height:58px}
  .game-name h3{max-width:none;min-height:2.1em}
  .section-title .kicker{font-size:11px}
 }
 </style>
+<link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/membership.css">
 </head>
-<body>
+<body class="member-page">
 <header id="masthead"></header>
 <main class="site-width" id="app"><p role="status">Loading profile…</p></main>
 <div role="status" id="p-status"></div>
 <footer id="site-foot"></footer>
+<script src="/arcade/catalog.js"></script>
+<script src="/arcade/wardrobe.js"></script>
 <script src="/account.js"></script>
 <script src="/arcade/account-ui.js"></script>
 <script>
@@ -258,7 +258,10 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const app = $('#app');
-const icon = Arcade.icon;
+const glyph = {ticket:'ticket', users:'users', trophy:'trophy', edit:'pencil', copy:'copy', chart:'book', plus:'plus', hat:'hat', lock:'lock', user:'ticket', gift:'gift'};
+const icon = key => Object.hasOwn(glyph,key)
+  ? `<img class="ico member-icon" src="/arcade/glyph-${glyph[key]}.webp" alt="">`
+  : Arcade.icon(key);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const username = location.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/)?.[1];
 const routes = {farout:'/far-out', scribble:'/scribble-relay', jokejam:'/joke-jam', scamhammer:'/scam-hammer'};
@@ -269,7 +272,11 @@ const money = n => n == null ? '—' : (n<0?'−$':'$')+num(Math.abs(n));
 const count = (n,s) => num(n)+' '+s+(n===1?'':'s');
 const title = (s,right='') => `<div class="section-title"><h2>${esc(s)}</h2>${right}</div>`;
 const api = (path,data) => SA.api(path,data).catch(()=>({error:'Couldn’t reach the arcade. Try again.'}));
-const portrait = u => `<div class="portrait" aria-hidden="true">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc(u.emoji || Array.from(u.name||'?')[0].toUpperCase())}</div>`;
+function portrait(u) {
+  const fallback = esc(Array.from(u.name||'?')[0].toUpperCase());
+  const image = u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : window.Wardrobe?.html(u.emoji) || fallback;
+  return `<div class="portrait" aria-hidden="true">${image}</div>`;
+}
 const ordered = list => list.slice().sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0));
 function when(d) {
   const sec = (Date.now()-Date.parse(d))/1000;
@@ -416,22 +423,20 @@ function render(d) {
     incoming:['accept','check','Accept request']
   };
   const [op,symbol,caption]=relations[d.relation]||[];
-  const primary=self?`<button id="edit" class="btn go" aria-haspopup="dialog">${icon('edit')}Edit profile</button>`:
+  const primary=self?`<button id="studio" class="btn go" aria-haspopup="dialog">${icon('hat')}Avatar studio</button>
+      <button id="edit" class="btn" aria-haspopup="dialog">${icon('edit')}Edit profile</button>`:
     SA.user()&&op?`<button id="fr" class="btn ${op==='remove'?'':'go'}" data-op="${op}">${icon(symbol)}${caption}</button>`:'';
   app.innerHTML=`<div class="pass sheet">
     <section class="member">
       <div class="scenery"><img src="/arcade/club.webp" fetchpriority="high" alt=""></div>
       <div class="identity">
         <div class="frame">${portrait(u)}
-          <svg viewBox="0 0 64 64" fill="var(--sun)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-            <path d="m41 5 4 18 17 8-17 8-4 19-7-17-18-9 18-9Z"/>
-            <path fill="var(--mint)" d="m14 33 4 10 11 5-10 3-5 11-3-10-10-5 10-4Z"/>
-            <path fill="#fff" d="m23 5 2 7 7 3-7 2-2 7-2-7-7-2 7-3Z"/>
-          </svg>
+          <img class="pin" src="/arcade/glyph-star.webp" alt="">
         </div>
         <div class="bio">
-          <span class="kicker">${icon('ticket')}Joined ${esc(date(u.joined,{month:'short',year:'numeric'}))}</span>
+          <span class="kicker">${icon('users')}Joined ${esc(date(u.joined,{month:'short',year:'numeric'}))}</span>
           <h1>${esc(u.name)}</h1>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}
+          ${self?`<button id="profile-wallet" class="btn small" aria-haspopup="dialog" title="Open packs">${icon('ticket')}Tickets <span data-sa-tickets>${num(SA.tickets())}</span><span class="sr-only"> · Open packs</span></button>`:''}
         </div>
         <div class="actions">${primary}${u.username?`<button id="copy-profile" class="btn">${icon('copy')}Copy link</button><input class="field" id="manual-link" aria-label="Profile link" readonly hidden>`:''}</div>
       </div>
@@ -465,6 +470,8 @@ function render(d) {
   };
   if(self){
     $('#edit').onclick=editBox;
+    $('#studio').onclick=()=>openStudio();
+    $('#profile-wallet').onclick=()=>openStudio('packs');
     friends();
   }
   const more=$('#more-results');
@@ -597,6 +604,18 @@ async function thumbnail(file) {
     return data.startsWith('data:image/webp')?data:canvas.toDataURL('image/jpeg',.82);
   }finally{URL.revokeObjectURL(url)}
 }
+async function openStudio(tab) {
+  try {
+    const saved=await SA.openStudio(tab);
+    if(saved)toast('Avatar saved.');
+  } catch {
+    toast('Couldn’t open Avatar studio. Please try again.');
+  }
+}
+function studioNote(u) {
+  return u.avatar ? 'Your uploaded picture takes priority. Remove it to show your avatar here.' :
+    'Choose your character and dress them up for game night.';
+}
 function editBox(){
   const box=$('#editbox'), cfg=SA.config(), me=SA.user();
   const confirmation=me.username||'delete';
@@ -611,20 +630,21 @@ function editBox(){
       </form>
       <p class="error" id="name-error" role="alert"></p>
     </div>
+    <div class="pane" id="outfit">
+      <div class="pic-tools">${portrait({...me,avatar:null})}
+        <div><button class="btn go" id="edit-studio" aria-haspopup="dialog">${icon('hat')}Avatar studio</button>
+          <p class="quiet">${studioNote(me)}</p>
+        </div>
+      </div>
+      <p class="error" id="outfit-error" role="alert"></p>
+    </div>
     <div class="pane" id="preferences"><h3>Profile picture</h3>
       ${cfg.pictures?`<p class="quiet">Pictures are cropped to a square and checked before they appear.</p>
-        <div class="pic-tools">${portrait(me)}<div class="controls">
+        <div class="pic-tools"><div id="photo-preview" ${me.avatar?'':'hidden'}>${me.avatar?portrait(me):''}</div><div class="controls">
           <button class="btn" id="upload">Upload picture</button><input type="file" id="pf" accept="image/*" hidden>
           <button class="text-link" id="rm" ${me.avatar?'':'hidden'}>Remove picture</button>
         </div></div>`:'<p class="quiet">Picture uploads are turned off.</p>'}
       <p class="error" id="pe" role="status"></p>
-    </div>
-    <div class="pane">
-      <h3>Avatar emoji</h3>
-      <p class="quiet">Used in games and when you don’t have a picture. Select it again to clear it.</p>
-      <div class="emojis" role="group" aria-label="Avatar emoji">${(cfg.emojis||[]).map(e=>
-        `<button data-e="${esc(e)}" aria-pressed="${e===me.emoji}">${esc(e)}</button>`).join('')}</div>
-      <p class="error" id="emoji-error" role="alert"></p>
     </div>
     <details class="pane"><summary>Delete my account</summary>
       <p class="quiet">This permanently deletes your account, photo, friends, game stats, achievements and scores. You can’t undo this.</p>
@@ -651,18 +671,19 @@ function editBox(){
     toast('Display name saved.');
   };
   function lockAvatar(lock){
-    $$('#editbox :is(#upload, #rm, [data-e])').forEach(el=>el.disabled=lock);
+    $$('#editbox :is(#upload, #rm, #edit-studio)').forEach(el=>el.disabled=lock);
   }
-  $$('.emojis button').forEach(b=>b.onclick=async()=>{
-    const pick=b.getAttribute('aria-pressed')==='true'?null:b.dataset.e;
-    lockAvatar(true);
-    const r=await api('/api/auth/emoji',{emoji:pick});
+  $('#edit-studio').onclick=async()=>{
+    const top=box.scrollTop;
+    $('#outfit-error').textContent='';
+    box.close();
+    try { await SA.openStudio(); }
+    catch { if(box.isConnected)$('#outfit-error').textContent='Couldn’t open Avatar studio. Please try again.'; }
     if(!box.isConnected)return;
-    lockAvatar(false);
-    $('#emoji-error').textContent=r.error||'';
-    if(r.error)return;
-    SA.update(r.user);
-  });
+    box.showModal();
+    box.scrollTop=top;
+    $('#edit-studio').focus({preventScroll:true});
+  };
   const file=$('#pf');
   if(file){
     async function picture(remove){
@@ -706,8 +727,15 @@ SA.onChange(u=>{
   if(!u||!$('#edit'))return;
   $('.bio h1').textContent=u.name;
   document.title=u.name+' · Squad Arcade';
-  $$('.frame .portrait,#preferences .portrait').forEach(p=>p.outerHTML=portrait(u));
-  $$('.emojis button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.e===u.emoji)));
+  $('.frame .portrait').outerHTML=portrait(u);
+  if($('#outfit')){
+    $('#outfit .portrait').outerHTML=portrait({...u,avatar:null});
+    $('#outfit .quiet').textContent=studioNote(u);
+  }
+  if($('#photo-preview')){
+    $('#photo-preview').innerHTML=u.avatar?portrait(u):'';
+    $('#photo-preview').hidden=!u.avatar;
+  }
   if($('#rm'))$('#rm').hidden=!u.avatar;
 });
 load();

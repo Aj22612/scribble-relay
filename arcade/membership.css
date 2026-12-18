@@ -1,0 +1,362 @@
+/* Reuse the painted edges at any button width. Text and focus stay native. */
+:where(#sa-account :is(#sa-open,#sa-wallet,#sa-me),
+    .member-page #app .btn:not(#close-edit,.danger),
+    .sa-dialog .sa-card .sa-btn:is(.sa-go,.sa-g,#sa-lo)) {
+  --skin:url(ink-paper.webp);
+  position:relative;
+  isolation:isolate;
+}
+#sa-account .sa-btn,
+.member-page #app .btn:not(.danger,#close-edit),
+.sa-dialog .sa-card .sa-btn:is(.sa-go,.sa-g,#sa-lo) {
+  padding-block:10px 15px;
+  gap:7px;
+  font-weight:900;
+  transition:transform .15s ease,filter .15s ease;
+}
+:is(#sa-account :is(#sa-open,#sa-wallet,#sa-me),
+    .member-page #app .btn:not(#close-edit,.danger),
+    .sa-dialog .sa-card .sa-btn:is(.sa-go,.sa-g,#sa-lo)) {
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+:is(#sa-account :is(#sa-open,#sa-wallet,#sa-me),
+    .member-page #app .btn:not(#close-edit,.danger),
+    .sa-dialog .sa-card .sa-btn:is(.sa-go,.sa-g,#sa-lo))::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border:0 solid transparent;
+  border-image-source:var(--skin);
+  border-image-slice:58 166 66 fill;
+  border-image-width:12px min(32px,25%) 14px;
+  border-image-repeat:stretch;
+}
+#sa-account #sa-open, .member-page #app .btn.go, .sa-dialog .sa-card .sa-btn.sa-go { --skin:url(ink-sun.webp) }
+@media(hover:hover) {
+  :is(#sa-account :is(#sa-open,#sa-wallet,#sa-me),.member-page #app .btn:not(#close-edit,.danger),.sa-dialog .sa-card .sa-btn.sa-go):hover {
+    transform:translateY(-2px); filter:brightness(1.06);
+  }
+}
+:is(#sa-account :is(#sa-open,#sa-wallet,#sa-me),.member-page #app .btn:not(#close-edit,.danger),.sa-dialog .sa-card .sa-btn.sa-go):active {
+  transform:translateY(2px);
+}
+.member-page #app .field, .sa-dialog .sa-card input.sa-in {
+  background:transparent url(sketch-input.webp) center 54% / 100% 141% no-repeat;
+  padding-inline:16px;
+  border:0;
+}
+
+/* Masthead and account menu. Keep the game's controls outside these selectors. */
+#masthead #site-nav :is(a,button)>.ico,
+#sa-account #sa-open>.ico,
+#sa-account .sa-menu :is(a,#sa-rn)>.ico { display:none }
+#masthead #site-nav a[href$="#games"] { --symbol:url(glyph-game.webp) }
+#masthead #site-nav [data-action=how] { --symbol:url(glyph-book.webp) }
+#masthead #site-nav [data-action=suggest] { --symbol:url(glyph-message.webp) }
+#sa-account #sa-open { --symbol:url(glyph-ticket.webp); padding:9px 17px 14px }
+#sa-account .sa-menu a[href="/profile"] { --symbol:url(glyph-book.webp) }
+#sa-account .sa-menu a[href="/profile#friends"] { --symbol:url(glyph-users.webp) }
+#sa-account .sa-menu a[href="/admin"] { --symbol:url(glyph-crown.webp) }
+#sa-account .sa-menu #sa-wardrobe { --symbol:url(glyph-hat.webp) }
+#sa-account .sa-menu #sa-rn { --symbol:url(glyph-pencil.webp) }
+#masthead #site-nav :is(a,button)::before,
+#sa-account #sa-open::before,
+#sa-account .sa-menu :is(a,#sa-wardrobe,#sa-rn)::before {
+  content:""; flex:none; display:inline-block;
+  width:1.55em; height:1.55em; background:var(--symbol) center / contain no-repeat;
+}
+#masthead #site-nav a[aria-current]::after {
+  background:url(sketch-mark.webp) center / 100% 100% no-repeat;
+  clip-path:none; height:8px; bottom:-3px;
+}
+#sa-account #sa-me {
+  --skin:url(ink-navy.webp);
+  color:var(--paper);
+  gap:8px;
+  padding:5px 13px 10px 10px;
+}
+#sa-account #sa-me[aria-expanded=true] { color:var(--sun) }
+#sa-account #sa-me .sa-av {
+  width:34px; height:34px; border-radius:9px;
+  overflow:hidden; object-fit:cover;
+}
+#sa-account #sa-wallet {
+  --skin:url(ink-sun.webp);
+  padding:9px 14px 14px;
+  margin-right:9px;
+  font-variant-numeric:tabular-nums;
+  gap:5px;
+}
+#sa-account #sa-wallet img { width:26px; height:22px; object-fit:contain; transform:rotate(-12deg) }
+#sa-account .sa-menu { background-image:url(grain.svg) }
+#sa-account .sa-studio-error {
+  position:absolute;
+  right:0; top:calc(100% + 8px);
+  width:min(255px,75vw); padding:12px;
+  border:var(--line); border-radius:10px;
+  background:var(--paper); color:var(--ink); box-shadow:var(--shadow);
+}
+#sa-account .sa-menu #sa-wardrobe { background-color:#ffdf8559 }
+#sa-account .sa-menu #sa-wardrobe:is(:focus-visible,:hover) { background-color:#ffe59a }
+#sa-account .sa-menu #sa-out>.ico { width:1.55em }
+#masthead .mast-inner { gap:clamp(18px,2.1vw,32px) }
+#masthead #site-nav { gap:clamp(16px,1.8vw,28px) }
+@media(min-width:901px) and (max-width:1110px) {
+  #masthead .mast-inner,#masthead #site-nav { gap:14px }
+  #masthead .site-brand>span { font-size:1.64rem }
+  #masthead .site-brand>img { width:46px }
+  #masthead #site-nav :is(a,button) { gap:5px; font-size:15px }
+  #masthead #sa-me>span:not(.sa-av) { display:none }
+}
+@media(max-width:900px) {
+  #masthead #site-nav { gap:6px }
+  #masthead .mast-inner { gap:12px }
+}
+@media(max-width:720px) {
+  #sa-account #sa-me { gap:3px; padding-inline:7px }
+  #sa-account #sa-open { gap:4px; padding-inline:12px }
+  #sa-account #sa-open::before { width:22px }
+}
+@media(max-width:640px) {
+  #masthead .mast-inner { gap:6px }
+  #sa-account #sa-wallet { padding-inline:10px; margin-right:5px; gap:4px; font-size:14px }
+  #sa-account #sa-wallet img { width:22px }
+}
+@media(max-width:455px) {
+  #masthead:has(#sa-wallet) .site-brand>span { white-space:normal; width:min-content; font-size:1.14rem }
+  #masthead:has(#sa-wallet) .site-brand>img { width:38px }
+  #sa-account #sa-me>.ico { display:none }
+}
+@media(max-width:360px) {
+  #masthead .site-brand>img { display:none }
+  #masthead .site-brand>span { white-space:normal; width:min-content }
+}
+
+/* Player card. Keep the club illustration visible and the portrait free of controls. */
+.member-page #app .member-icon { width:1.45em; height:1.45em; object-fit:contain }
+.member-page #app .sheet { background-image:url(grain.svg) }
+.member-page #app .member { background-image:url(grain.svg) }
+.member-page .identity .frame {
+  grid-row:1;
+  justify-self:center;
+}
+.member-page .identity .frame::before {
+  content:"";
+  position:absolute;
+  width:72%; height:24%;
+  background:url(sketch-tape.webp) center / contain no-repeat;
+  top:-10%; left:12%;
+  transform:rotate(-3deg);
+  z-index:1;
+}
+.member-page .identity .frame .pin { z-index:1; width:36%; transform:rotate(15deg) }
+.member-page .portrait { background:#ffe06a url(grain.svg) }
+.member-page .portrait>.ac-face, .sa-av>.ac-face { min-width:0; align-self:center }
+.member-page #app .identity .actions {
+  grid-column:1/-1;
+  display:flex;
+  gap:8px;
+}
+.member-page #app .identity .actions .btn {
+  white-space:nowrap;
+  flex:auto;
+  padding-inline:13px;
+  min-height:48px;
+}
+.member-page #app .identity .actions #studio,
+.member-page #app #edit-studio { font-size:17px; padding-inline:17px }
+.member-page #app #edit { --skin:url(ink-mint.webp) }
+.member-page #app #profile-wallet.btn.small {
+  margin-top:8px;
+  padding:7px 14px 10px;
+  gap:4px;
+  --skin:url(ink-navy.webp);
+  color:#fff;
+  font-size:14px;
+}
+.member-page #profile-wallet .ico { transform:rotate(-10deg) }
+.member-page #app .pass-nav {
+  background:#0d2152 url(nav-wood.webp) center/cover no-repeat;
+  padding-inline:clamp(28px,4vw,58px);
+}
+.member-page .pass-nav a { position:relative; border-bottom-color:transparent; padding-block:18px 14px }
+.member-page .pass-nav a[aria-current]::after,
+.member-page .filters button[aria-pressed=true]::after {
+  content:""; position:absolute; inset:auto 0 1px;
+  background:url(sketch-mark.webp) center / 100% 100% no-repeat;
+  height:7px;
+}
+.member-page .filters button[aria-pressed=true] { position:relative; border-color:transparent }
+.member-page .filters button[aria-pressed=true]::after { bottom:-4px }
+.member-page #editbox #outfit .pic-tools { margin:0 }
+.member-page #editbox #outfit .portrait { flex:none; border-radius:13px; transform:rotate(-4deg) }
+.member-page #editbox #outfit { background:#fff3d2 url(grain.svg) }
+.member-page #editbox .dialog-head { background-image:url(grain.svg) }
+.member-page #app #edit-title { display:flex; align-items:center; gap:10px }
+.member-page #app #edit-title::before {
+  content:""; width:1em; height:1em; background:url(glyph-pencil.webp) center / contain no-repeat;
+}
+@media(min-width:671px) and (max-width:1010px), (max-width:515px) {
+  .member-page #app .identity .actions #studio { flex-basis:100% }
+}
+@media(max-width:670px) {
+  .member-page #app .identity .actions .btn { padding-inline:10px; font-size:15px }
+  .member-page #app .identity .actions #studio { font-size:16px }
+  .member-page .pass-nav a { padding-block:14px 11px }
+  .member-page #app .pass-nav { padding-inline:18px; gap:14px; border-image-width:0 17px }
+}
+@media(max-width:390px) {
+  .member-page #app .identity .actions .btn { padding-inline:6px; gap:4px; font-size:14px }
+  .member-page #app .pass-nav { gap:6px; padding-inline:12px; border-image-width:0 12px }
+  .member-page #app #edit-studio { font-size:15px; padding-inline:12px }
+}
+
+/* The illustrated logo on each tab is backed by the existing accessible link. */
+.cover .flyout .start[href="/scribble-relay"]{--start-plate:url(scribble-play.webp)}
+.cover .flyout .start[href="/joke-jam"]{--start-plate:url(jokejam-play.webp)}
+.cover .flyout .start[href="/scam-hammer"]{--start-plate:url(scamhammer-play.webp)}
+.cover .flyout .start[href="/far-out"]{--start-plate:url(farout-play.webp)}
+.cover .flyout .btn.start[href]:is(:link,:visited){
+  display:block;position:relative;min-height:44px;padding:0;border:none;border-radius:0;
+  background:transparent var(--start-plate) center / 100% 100% no-repeat;
+  color:transparent;text-shadow:none;box-shadow:none;transition:filter .16s,transform .14s
+}
+.cover .flyout .start .ico{display:none}
+.cover .flyout .btn.start[href]:hover{filter:brightness(1.18) saturate(1.08);transform:translateY(-2px)}
+.cover .flyout .btn.start[href]:active{transform:translateY(1px);filter:brightness(.95)}
+.cover .flyout .btn.details{border:none;box-shadow:none;background:transparent url(ink-paper.webp) center/100% 100% no-repeat;box-shadow:none}
+@media(forced-colors:active){
+ .cover .flyout .btn.start[href]:is(:link,:visited){color:ButtonText;background:ButtonFace;border:1px solid ButtonText}
+}
+
+/* Varnished wood runs continuously behind the original navigation. */
+#masthead,.party-head{
+  background:#0b2154 url(nav-wood.webp) center / cover no-repeat;
+  box-shadow:inset 0 -2px #041338,inset 0 -3px #7899e33d,inset 0 1px #7eb5ff20;
+}
+#masthead .site-brand,.party-head .party-brand{filter:drop-shadow(0 2px 0 #02102980)}
+#masthead #site-nav{font-weight:800}
+@media(max-width:930px){#masthead nav[data-open]{background:#071a4b url(shelf-wood.webp) center / cover}}
+#masthead #sa-account #sa-wallet,.party-head #game-tickets{
+  box-sizing:border-box;align-items:center;justify-content:center;min-width:85px;min-height:43px;
+  padding:9px 16px 13px;gap:6px;font-weight:900;font-size:14px;line-height:1;
+  font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0
+}
+#masthead #sa-account #sa-wallet img,body[data-party] .party-head #game-tickets .ico{
+  width:20px;height:16px;display:block;object-fit:contain;transform:rotate(-8deg);flex:none;
+}
+#masthead #sa-account #sa-me{padding:6px 14px 10px 11px;gap:7px;font-size:14px}
+#masthead #sa-account #sa-me .sa-av{width:29px;height:29px}
+.member-page #app #profile-wallet.btn.small{padding:10px 18px 14px;min-height:43px;gap:6px;line-height:1}
+.member-page #app #profile-wallet.btn.small .ico{width:20px;height:17px}
+@media(max-width:600px){
+  #masthead #sa-account #sa-wallet,.party-head #game-tickets{
+    min-width:66px;min-height:40px;padding:8px 12px 12px;gap:4px;font-size:13px;margin-right:4px
+  }
+  #masthead #sa-account #sa-me{padding-inline:8px}
+  #masthead #sa-account #sa-wallet img,body[data-party] .party-head #game-tickets .ico{width:17px;height:14px}
+}
+@media(max-width:379px){
+  #masthead #sa-account #sa-wallet,.party-head #game-tickets{margin-right:0;font-size:12px;padding-inline:10px}
+}
+
+
+/* The same lobby, game shelf and score sheets share one set of printed details. */
+#site-foot{background:#0b204b url(shelf-wood.webp) center/cover no-repeat;border-top:3px solid #091734}
+#site-content .marquee{border-bottom:0}
+#site-content .marquee:after{content:"";position:absolute;inset:auto 0 0;height:9px;background:#0a1b43 url(nav-wood.webp) center / cover;box-shadow:0 -1px #091d3c,inset 0 1px #6d89c89c}
+#qform #qcode{background:transparent url(sketch-input.webp) center 54% /100% 142% no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 2px 0 #68381365)}
+#qform #qcode::placeholder{color:#585771}
+#qform .btn,#frlist article .btn.go,dialog.arc-modal .actions .btn{
+  background:none;color:#fff9e3;text-shadow:0 1.5px 0 #72151b;letter-spacing:.018em;
+  border:none;border-image:url(ink-red.webp) 58 166 66 fill /14px 24px 17px/0 stretch;
+  box-shadow:none;padding:7px 15px 12px;transform:none;transition:filter .15s ease
+}
+#qform .btn:is(:hover,:focus-visible),#frlist article .btn.go:hover,dialog.arc-modal .actions .btn:hover{filter:brightness(1.09)}
+#qform .btn:enabled:active,#frlist .btn.go:active{transform:translateY(2px)}
+#games .shelf .filters{
+  border:0;background:none;padding:0;gap:5px
+}
+#games .shelf .filters button{
+  background:none;color:#1b2544;padding:9px 17px 13px;min-height:44px;
+  border-image:url(ink-paper.webp) 58 166 66 fill /12px 20px 14px/0 stretch
+}
+#games .shelf .filters button[aria-pressed=true]{border-image-source:url(ink-navy.webp);color:#fff7dd}
+#games .shelf .filters button:hover{filter:brightness(1.06)}
+#games .shelf .filters button::before,.game-meta span:first-child:before{
+  content:"";display:inline-block;background:var(--emblem,url(glyph-users.webp)) center /contain no-repeat;
+  width:1.24em;height:1.24em;flex:none
+}
+#games .shelf .filters button[data-f=all]{--emblem:url(glyph-game.webp)}
+#games .shelf .filters button[data-f=solo],.cover[data-mode=solo] .game-meta span:first-child{--emblem:url(glyph-hat.webp)}
+#games .shelf .filters .ico,.game-meta .ico{display:none}
+#games .lineup .cover,#frlist article,dialog.arc-modal,
+.member-page #app :is(#records,.sheet.block,.sheet.chart,.sheet.add-friend,.sheet.badge:not(.locked)){
+  border:0;box-shadow:none;background:none;
+  border-image:url(card-stock.webp) 99 fill /18px/0 stretch;
+  filter:drop-shadow(0 2px 0 #66350536)
+}
+#games .cover .pic{margin:7px 7px 0;border:2px solid var(--ink);border-radius:8px;box-shadow:none}
+#games .cover .label{padding:12px 17px 18px}
+#games .cover .flyout{padding-top:14px}
+#games .cover .game-meta{margin-top:6px;color:#39435b}
+#games .cover h3,#coming .cover .next-title{transform:skew(-5deg);letter-spacing:.003em}
+#games .cover .details{display:flex;align-items:center;justify-content:center;padding:0 0 4px}
+#games .cover .details:hover{box-shadow:none;filter:brightness(1.05)}
+#games .cover .details .ico{width:19px;height:19px}
+#games .cover .details:active{box-shadow:none}
+#games .lineup .cover:is(:hover,:focus-within){filter:drop-shadow(1px 4px 1px #643d1852)}
+#games .next:after{height:2px;background:none;border-bottom:2px dashed #836942;opacity:.38}
+#games .shelf h2,#frnow h2,.member-page .section-title h2{position:relative;isolation:isolate;width:fit-content}
+#games .shelf h2:after,#frnow h2:after,.member-page .section-title h2:after{content:"";position:absolute;z-index:-1;inset:auto -3px -2px -4px;height:32%;background:url(sketch-mark.webp) center / 100% 100% no-repeat}
+#games .shelf h2:after{right:17%}
+#frlist article{padding:14px 19px}
+#frlist article .btn.go,dialog.arc-modal .actions .btn{border-image-source:url(ink-navy.webp);text-shadow:none;font-weight:900}
+dialog.arc-modal{padding:7px}
+dialog.arc-modal .ill{border-radius:10px 10px 0 0}
+dialog.arc-modal .instructions li:before{border:none;background:url(ink-sun.webp) center / 100% 100% no-repeat;padding-bottom:3px}
+dialog.arc-modal .close-art{border:0;background:url(ink-paper.webp) center / 100% 100% no-repeat;padding-bottom:3px;box-shadow:none}
+.member-page #app .sheet.block{padding-block:7px}
+.member-page #app .sheet.block>ul{padding-inline:2px}
+.member-page #app .pass{box-shadow:0 3px 0 #111c3c;border-color:#101e38}
+.member-page #app .record+.record{border-color:#97734d61}
+.member-page .record .game-name img,.member-page .history li>img{box-shadow:0 2px 0 #35201c30;border-radius:7px}
+.member-page .record .game-name{font-weight:900}
+.member-page .record .primary-score b{transform:rotate(-2deg);color:#132c58;letter-spacing:-.02em}
+.member-page .record dl{border-top:1px dashed #86693f88}
+.member-page .record dt,.member-page .history time{color:#465274}
+.member-page .record dl div{min-height:21px}
+.member-page #app .record{padding-block:22px}
+.member-page #app #profile-wallet.btn.small .member-icon{width:19px;height:16px;transform:rotate(-7deg)}
+@media(max-width:1100px){
+  #games .cover .label{padding-inline:14px}
+  #games .shelf .filters button{font-size:14px;padding-inline:12px}
+}
+@media(max-width:760px){
+  #games .shelf .filters button{font-size:13px;padding-inline:10px;gap:4px}
+  #games .shelf .filters button:before{display:none}
+}
+@media(max-width:590px){
+  #games .shelf .filters button:before{display:block}
+  #games .shelf .filters button{padding-inline:5px;font-size:clamp(13px,3.5vw,15px);border-image-width:11px 14px 13px}
+  #games .cover .label{padding-inline:18px}
+  #games #coming .cover .pic{margin:7px 0 8px 7px;height:auto;min-height:74px}
+  #games #coming .cover .label{padding:12px 12px 14px}
+}
+@media(max-width:345px){#games .shelf .filters button:before{display:none}}
+
+
+@media(max-width:600px){
+  #frlist article{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;width:100%;padding:14px}
+  #frlist article .faces .sa-av{width:27px!important;height:27px!important}
+  #frlist article small{font-size:12px;line-height:1.28;margin-top:3px}
+  #frlist article .btn.go{padding:8px 12px 12px;font-size:14px;min-height:40px;border-image-width:10px 13px 12px}
+}
+@media(forced-colors:active){
+  #sa-account #sa-wallet,#games .shelf .filters button,#qform .btn,#qform #qcode,.party-head #game-tickets{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+}
+

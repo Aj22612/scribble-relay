@@ -60,10 +60,12 @@ function uniqueName(g, want, exceptId) {
   while (taken.has(name.toLowerCase())) name = base.slice(0, 15) + ' ' + n++;
   return name;
 }
+// server.js checks owned pieces before passing a custom portrait to this game.
+const isOutfit = require('./arcade/catalog').valid;
 function addPlayer(g, name, emoji, watch) {
   const id = tok().slice(0, 10), t = tok();
   const used = new Set(Object.values(g.players).map(p => p.emoji));
-  const em = EMOJI.includes(emoji) && !used.has(emoji) ? emoji : (EMOJI.find(e => !used.has(e)) || pick(EMOJI));
+  const em = isOutfit(emoji) || (EMOJI.includes(emoji) && !used.has(emoji)) ? emoji : (EMOJI.find(e => !used.has(e)) || pick(EMOJI));
   const p = { id, token: t, name: uniqueName(g, name), emoji: em, score: 0, consent: false, joined: now(), seen: now(), left: false,
     watcher: !!watch, featured: 0, lastFeatured: -9 };
   g.players[id] = p;
@@ -365,9 +367,13 @@ function toAwards(g) {
   g.match.awards = { winners: ids.filter(id => g.players[id].score === top && top > 0), comeback: climb > 0 ? { id: comeback, climb } : null,
     best: best ? { prompt: setupText(g, best), twist: best.card.twist, text: best.answers[best.result.winner[0]], author: best.result.winner[0] } : null };
   setPhase(g, 'awards', null);
-  if (resultHook && !g.match.endNote) {
-    const rank = rankMap(g), w = g.match.awards.winners;
-    resultHook(ids.filter(id => g.players[id].uid).map(id => ({ uid: g.players[id].uid, place: rank[id], players: ids.length, score: g.players[id].score, won: w.includes(id) }))).catch(() => {});
+  if (resultHook && !g.match.endNote && !g.match.resultsStarted) {
+    const match = g.match, rank = rankMap(g), w = match.awards.winners;
+    match.resultsStarted = true;
+    const rows = ids.map(id => ({ seat: id, uid: g.players[id].uid, place: rank[id], players: ids.length, score: g.players[id].score, won: w.includes(id) }));
+    resultHook(rows, payouts => {
+      if (g.match === match) { match.payouts = payouts; bump(g); }
+    }).catch(() => {});
   }
 }
 function endShow(g, why) { g.match.endNote = why; toAwards(g); }
@@ -475,7 +481,7 @@ function act(m) {
       if ('consent' in m) me.consent = !!m.consent;
       if (ph === 'lobby' || ph === 'awards') {
         if (m.name) me.name = uniqueName(g, m.name, me.id);
-        if (EMOJI.includes(m.emoji) && !Object.values(g.players).some(p => p.id !== me.id && p.emoji === m.emoji)) me.emoji = m.emoji;
+        if (isOutfit(m.emoji) || (EMOJI.includes(m.emoji) && !Object.values(g.players).some(p => p.id !== me.id && p.emoji === m.emoji))) me.emoji = m.emoji;
       }
       bump(g); return {};
     }
@@ -642,6 +648,7 @@ function view(g, me) {
     }
   }
   if (ph === 'awards' && M.awards) {
+    if (isSeat && M.payouts?.[me.id]) out.payout = M.payouts[me.id];
     const A = M.awards;
     out.awards = { winners: A.winners.map(id => ({ name: nm(g, id), emoji: g.players[id].emoji, score: g.players[id].score })),
       best: A.best ? { ...A.best, author: nm(g, A.best.author) } : null,

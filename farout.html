@@ -466,7 +466,9 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/dispenser.css">
+<link rel="prefetch" href="/arcade/farout-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/farout-react-1.webp" as="image"><link rel="prefetch" href="/arcade/farout-react-2.webp" as="image"><link rel="prefetch" href="/arcade/farout-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-farout.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image"><link rel="prefetch" href="/arcade/farout.webp" as="image"><style>@font-face{font-family:"Barlow Condensed";src:url(/arcade/BarlowCondensed_700Bold.woff2);font-weight:700 900;font-display:swap}#summary #ticket-cabinet:not(:empty){margin:13px 0}</style></head>
 <body class="home-mode">
 <header class="site">
   <a class="back" href="/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2H5v2H3v2H1v4h2v2h2v2h2v-2H5v-2H4V9h11V7H4V6h1V4h2Z"/></svg>Squad Arcade</a>
@@ -529,7 +531,7 @@ figcaption strong{font:clamp(14px,2vw,21px)/1.45 var(--pixel);text-transform:upp
   <div class="row"><button id="quit" class="key">Quit flight</button><button id="resume" class="key primary" autofocus>Resume</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
-<script src="/account.js"></script>
+<script src="/arcade/catalog.js"></script><script src="/arcade/wardrobe.js"></script><script src="/arcade/dispenser.js"></script><script src="/account.js"></script>
 <script type="module">
 import {flight as startFlight, names} from '/far-out-deck/Engine/pulse.mjs';
 import {pioneer} from '/far-out-deck/Engine/atmosphere.mjs';
@@ -752,7 +754,7 @@ function credits(){
 }
 function rankings(me,best,played){
   const friends=!!status.friendsDaily;
-  const av=r=>r.avatar?`<img class="bav" src="${esc(r.avatar)}" alt="">`:`<span class="bav">${esc(r.emoji||(r.name||'?')[0].toUpperCase())}</span>`;
+  const av=r=>r.avatar?`<img class="bav" src="${esc(r.avatar)}" alt="">`:`<span class="bav">${window.Wardrobe && Wardrobe.valid(r.emoji)?Wardrobe.html(r.emoji):esc(r.emoji||(r.name||'?')[0].toUpperCase())}</span>`;
   const who=r=>r.username?`<a href="/u/${encodeURIComponent(r.username)}">${esc(r.name)}</a>`:esc(r.name);
   const board=(rows,key)=>rows?.length?`<ol>${rows.map((r,i)=>`<li class="${r.me?'me':''}"><small>${pad(i+1)}</small>${av(r)}<span>${who(r)}</span><b>${num(r[key])}</b></li>`).join('')}</ol>`:'<p class="empty">No flights yet.</p>';
   popup('scores','cup',status.accounts?'Leaderboards':'Your scores',`
@@ -960,10 +962,11 @@ function finish(s){
     <div class="total">${num(s.score*1000)} KM</div>
     <p class="sub">${s.score} points · ${s.results.filter(r=>r.tier>=0).length} of ${s.results.length} answered</p>
     
-    <table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span style="color:#8aa0b8">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span style="color:${TCOL[r.tier]}">${TIERS[r.tier].toUpperCase()}</span> +${r.pts}`:'<span style="color:#fa7386">+0</span>'}</td></tr>`).join('')}</tbody></table>
+    <div id="ticket-cabinet"></div><table><tbody>${s.results.map(r=>`<tr><td>${esc(r.prompt)}</td><td>${r.answer?esc(r.answer):`<span style="color:#8aa0b8">${esc(r.typed||'—')}</span>`}</td><td>${r.tier>=0?`<span style="color:${TCOL[r.tier]}">${TIERS[r.tier].toUpperCase()}</span> +${r.pts}`:'<span style="color:#fa7386">+0</span>'}</td></tr>`).join('')}</tbody></table>
     ${saveNote?`<p class="note">${saveNote}</p>`:''}
     ${(s.unlocked||[]).length?`<div class="unl">${s.unlocked.map(a=>`<div><span>${esc(a.icon)}</span><b>Unlocked ${esc(a.name)}</b><small>${esc(a.desc)}</small></div>`).join('')}</div>`:''}
     <div class="row"><button id="cp" class="key">Copy score</button><button class="key primary" id="again">${s.mode==='daily'?'Play unlimited':'Fly again'}</button><button id="hm" class="key">Menu</button></div>`;
+  if(s.payout&&window.Dispenser)Dispenser.show($('#ticket-cabinet'),{...s.payout,game:'farout'});
   markers();$('#count').textContent='FLIGHT COMPLETE';
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(share).then(()=>toast('Copied! Paste it to your friends.'),()=>toast(share))}catch(e){toast(share)}};
   $('#again').onclick=()=>start('unlimited');

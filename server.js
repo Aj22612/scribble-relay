@@ -34,10 +34,19 @@ const suggest = require('./suggest');
 invites.setRoomCheck((game, code) => (game === 'scribble' ? games : game === 'jokejam' ? jokejam._rooms : game === 'scamhammer' ? scamhammer._rooms : new Map()).has(code));
 jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
-jokejam.setResultHook && jokejam.setResultHook(rows => accounts.recordResults('jokejam', rows));
-scamhammer.setResultHook(rows => accounts.recordResults('scamhammer', rows));
+jokejam.setResultHook((rows, publish) => accounts.rewardSeats('jokejam', rows, publish));
+scamhammer.setResultHook((rows, publish) => accounts.rewardSeats('scamhammer', rows, publish));
 // The logged-in account (if any) behind a game request. Clients can't set this themselves.
 const uidOf = req => { const u = accounts.enabled && accounts.userFromReq(req); return u ? u.id : null; };
+async function gameAction(req, limit) {
+  const m = await readBody(req, limit);
+  if (!m || typeof m !== 'object' || typeof m.t !== 'string') throw new Error('Invalid game request.');
+  m._uid = uidOf(req);
+  if (['create', 'join', 'profile'].includes(m.t) && 'emoji' in m) {
+    m.emoji = await accounts.roomAvatar(m._uid, m.emoji);
+  }
+  return m;
+}
 scamhammer.setTakenCheck(c => games.has(c) || jokejam.has(c));
 const PWA = {};
 for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+json', 'no-cache'], ['sw.js', 'text/javascript', 'no-cache'], ['offline.html', 'text/html; charset=utf-8', 'no-cache'],
@@ -167,33 +176,45 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 function newCode() { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (games.has(c) || jokejam.has(c) || scamhammer.has(c)); return c; }
 function makeGame(host, time, anon) {
   const g = { code: newCode(), host, phase: 'lobby', time: TIMES.includes(time) ? time : 'normal', drawT: 90, guessT: 45, noTimer: false, anon: !!anon, unmask: false,
-    order: [], names: {}, players: {}, entries: {}, log: [], reveal: { c: 0, step: 1 }, next: null, v: 1, touched: Date.now() };
+    order: [], names: {}, players: {}, looks: {}, uids: {}, entries: {}, log: [], reveal: { c: 0, step: 1 }, next: null, v: 1, touched: Date.now() };
   games.set(g.code, g); return g;
 }
 const bump = g => { g.v++; g.touched = Date.now(); };
 const curTurn = g => { const n = g.order.length; let T = 0; while (T < n && g.order.every((_, c) => g.entries[c + '_' + T])) T++; return T; };
 function addEntry(g, key, e) { g.entries[key] = e; g.log.push({ key, e }); bump(g); }
 const pub = g => ({ code: g.code, host: g.host, phase: g.phase, time: g.time, anon: g.anon, unmask: g.unmask, order: g.order,
+  looks: g.anon && !(g.phase === 'reveal' && g.unmask) ? {} : g.looks || {},
   names: g.names, players: g.players, drawT: g.drawT, guessT: g.guessT, noTimer: g.noTimer, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
 
-// When a chain finishes, count it for every logged-in player in it (Scribble Relay has no winner).
+// A player only earns credit for turns they actually submitted. Kicked seats,
+// timer placeholders and the host's forced skips can never add turns.
 function recordScribble(g) {
   const key = g.order.join() + '|' + (g.gen || 0);
   if (g.recorded === key) return; g.recorded = key;
   const n = g.order.length;
-  accounts.recordResults('scribble', g.order.filter(p => g.uids && g.uids[p]).map(p => ({ uid: g.uids[p], players: n }))).catch(() => {});
+  const turns = new Map();
+  for (const [key, e] of Object.entries(g.entries)) {
+    if (!e || e.skip || !e.v || g.uncredited?.[key]) continue;
+    turns.set(e.by, (turns.get(e.by) || 0) + 1);
+  }
+  const participants = g.order.filter(p => g.players[p] && turns.has(p));
+  const rows = participants.map(p => ({ seat: p, uid: g.uids?.[p], players: n, detail: { turns: turns.get(p) } }));
+  accounts.rewardSeats('scribble', rows, payouts => {
+    if (g.recorded === key && g.phase === 'reveal') { g.payouts = payouts; bump(g); }
+  }).catch(() => {});
 }
 
 function act(m) {
   const id = clean(m.id, 40);
-  if (!id) return { error: 'Missing player id.' };
+  if (!id || Object.prototype.hasOwnProperty.call(Object.prototype, id)) return { error: 'Missing player id.' };
   const name = clean(m.name, 18);
   if (name && words.isBad(name)) return { error: words.MSG };
   if (m.t === 'create') {
     if (!name) return { error: 'Type your name first.' };
     const g = makeGame(id, m.time, m.anon);
     g.players[id] = { name, t: Date.now() };
-    g.uids = {}; if (m._uid) g.uids[id] = m._uid;
+    if (m._uid) g.uids[id] = m._uid;
+    if (m.emoji) g.looks[id] = m.emoji;
     return { code: g.code };
   }
   const g = games.get(clean(m.code, 4).toUpperCase());
@@ -205,14 +226,19 @@ function act(m) {
     if (!name && !g.players[id]) return { error: 'Type your name first.' };
     if (!g.players[id]) g.players[id] = { name, t: Date.now() };
     else if (g.phase === 'lobby' && name) g.players[id].name = name;
-    if (m._uid) { g.uids = g.uids || {}; g.uids[id] = m._uid; }
+    if (m._uid && g.phase === 'lobby') { g.uids = g.uids || {}; g.uids[id] = m._uid; }
+    if (m.emoji && g.phase === 'lobby') { g.looks = g.looks || {}; g.looks[id] = m.emoji; }
     bump(g); return { code: g.code };
   }
   if (!g.players[id]) return { error: 'You are not in this lobby.' };
   const host = g.host === id, n = g.order.length;
   switch (m.t) {
     case 'leave':
-      if (g.phase === 'lobby') { delete g.players[id]; if (host) g.host = Object.keys(g.players)[0] || g.host; bump(g); }
+      if (g.phase === 'lobby') {
+        delete g.players[id]; delete g.looks?.[id]; delete g.uids?.[id];
+        if (host) g.host = Object.keys(g.players)[0] || g.host;
+        bump(g);
+      }
       return {};
     case 'submit': {
       if (g.phase !== 'play') return { error: 'Not your turn.' };
@@ -223,7 +249,13 @@ function act(m) {
       const type = m.e && m.e.type === 'img' ? 'img' : 'text';
       let v = type === 'img' ? String(m.e.v || '') : clean(m.e && m.e.v, 90);
       if (type === 'img' && (v.length > 1_500_000 || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))) return { error: 'Drawing was too big.' };
-      addEntry(g, key, { by: id, name: g.names[id], type, v });
+      const entry = { by: id, name: g.names[id], type, v };
+      if (m.e?.skip || !v || v === '(no guess…)' || v === '(skipped)') entry.skip = true;
+      if (g.uids?.[id] && g.uids[id] !== m._uid) {
+        g.uncredited = g.uncredited || {};
+        g.uncredited[key] = true;
+      }
+      addEntry(g, key, entry);
       fillKicked(g);
       if (curTurn(g) >= n) { g.phase = 'reveal'; bump(g); recordScribble(g); }
       return {};
@@ -243,7 +275,7 @@ function act(m) {
     case 'kick': {
       const pid = clean(m.pid, 40);
       if (!pid || pid === id) return {};
-      if (g.phase === 'lobby') { delete g.players[pid]; bump(g); return {}; }
+      if (g.phase === 'lobby') { delete g.players[pid]; delete g.looks?.[pid]; delete g.uids?.[pid]; bump(g); return {}; }
       if (!g.order.includes(pid)) return {};
       g.kicked = g.kicked || [];
       if (!g.kicked.includes(pid)) g.kicked.push(pid);
@@ -277,7 +309,11 @@ function act(m) {
       if (g.phase !== 'reveal') return {};
       const ng = makeGame(id, g.time, g.anon);
       ng.drawT = g.drawT; ng.guessT = g.guessT; ng.noTimer = g.noTimer;
-      for (const p of g.order) if (g.players[p]) ng.players[p] = { ...g.players[p] };
+      for (const p of g.order) if (g.players[p]) {
+        ng.players[p] = { ...g.players[p] };
+        if (g.looks?.[p]) ng.looks[p] = g.looks[p];
+        if (g.uids?.[p]) ng.uids[p] = g.uids[p];
+      }
       g.next = ng.code; bump(g); return { code: ng.code };
     }
   }
@@ -324,6 +360,10 @@ function poll(q) {
   const since = Math.max(0, parseInt(q.get('e'), 10) || 0);
   const out = { e: g.log.length, entries: g.log.slice(since) };
   if ((parseInt(q.get('v'), 10) || 0) !== g.v) out.game = pub(g);
+  if (g.phase === 'reveal' && g.order.includes(id) && g.payouts?.[id]) {
+    out.payout = g.payouts[id];
+    if (out.game) out.game.payout = out.payout;
+  }
   return out;
 }
 
@@ -336,21 +376,19 @@ http.createServer((req, res) => {
   const fail = () => json(res, 400, { error: 'Bad request.' });
   if (url.pathname === '/api/poll' && req.method === 'GET') { persist.ensure('scribble', C(url.searchParams.get('code'))).then(() => json(res, 200, poll(url.searchParams))); return; }
   if (url.pathname === '/api/act' && req.method === 'POST') {
-    let body = '', size = 0;
-    req.on('data', c => { size += c.length; if (size > 2_000_000) { req.destroy(); return; } body += c; });
-    req.on('end', async () => { let m; try { m = JSON.parse(body); } catch (e) { return fail(); } m._uid = uidOf(req); await persist.ensure('scribble', C(m.code)); json(res, 200, act(m)); });
+    gameAction(req, 2_000_000).then(async m => { await persist.ensure('scribble', C(m.code)); json(res, 200, act(m)); }).catch(fail);
     return;
   }
   // Joke Jam
   if (url.pathname === '/api/jj/poll' && req.method === 'GET') { persist.ensure('jokejam', C(url.searchParams.get('code'))).then(() => json(res, 200, jokejam.poll(url.searchParams))); return; }
   if (url.pathname === '/api/jj/act' && req.method === 'POST') {
-    readBody(req, 400000).then(async m => { m._uid = uidOf(req); await persist.ensure('jokejam', C(m.code)); json(res, 200, jokejam.act(m)); }).catch(fail);
+    gameAction(req, 400000).then(async m => { await persist.ensure('jokejam', C(m.code)); json(res, 200, jokejam.act(m)); }).catch(fail);
     return;
   }
   // Scam & Hammer
   if (url.pathname === '/api/sh/poll' && req.method === 'GET') { persist.ensure('scamhammer', C(url.searchParams.get('code'))).then(() => json(res, 200, scamhammer.poll(url.searchParams))); return; }
   if (url.pathname === '/api/sh/act' && req.method === 'POST') {
-    readBody(req, 600000).then(async m => { m._uid = uidOf(req); await persist.ensure('scamhammer', C(m.code)); json(res, 200, scamhammer.act(m)); }).catch(fail);
+    gameAction(req, 600000).then(async m => { await persist.ensure('scamhammer', C(m.code)); json(res, 200, scamhammer.act(m)); }).catch(fail);
     return;
   }
   if (url.pathname === '/api/sh/art' && req.method === 'GET') {
@@ -454,6 +492,9 @@ http.createServer((req, res) => {
         case 'rename': return json(res, 200, user ? await accounts.rename(user, body) : { error: 'Not logged in.' });
         case 'username': return json(res, 200, user ? await accounts.setUsername(user, body) : { error: 'Not logged in.' });
         case 'emoji': return json(res, 200, user ? await accounts.setEmoji(user, body) : { error: 'Not logged in.' });
+        case 'wardrobe':
+          if (req.method !== 'POST') return json(res, 405, { error: 'Use POST for the wardrobe.' });
+          return json(res, 200, user ? await accounts.wardrobe(user, body) : { error: 'Not logged in.' });
         case 'avatar': return json(res, 200, user ? await accounts.uploadAvatar(user, body) : { error: 'Not logged in.' });
         case 'deleteme': return json(res, 200, user ? await accounts.deleteSelf(user, body) : { error: 'Not logged in.' });
         case 'noavatar': return json(res, 200, user ? await accounts.removeAvatar(user) : { error: 'Not logged in.' });
