@@ -417,8 +417,9 @@ http.createServer((req, res) => {
 // Stay awake: Render's free plan puts the site to sleep after 15 minutes without visitors, and waking it back up
 // sometimes fails with a 502. Pinging our own public address every 10 minutes keeps it running.
 // (One free service running all month fits inside Render's free 750 hours.)
-if (process.env.RENDER_EXTERNAL_URL && typeof fetch === 'function') {
-  const ping = () => fetch(process.env.RENDER_EXTERNAL_URL + '/healthz', { signal: AbortSignal.timeout(20000) }).catch(() => {});
+const SELF_URL = process.env.PRIMARY_HOST ? 'https://' + process.env.PRIMARY_HOST : process.env.RENDER_EXTERNAL_URL;
+if (SELF_URL && typeof fetch === 'function') {
+  const ping = () => fetch(SELF_URL + '/healthz', { signal: AbortSignal.timeout(20000) }).catch(() => {});
   setInterval(ping, 10 * 60 * 1000).unref();
   setTimeout(ping, 60 * 1000).unref();
 }
