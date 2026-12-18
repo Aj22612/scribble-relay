@@ -72,6 +72,10 @@ const FAVICON = fs.existsSync(path.join(__dirname, 'favicon.svg')) ? fs.readFile
 const STATIC = { '/art-scribble.webp': 'image/webp', '/art-farout.webp': 'image/webp', '/art-fire.webp': 'image/webp', '/art-oddone.webp': 'image/webp', '/art-dash.webp': 'image/webp', '/sr-mascot.webp': 'image/webp', '/farout-credits.tsv': 'text/plain; charset=utf-8', '/KRILLION-DATA-NOTICE.md': 'text/plain; charset=utf-8' };
 const STATIC_CACHE = {};
 STATIC['/sfx.js'] = 'text/javascript';
+// SEO: robots.txt, sitemap.xml and link-preview images (og-*.jpg)
+STATIC['/robots.txt'] = 'text/plain; charset=utf-8';
+STATIC['/sitemap.xml'] = 'application/xml; charset=utf-8';
+for (const f of ['og-hub.jpg', 'og-scribble.jpg', 'og-jokejam.jpg', 'og-scamhammer.jpg', 'og-farout.jpg']) STATIC['/' + f] = 'image/jpeg';
 // Joke Jam art and the example prompt bank
 for (const f of ['art-scamhammer.webp', 'art-jokejam.webp', 'jj-logo.webp', 'jj-berry.webp', 'jj-stage.webp']) STATIC['/' + f] = 'image/webp';
 STATIC['/jokejam-example-bank.csv'] = 'text/csv; charset=utf-8';
