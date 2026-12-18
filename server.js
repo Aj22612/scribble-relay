@@ -371,7 +371,11 @@ http.createServer((req, res) => {
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
   if (url.pathname === '/auth/google' && req.method === 'GET') {
-    if (!accounts.googleDirect()) { res.writeHead(302, { location: '/' }); res.end(); return; }
+    if (!accounts.googleDirect()) {
+      const host = process.env.PRIMARY_HOST || String(req.headers.host || '');
+      res.writeHead(302, { location: accounts.enabled ? accounts.SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent('https://' + host + '/auth/callback') : '/', 'cache-control': 'no-store' });
+      res.end(); return;
+    }
     const state = crypto.randomBytes(16).toString('hex'), back = safeBack(url.searchParams.get('next'));
     console.log('[google] start', String(req.headers['user-agent'] || '').slice(0, 80));
     const secure = !/^http:/.test(googleRedirectUri(req)) ? '; Secure' : '';

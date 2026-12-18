@@ -144,8 +144,8 @@
     const gb = ov.querySelector('#sa-google');
     if (gb) gb.onclick = () => {
       ls.set('sa-return', location.pathname + location.hash);
-      if (cfg.googleDirect) { location.href = '/auth/google?next=' + encodeURIComponent(location.pathname + location.search); return; }
-      location.href = cfg.supabaseUrl + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/auth/callback');
+      // The server picks the route (direct Google, or Supabase as a fallback), so a stale config here can't send people the wrong way.
+      location.href = '/auth/google?next=' + encodeURIComponent(location.pathname + location.search);
     };
     ov.querySelector('#sa-u').focus();
     ov.querySelector('#sa-f').onsubmit = async e => {
