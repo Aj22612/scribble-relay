@@ -13,6 +13,10 @@ const blobsKnown = new Map(); // 'game|code' -> Set(hash)
 const misses = new Map();   // 'game|code' -> time we last found nothing (avoid hammering the database)
 const loading = new Map();  // 'game|code' -> Promise
 const MAX_AGE = 6 * 3600e3;
+// Drawings don't change once made, so remember each one's hash instead of re-hashing every drawing on every save.
+// (Re-hashing a 12-player Scribble game's drawings every 2.5 s was eating most of the free server's tiny CPU.)
+const hashes = new Map();
+const hashOf = v => { let h = hashes.get(v); if (!h) { if (hashes.size > 4000) hashes.clear(); h = crypto.createHash('sha1').update(v).digest('hex'); hashes.set(v, h); } return h; };
 let stopping = false;
 
 // ---- encode/decode that keeps shared objects shared, plus Map/Set, and pulls out big images ----
@@ -30,7 +34,7 @@ function encode(root) {
   let next = 0;
   function enc(v) {
     if (typeof v === 'string' && v.length > 2000 && v.startsWith('data:')) {
-      const h = crypto.createHash('sha1').update(v).digest('hex'); blobs[h] = v; return { $blob: h };
+      const h = hashOf(v); blobs[h] = v; return { $blob: h };
     }
     if (!v || typeof v !== 'object') return v;
     if (ids.has(v)) return { $ref: ids.get(v) };
@@ -121,6 +125,8 @@ async function ensure(game, code) {
   code = String(code || '');
   if (!on || !map || !code || map.has(code)) return;
   const key = game + '|' + code;
+  // This server had the room and then closed or expired it: don't bring it back from the backup.
+  if (saved.has(key)) { forget(game, code).catch(() => {}); misses.set(key, Date.now()); return; }
   if (Date.now() - (misses.get(key) || 0) < 4000) return;
   if (loading.has(key)) return loading.get(key);
   const p = (async () => {
@@ -131,6 +137,7 @@ async function ensure(game, code) {
       const blobs = {}; for (const b of rows) blobs[b.hash] = b.data;
       if (map.has(code)) return;
       const g = decode(row.data, blobs);
+      if (g && typeof g === 'object' && 'touched' in g) g.touched = Date.now(); // it's being used again; don't let idle cleanup drop it right away
       map.set(code, g);
       saved.set(key, fingerprint(g)); blobsKnown.set(key, new Set(Object.keys(blobs)));
       console.log('[rooms] restored', game, code);
