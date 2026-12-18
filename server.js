@@ -406,5 +406,14 @@ http.createServer((req, res) => {
   res.end(page);
 }).listen(PORT, () => console.log('Squad Arcade running on port ' + PORT));
 
+// Stay awake: Render's free plan puts the site to sleep after 15 minutes without visitors, and waking it back up
+// sometimes fails with a 502. Pinging our own public address every 10 minutes keeps it running.
+// (One free service running all month fits inside Render's free 750 hours.)
+if (process.env.RENDER_EXTERNAL_URL && typeof fetch === 'function') {
+  const ping = () => fetch(process.env.RENDER_EXTERNAL_URL + '/healthz', { signal: AbortSignal.timeout(20000) }).catch(() => {});
+  setInterval(ping, 10 * 60 * 1000).unref();
+  setTimeout(ping, 60 * 1000).unref();
+}
+
 // Forget games nobody has touched for 6 hours.
 setInterval(() => { const cut = Date.now() - 6 * 3600e3; for (const [c, g] of games) if (g.touched < cut) games.delete(c); }, 600e3);
