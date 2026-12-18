@@ -340,6 +340,14 @@ http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
+  // Move visitors from the old onrender.com address to the main domain (set PRIMARY_HOST=squadarcade.net in Render once
+  // the domain works). Only page loads are redirected; API calls keep working so games in progress don't break.
+  if (process.env.PRIMARY_HOST && req.method === 'GET' && !url.pathname.startsWith('/api/')) {
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+    if (host && host !== process.env.PRIMARY_HOST && (host.endsWith('.onrender.com') || host === 'www.' + process.env.PRIMARY_HOST)) {
+      res.writeHead(301, { location: 'https://' + process.env.PRIMARY_HOST + req.url, 'cache-control': 'public, max-age=3600' }); res.end(); return;
+    }
+  }
   // Far Out Flight Deck: films, sprite strips and modules streamed from disk (far-out-deck/), with byte ranges for video.
   if (url.pathname.startsWith('/far-out-deck/')) return serveDeck(req, res, url.pathname);
   // Installable app (PWA) files
