@@ -373,6 +373,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/auth/google' && req.method === 'GET') {
     if (!accounts.googleDirect()) { res.writeHead(302, { location: '/' }); res.end(); return; }
     const state = crypto.randomBytes(16).toString('hex'), back = safeBack(url.searchParams.get('next'));
+    console.log('[google] start', String(req.headers['user-agent'] || '').slice(0, 80));
     const secure = !/^http:/.test(googleRedirectUri(req)) ? '; Secure' : '';
     res.writeHead(302, { location: accounts.googleAuthUrl(googleRedirectUri(req), state), 'cache-control': 'no-store',
       'set-cookie': ['sa_gs=' + state + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure, 'sa_gb=' + encodeURIComponent(back) + '; Path=/auth/google; Max-Age=600; HttpOnly; SameSite=Lax' + secure] });
@@ -382,10 +383,11 @@ http.createServer((req, res) => {
     const back = safeBack(cookieOf(req, 'sa_gb')), html = b => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
       'set-cookie': ['sa_gs=; Path=/auth/google; Max-Age=0', 'sa_gb=; Path=/auth/google; Max-Age=0'] }); res.end(b); };
     const state = cookieOf(req, 'sa_gs');
+    console.log('[google] callback', JSON.stringify({ hasState: !!state, stateOk: !!state && state === url.searchParams.get('state'), error: url.searchParams.get('error') || null, hasCode: !!url.searchParams.get('code'), ua: String(req.headers['user-agent'] || '').slice(0, 80) }));
     if (url.searchParams.get('error')) return html(G_FAIL('Google sign-in was cancelled.', back));
     if (!state || state !== url.searchParams.get('state')) return html(G_FAIL('Google sign-in expired. Please try again.', back));
     accounts.googleCode({ code: url.searchParams.get('code'), redirectUri: googleRedirectUri(req) })
-      .then(r => html(r.error ? G_FAIL(r.error, back) : G_DONE(r.token, r.user, back)))
+      .then(r => { if (r.error) console.log('[google] refused:', r.error); else console.log('[google] signed in', r.user && r.user.username); html(r.error ? G_FAIL(r.error, back) : G_DONE(r.token, r.user, back)); })
       .catch(e => { console.error('[google]', e.message); html(G_FAIL('Google sign-in failed. Try again.', back)); });
     return;
   }
