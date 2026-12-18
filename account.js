@@ -169,7 +169,7 @@
   let installEvt = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (wantInstall) offerInstall(); });
   addEventListener('appinstalled', () => { installEvt = null; });
-  function isApp() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  function isApp() { return !!window.squadArcadeApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
   const UA = navigator.userAgent;
   const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
   const WINDOWS = /Windows NT/.test(UA);
@@ -184,6 +184,7 @@
     ov.querySelector('#sa-inst').onclick = async () => { close(); const p = installEvt; installEvt = null; try { await p.prompt(); } catch (e) {} };
   }
   async function getApp() {
+    if (WINDOWS) return windowsApp();
     if (installEvt) { const p = installEvt; installEvt = null; try { await p.prompt(); return; } catch (e) {} }
     let body;
     if (IOS) body = `<ol class="sa-steps"><li>Open this page in <b>Safari</b> and tap <b>Share</b>.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
@@ -200,6 +201,19 @@
     ov.querySelector('#sa-x').onclick = close;
     const edge = ov.querySelector('#sa-edge');
     if (edge) edge.onclick = () => { close(); location.href = 'microsoft-edge:' + location.origin + '/?install=1'; };
+  }
+
+  // Windows: the real desktop app (installer hosted on GitHub Releases via /download/windows).
+  function windowsApp() {
+    const { ov, close } = modal(`<div class="sa-row"><h2>Get the app</h2><button class="sa-btn" id="sa-x" aria-label="Close">✕</button></div>
+      <p style="margin:0">Squad Arcade for Windows: its own app with a desktop and Start menu icon. You stay logged in, and new games show up automatically.</p>
+      <a class="sa-btn sa-go" id="sa-dl" href="/download/windows" style="justify-content:center;text-decoration:none">⬇️ Download for Windows</a>
+      <p class="sa-note" style="opacity:.85">Open <b>Squad-Arcade-Setup.exe</b> once it downloads. If Windows says <b>“Windows protected your PC”</b>, click <b>More info → Run anyway</b>. It shows that because the app is new, not because anything is wrong.</p>
+      ${installEvt ? '<button class="sa-btn" id="sa-pwa" style="justify-content:center">Or install the lighter version from your browser</button>' : ''}`);
+    ov.querySelector('#sa-x').onclick = close;
+    ov.querySelector('#sa-dl').onclick = () => setTimeout(close, 400);
+    const pw = ov.querySelector('#sa-pwa');
+    if (pw) pw.onclick = async () => { close(); const p = installEvt; installEvt = null; try { await p.prompt(); } catch (e) {} };
   }
 
   function openRename() {

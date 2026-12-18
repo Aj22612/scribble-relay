@@ -140,7 +140,7 @@
     const btn=document.getElementById('getapp');if(btn)btn.hidden=false;
   });
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const isApp=()=>!!window.squadArcadeApp||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   function installButton(btn){
     btn.hidden=!!isApp()||!(promptEvent||ios||/Android|CrOS|Mobile|Windows NT|Macintosh/.test(navigator.userAgent));
     addEventListener('appinstalled',()=>{btn.hidden=true;promptEvent=null});

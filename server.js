@@ -84,6 +84,7 @@ STATIC['/sfx.js'] = 'text/javascript';
 // SEO: robots.txt, sitemap.xml and link-preview images (og-*.jpg)
 STATIC['/robots.txt'] = 'text/plain; charset=utf-8';
 STATIC['/sitemap.xml'] = 'application/xml; charset=utf-8';
+STATIC['/app-version.json'] = 'application/json; charset=utf-8'; // desktop app update check
 for (const f of ['og-hub.jpg', 'og-scribble.jpg', 'og-jokejam.jpg', 'og-scamhammer.jpg', 'og-farout.jpg']) STATIC['/' + f] = 'image/jpeg';
 // Joke Jam art and the example prompt bank
 for (const f of ['art-scamhammer.webp', 'art-jokejam.webp', 'jj-logo.webp', 'jj-berry.webp', 'jj-stage.webp']) STATIC['/' + f] = 'image/webp';
@@ -383,6 +384,11 @@ http.createServer((req, res) => {
   if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
+  // Desktop app download: always the newest installer on the GitHub release.
+  if (url.pathname === '/download/windows') {
+    res.writeHead(302, { location: 'https://github.com/Aj22612/scribble-relay/releases/latest/download/Squad-Arcade-Setup.exe', 'cache-control': 'no-store' });
+    res.end(); return;
+  }
   if (url.pathname === '/auth/google' && req.method === 'GET') {
     if (!accounts.googleDirect()) {
       const host = process.env.PRIMARY_HOST || String(req.headers.host || '');
