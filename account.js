@@ -178,7 +178,7 @@
     const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size * .55)}px"` : '';
     if (u && u.avatar) return `<img class="sa-av" src="${esc(u.avatar)}" alt=""${st}>`;
     const value = u?.emoji || '';
-    const outfit = /^sa[0-9a-f][0-9a-o][0-9a-i]{2}$/.test(value);
+    const outfit = /^sa[0-9a-f][0-9a-s][0-9a-l]{2}$/.test(value);
     const fallback = esc((!outfit && value) || Array.from(u?.name || '?')[0].toUpperCase());
     if (themed || outfit) {
       if (window.Wardrobe) return `<span class="sa-av" aria-hidden="true"${st}>${Wardrobe.html(value)}</span>`;

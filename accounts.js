@@ -199,12 +199,19 @@ async function setUsername(user, { username }) {
 }
 // Shop state stays in profiles.avatar_emoji. Use unbounded PostgreSQL TEXT,
 // with no short length check. A public portrait has at most 6 characters.
-// The private revision and inventory add 48, plus 16 per completed purchase.
+// The private revision and inventory add 48 (v2) or 50 (v3) characters,
+// plus 16 per completed purchase.
 // Retain every receipt so an old retry cannot charge a second time.
 const GUEST_ITEMS = C.packs[0].items.map(i => i.key);
-const ITEM_KEYS = [['hat', 24], ['specs', 18], ['neck', 18]].flatMap(([slot, count]) =>
-  Array.from({ length: count }, (_, i) => slot + '-' + (i + 1)));
-const HEADER_BYTES = 15, RECEIPT_BYTES = 12;
+// Append only. An index is both an inventory bit and a historical receipt ID.
+// Never reorder these by pack, rarity or current availability.
+const ITEM_KEYS = [
+  ['hat', 1, 24], ['specs', 1, 18], ['neck', 1, 18],
+  ['hat', 25, 28], ['specs', 19, 21], ['neck', 19, 21],
+].flatMap(([slot, first, last]) => Array.from({ length: last - first + 1 }, (_, i) => slot + '-' + (first + i)));
+const ITEM_COUNTS = { 2: 60, 3: 70 }, RECEIPT_BYTES = 12;
+// One free-pull flag and six bytes for lifetime net spending precede the bitmap.
+const headerBytes = version => 7 + Math.ceil(ITEM_COUNTS[version] / 8);
 async function earnings(uid) {
   // Read only payout fields. Never fetch drawings, answers or the full details.
   // Oldest first keeps new games from shifting offsets as we page. The first
@@ -237,31 +244,36 @@ function unpackAvatar(value) {
   const legacy = /^([^~]*)(?:~([0-3][0-9a-f]))?$/.exec(value ?? '');
   if (legacy) {
     const mask = parseInt(legacy[2] || '0', 16);
-    const packs = C.packs.filter(p => mask & (1 << (p.id - 1))).map(p => p.id);
+    const packs = C.packs.filter(p => p.id <= 6 && (mask & (1 << (p.id - 1)))).map(p => p.id);
     return { emoji, ...C.legacy(packs), history: Buffer.alloc(0) };
   }
-  const encoded = /^([^~]*~v2[0-9a-f]{24}~)([A-Za-z0-9_-]+)$/.exec(value);
+  const encoded = /^([^~]*~v([23])[0-9a-f]{24}~)([A-Za-z0-9_-]+)$/.exec(value);
   if (!encoded || !encoded[1].startsWith((emoji || '') + '~')) return null;
-  const bytes = Buffer.from(encoded[2], 'base64url');
-  if (bytes.length < HEADER_BYTES || (bytes.length - HEADER_BYTES) % RECEIPT_BYTES ||
-      bytes[0] > 1 || bytes[14] > 15 || bytes.toString('base64url') !== encoded[2]) return null;
-  const owned = ITEM_KEYS.filter((_, i) => bytes[7 + (i >> 3)] & (1 << (i % 8)));
-  return { emoji, prefix: encoded[1], free: !!bytes[0], spent: bytes.readUIntBE(1, 6),
-    owned, history: bytes.subarray(HEADER_BYTES) };
+  const [, prefix, version, payload] = encoded;
+  const bytes = Buffer.from(payload, 'base64url');
+  const count = ITEM_COUNTS[version], start = headerBytes(version);
+  if (bytes.length < start || (bytes.length - start) % RECEIPT_BYTES ||
+      bytes[0] > 1 || bytes.toString('base64url') !== payload) return null;
+  // Reject spare bits in the last byte rather than granting out-of-version items.
+  if ((bytes[start - 1] >> (count % 8 || 8)) !== 0) return null;
+  const owned = ITEM_KEYS.slice(0, count).filter((_, i) => bytes[7 + (i >> 3)] & (1 << (i % 8)));
+  return { emoji, prefix, free: !!bytes[0], spent: bytes.readUIntBE(1, 6),
+    owned, history: bytes.subarray(start) };
 }
 function packAvatar({ emoji, owned, free, spent, history }) {
   if (!owned.length && free && !spent && !history.length) return emoji;
-  // One free-pull flag, six bytes for lifetime net spending, 60 inventory bits.
-  const head = Buffer.alloc(HEADER_BYTES);
+  // Expand the bitmap only when an account first collects a seasonal piece.
+  const indices = owned.map(key => ITEM_KEYS.indexOf(key));
+  const version = indices.some(i => i >= ITEM_COUNTS[2]) ? 3 : 2;
+  const head = Buffer.alloc(headerBytes(version));
   head[0] = free ? 1 : 0;
   head.writeUIntBE(spent, 1, 6);
-  for (const key of owned) {
-    const i = ITEM_KEYS.indexOf(key);
+  for (const i of indices) {
     if (i < 0) throw new Error('Unrecognized inventory item.');
     head[7 + (i >> 3)] |= 1 << (i % 8);
   }
   const revision = crypto.randomBytes(12).toString('hex');
-  return (emoji || '') + '~v2' + revision + '~' + Buffer.concat([head, history]).toString('base64url');
+  return (emoji || '') + '~v' + version + revision + '~' + Buffer.concat([head, history]).toString('base64url');
 }
 function appendReceipt(history, nonce, drop) {
   // Store the exact result, including prices, independently of future catalog changes.
@@ -340,6 +352,8 @@ async function wardrobe(user, body) {
   let change;
   if (opening) {
     change = (state, row) => {
+      // A previously recorded receipt survives the sale deadline. All new
+      // attempts must pass the clock check in C.roll, including write retries.
       const previous = findReceipt(state.history, body.nonce);
       if (previous) return previous.pack === body.open ? state : err('That purchase reference belongs to another pack.');
       const tickets = earned - state.spent + (row.ticket_bonus || 0);
@@ -356,10 +370,10 @@ async function wardrobe(user, body) {
     };
   }
   const result = await changeAvatar(user, change);
-  if (result.error) return result;
+  if (result.error) return { ...result, serverNow: Date.now() };
   const { emoji, owned, free, spent, history } = result.state;
   const bonus = result.row.ticket_bonus || 0;
-  const out = { look: asLook(emoji), owned, free, played, user: publicUser(result.row),
+  const out = { look: asLook(emoji), owned, free, played, user: publicUser(result.row), serverNow: Date.now(),
     tickets: earned - spent + bonus, earned, spent, bonus, games, prices: C.prices, recent };
   if (opening) out.drop = findReceipt(history, body.nonce);
   return out;

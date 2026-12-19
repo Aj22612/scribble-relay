@@ -1,7 +1,7 @@
 // Shared inventory and drop tables. Account purchases use server-side randomness.
 (function build(root){
   'use strict';
-  const prices = [16,20,24,28,32,36];
+  const prices = [16,20,24,28,32,36,24];
   const oldPrices = [0,65,95,120,150,200];
   const tiers = ['Common','Uncommon','Rare','Epic','Legendary'];
   const weights = [540,285,120,50,5]; // out of a thousand
@@ -34,16 +34,28 @@
       key:slots[s]+'-'+n,pack:id,slot:slots[s],index:s+1,id:n,name:names[s][n-1],tier:tables[p][j]
     }))};
   });
+  // New items are appended so previously saved item numbers keep their meaning.
+  // Eastern Standard Time, midnight immediately following December 31, 2026.
+  const christmasEnd=Date.parse('2027-01-01T00:00:00-05:00');
+  const holiday=[
+    [0,25,'Santa hat',0], [0,26,'Workshop elf',0], [0,27,'Reindeer antlers',2], [0,28,'North Star crown',4],
+    [1,19,'Candy cane frames',1], [1,20,'Holly glasses',1], [1,21,'Frost mask',3],
+    [2,19,'Winter scarf',0], [2,20,'Gift bow',1], [2,21,'Sleigh bell',2]
+  ];
+  packs.push({id:7,name:'Christmas',price:prices[6],endsAt:christmasEnd,
+    items:holiday.map(([s,id,name,tier])=>({key:slots[s]+'-'+id,pack:7,slot:slots[s],index:s+1,id,name,tier}))});
+  const available=(p,now=Date.now())=>!!p && (!p.endsAt || now<p.endsAt);
   const items=packs.flatMap(p=>p.items);
   const byKey=Object.fromEntries(items.map(i=>[i.key,i]));
-  const valid=v=>typeof v==='string'&&/^sa[0-9a-f][0-9a-o][0-9a-i]{2}$/.test(v);
+  const valid=v=>typeof v==='string'&&/^sa[0-9a-f][0-9a-s][0-9a-l]{2}$/.test(v);
   const canWear=(v,owned)=>valid(v)&&[...v.slice(3)].every((char,i)=>char==='0'||owned.includes(slots[i]+'-'+parseInt(char,36)));
   function legacy(ids=[]){
-    const packsOwned=packs.filter(p=>ids.includes(p.id));
+    const packsOwned=packs.filter(p=>p.id<=oldPrices.length && ids.includes(p.id));
     return {owned:packsOwned.flatMap(p=>p.items.slice(0,3).map(i=>i.key)),spent:packsOwned.reduce((n,p)=>n+oldPrices[p.id-1],0),free:!ids.includes(1)};
   }
   function roll({owned,free,tickets},packId,randomInt){
     if(!Number.isInteger(packId)||packId<1||packId>packs.length)return {error:'Unknown pack.'};
+    if(!available(packs[packId-1]))return {error:'The Christmas pack has ended. You can still wear your collected items.'};
     const list=packs[packId-1].items;
     if(list.every(i=>owned.includes(i.key)))return {error:'You collected every item in this pack.'};
     const cost=free&&packId===1?0:prices[packId-1];
@@ -56,7 +68,7 @@
     return {owned:duplicate?[...owned]:[...owned,key],free:!!free&&packId!==1,
       drop:{key,pack:packId,duplicate,refund:duplicate?Math.floor(cost/2):0,cost}};
   }
-  const api={prices,tiers,weights,slots,packs,items,byKey,valid,canWear,legacy,roll};
+  const api={prices,tiers,weights,slots,packs,items,byKey,valid,canWear,legacy,roll,available};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.ArcadeCatalog=api;
 })(typeof window==='undefined'?null:window);
