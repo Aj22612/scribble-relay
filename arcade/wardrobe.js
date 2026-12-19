@@ -183,7 +183,7 @@
         ['jokejam','8 for finishing plus 1 per 250 points, up to 24 extra. First adds 6, second adds 3.'],
         ['scamhammer','10 for finishing plus 1 per $500 above $3,000, up to 20 extra. First adds 6, second adds 3. A steal or scam of $1,500 or more adds 4.']
       ];
-      page.innerHTML=`<div class="ac-heading"><h3>Tickets</h3><span>${qty(data.earned)} earned · ${qty(data.spent)} spent</span></div>
+      page.innerHTML=`<div class="ac-heading"><h3>Tickets</h3><span>${qty(data.earned)} earned · ${qty(data.spent)} spent${data.bonus?` · ${data.bonus>0?'+':''}${qty(data.bonus)} bonus`:''}</span></div>
       <div class="ac-ledger"><div>${rules.map(([id,s])=>`<section><img alt="" src="/arcade/${id}${id==='farout'?'-sm':''}.webp"><div><b>${games[id]}</b><p>${s}</p></div></section>`).join('')}</div>
       <div class="ac-receipt"><h3>Last games</h3>${(data.recent||[]).map(r=>`<div><span>${games[r.game]||'Arcade'}<small>${r.game==='scribble'?qty(r.players)+' players':(r.game==='scamhammer'?'$':'')+qty(r.score)+(r.game==='scamhammer'?'':' pts')}</small></span><b>+${qty(r.tickets)}</b></div>`).join('')||'<p>Finish a game while signed in to collect tickets.</p>'}</div></div>
       <div class="ac-foot"><span>${data.guest?'Sign in to collect tickets.':'Only saved games earn tickets.'}</span><button class="ac-solid" data-do="packs">See packs</button></div>`;

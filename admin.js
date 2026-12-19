@@ -59,6 +59,19 @@ async function handle(op, body, user, rooms) {
       return err('Unknown action.');
     }
 
+    // ---- Tickets and items ----
+    case 'inventory': return accounts.adminInventory(String(body.id || ''));
+    case 'grantTickets': {
+      const r = await accounts.adminTickets(String(body.id || ''), Number(body.amount));
+      if (!r.error) console.log('[admin]', user.username || user.id, 'tickets', body.amount, 'for', body.id);
+      return r;
+    }
+    case 'setItems': {
+      const r = await accounts.adminItems(String(body.id || ''), { give: body.give || [], take: body.take || [], freePack: body.freePack });
+      if (!r.error) console.log('[admin]', user.username || user.id, 'items for', body.id, JSON.stringify({ give: body.give, take: body.take, freePack: body.freePack }));
+      return r;
+    }
+
     // ---- leaderboards ----
     case 'boards': {
       const day = String(body.day || '').match(/^\d{4}-\d{2}-\d{2}$/) ? body.day : require('./farout').today();

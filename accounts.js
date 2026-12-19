@@ -73,7 +73,7 @@ const avatarUrl = u => u.avatar_v > 0 ? '/api/avatar/' + u.id + '?v=' + u.avatar
 const publicUser = u => ({ id: u.id, name: u.display_name, username: u.username || null, google: !!(u.google_id || u.google_sub),
   emoji: publicAvatar(u.avatar_emoji), avatar: avatarUrl(u), needsUsername: !u.username, admin: !!u.is_admin });
 // Columns to read for profiles, without pulling the picture itself.
-const PCOLS = 'id,username,display_name,google_id,google_sub,avatar_emoji,avatar_v,created_at,is_admin,banned';
+const PCOLS = 'id,username,display_name,google_id,google_sub,avatar_emoji,avatar_v,created_at,is_admin,banned,ticket_bonus';
 const err = msg => ({ error: msg });
 
 // Simple brute-force guard for logins.
@@ -306,7 +306,7 @@ async function changeAvatar(user, change) {
     const state = unpackAvatar(row.avatar_emoji);
     if (!state) return err('Your wardrobe could not be read. Please contact support.');
     if (!change) return { row, state };
-    const next = change(state);
+    const next = change(state, row);
     if (next.error) return next;
     if (next === state) return { row, state };
     const value = packAvatar(next);
@@ -339,10 +339,10 @@ async function wardrobe(user, body) {
   const { played, games, earned, recent } = await earnings(user.id);
   let change;
   if (opening) {
-    change = state => {
+    change = (state, row) => {
       const previous = findReceipt(state.history, body.nonce);
       if (previous) return previous.pack === body.open ? state : err('That purchase reference belongs to another pack.');
-      const tickets = earned - state.spent;
+      const tickets = earned - state.spent + (row.ticket_bonus || 0);
       const pull = C.roll({ owned: state.owned, free: state.free, tickets }, body.open, upper => crypto.randomInt(upper));
       if (pull.error) return pull;
       const { owned, free, drop } = pull;
@@ -358,11 +358,60 @@ async function wardrobe(user, body) {
   const result = await changeAvatar(user, change);
   if (result.error) return result;
   const { emoji, owned, free, spent, history } = result.state;
+  const bonus = result.row.ticket_bonus || 0;
   const out = { look: asLook(emoji), owned, free, played, user: publicUser(result.row),
-    tickets: earned - spent, earned, spent, games, prices: C.prices, recent };
+    tickets: earned - spent + bonus, earned, spent, bonus, games, prices: C.prices, recent };
   if (opening) out.drop = findReceipt(history, body.nonce);
   return out;
 }
+// ---- Admin: view and change a player's Tickets and items ----
+// Ticket changes go in profiles.ticket_bonus, so purchase receipts (and their
+// double-charge protection) are never rewritten. Item changes use the same
+// conditional write as pack openings.
+async function adminInventory(id) {
+  const [row] = await db('profiles?select=' + PCOLS + '&id=eq.' + q(id));
+  if (!row) return err('Player not found.');
+  const state = unpackAvatar(row.avatar_emoji);
+  if (!state) return err('This wardrobe could not be read.');
+  const { earned, played } = await earnings(id);
+  const bonus = row.ticket_bonus || 0;
+  return { tickets: earned - state.spent + bonus, earned, spent: state.spent, bonus, played,
+    owned: state.owned, free: state.free, look: asLook(state.emoji),
+    catalog: C.items.map(i => ({ key: i.key, pack: i.pack, slot: i.slot, name: i.name, tier: i.tier })),
+    packs: C.packs.map(p => ({ id: p.id, name: p.name })) };
+}
+async function adminTickets(id, delta) {
+  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000000) return err('Enter a whole number of Tickets.');
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const inv = await adminInventory(id);
+    if (inv.error) return inv;
+    if (delta < 0 && inv.tickets + delta < 0) return err('They only have ' + inv.tickets + ' Tickets.');
+    const [saved] = await db('profiles?id=eq.' + q(id) + '&ticket_bonus=eq.' + inv.bonus + '&select=id',
+      { method: 'PATCH', body: { ticket_bonus: inv.bonus + delta } });
+    if (saved) return adminInventory(id);
+  }
+  return err('Their Tickets changed at the same moment. Try again.');
+}
+async function adminItems(id, { give = [], take = [], freePack } = {}) {
+  if (!Array.isArray(give) || !Array.isArray(take) || [...give, ...take].some(k => !ITEM_KEYS.includes(k))) return err('Unknown item.');
+  if (freePack !== undefined && typeof freePack !== 'boolean') return err('Invalid request.');
+  const result = await changeAvatar({ id }, state => {
+    let owned = [...new Set([...state.owned.filter(k => !take.includes(k)), ...give])];
+    owned = ITEM_KEYS.filter(k => owned.includes(k));
+    let emoji = state.emoji;
+    if (C.valid(emoji)) {
+      // Take off anything they no longer own.
+      const chars = [...emoji.slice(3)].map((ch, i) => ch !== '0' && !owned.includes(C.slots[i] + '-' + parseInt(ch, 36)) ? '0' : ch);
+      emoji = emoji.slice(0, 3) + chars.join('');
+    }
+    const free = freePack === undefined ? state.free : freePack;
+    if (emoji === state.emoji && free === state.free && owned.length === state.owned.length && owned.every(k => state.owned.includes(k))) return state;
+    return { ...state, owned, emoji, free };
+  });
+  if (result.error) return result;
+  return adminInventory(id);
+}
+
 // Called only on room entry or an explicit profile edit. Keep legacy emoji and
 // free bases available even when an account cannot be reached.
 async function roomAvatar(uid, value) {
@@ -664,6 +713,7 @@ async function active(user) {
   return !!(row && !row.banned);
 }
 
-module.exports = { enabled, SB_URL, db: sharedDb, q, userFromReq, active, deleteSelf, signup, login, google, googleDirect, googleAuthUrl, googleCode, me, rename,
+module.exports = {
+  adminInventory, adminTickets, adminItems, enabled, SB_URL, db: sharedDb, q, userFromReq, active, deleteSelf, signup, login, google, googleDirect, googleAuthUrl, googleCode, me, rename,
   wardrobe, roomAvatar, rewardSeats, ticketReceipt,
   setUsername, setEmoji, uploadAvatar, removeAvatar, avatarImage, picturesOn, cards, recordResults, friendIds, friendsAction, profile, EMOJIS, GAMES };

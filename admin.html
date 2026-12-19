@@ -320,6 +320,10 @@
   #app .rank td:last-child {padding-right:8px}
   #app .quiet {min-height:42px}
 }
+.inv{max-width:760px}.inv-bal{margin:0}.inv-bal b{font-size:1.6rem}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:46vh;overflow:auto;padding-right:4px}
+.inv-pack{border:2px solid currentColor;border-radius:12px;padding:8px 10px;margin:0;display:grid;gap:4px}.inv-pack legend{font-weight:900;padding:0 4px}
+.inv-item{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;cursor:pointer}.inv-item small{grid-column:2;opacity:.65;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -529,9 +533,11 @@ function managePlayer(p,button){
   modal.innerHTML=`<div class="stack">
     <div class="row"><h2 id="action-name">Manage player</h2><button id="dismiss" class="quiet close" aria-label="Close" autofocus>${icon('close')}</button></div>
     ${person(p)}
+    <button class="btn action go" id="inv">${icon('settings')}Tickets &amp; items</button>
     ${available.map(k=>`<button class="btn action ${['delete','ban'].includes(k)?'danger':''}" data-a="${k}" data-id="${esc(p.id)}">${icon(actions[k][3])}${actions[k][0]}</button>`).join('')}
   </div>`;
   $('#dismiss').onclick=()=>modal.close();
+  $('#inv').onclick=()=>manageInventory(p);
   $$('#action [data-a]').forEach(b=>b.onclick=async()=>{
     const action=b.dataset.a,[label,detail,message]=actions[action];
     if(await confirmAction(label+'?',(p.username?'@'+p.username:p.name)+' · '+detail,label,action!=='unban')){
@@ -539,6 +545,60 @@ function managePlayer(p,button){
     }
   });
   modal.showModal();
+}
+// Tickets & items: give or take Tickets, give or remove avatar items, reset the free pack.
+async function manageInventory(p){
+  modal.innerHTML=`<div class="stack"><div class="row"><h2 id="action-name">Tickets &amp; items</h2><button id="dismiss" class="quiet close" aria-label="Close" autofocus>${icon('close')}</button></div>${person(p)}<p role="status" class="muted">Loading…</p></div>`;
+  $('#dismiss').onclick=()=>modal.close();
+  if(!modal.open) modal.showModal();
+  let inv=await api('inventory',{id:p.id});
+  const TIER=['Common','Uncommon','Rare','Epic','Legendary'];
+  const draw=()=>{
+    if(inv.error){modal.querySelector('[role=status]').textContent=inv.error;return}
+    const owned=new Set(inv.owned);
+    const groups=inv.packs.map(pk=>`<fieldset class="inv-pack"><legend>${esc(pk.name)}</legend>${inv.catalog.filter(i=>i.pack===pk.id).map(i=>
+      `<label class="inv-item"><input type="checkbox" value="${esc(i.key)}" ${owned.has(i.key)?'checked':''}><span>${esc(i.name)}</span><small>${esc(TIER[i.tier]||i.tier)} · ${esc(i.slot)}</small></label>`).join('')}</fieldset>`).join('');
+    modal.innerHTML=`<div class="stack inv">
+      <div class="row"><h2 id="action-name">Tickets &amp; items</h2><button id="dismiss" class="quiet close" aria-label="Close">${icon('close')}</button></div>
+      ${person(p)}
+      <section class="paper sheet stack">
+        <p class="inv-bal"><b>${num(inv.tickets)}</b> Tickets <span class="muted">· ${num(inv.earned)} earned from ${num(inv.played)} games · ${num(inv.spent)} spent on packs · ${inv.bonus>=0?'+':''}${num(inv.bonus)} from admins</span></p>
+        <form id="tf" class="tools"><input id="tamt" class="field" type="number" min="1" step="1" inputmode="numeric" placeholder="Amount" aria-label="Number of Tickets" required>
+          <button class="btn go" value="give">Give</button><button class="btn danger" value="take">Take away</button></form>
+      </section>
+      <section class="paper sheet stack">
+        <div class="row between"><b>Items</b><span class="muted">${num(inv.owned.length)} of ${num(inv.catalog.length)} owned</span></div>
+        <label class="inv-item"><input type="checkbox" id="free" ${inv.free?'checked':''}><span>Free first pack available</span></label>
+        <div class="inv-grid">${groups}</div>
+        <div class="row"><button class="btn go" id="isave">${icon('check')}Save items</button><button class="quiet" id="iall">Select all</button><button class="quiet" id="inone">Clear all</button></div>
+      </section></div>`;
+    $('#dismiss').onclick=()=>modal.close();
+    let sub='give';
+    $$('#tf button').forEach(b=>b.onclick=()=>sub=b.value);
+    $('#tf').onsubmit=async e=>{
+      e.preventDefault();
+      const n=Math.floor(+$('#tamt').value); if(!(n>0)) return;
+      const amount=sub==='take'?-n:n, who=p.username?'@'+p.username:p.name;
+      if(!(await confirmAction((amount>0?'Give ':'Take ')+num(n)+' Tickets?',who+' · Balance goes from '+num(inv.tickets)+' to '+num(inv.tickets+amount)+'.',amount>0?'Give':'Take away',amount<0))){manageInventory(p);return}
+      const r=await api('grantTickets',{id:p.id,amount});
+      toast(r.error||((amount>0?'Gave ':'Took ')+num(n)+' Tickets.'));
+      manageInventory(p);
+    };
+    const boxes=()=>$$('.inv-grid input');
+    $('#iall').onclick=()=>boxes().forEach(b=>b.checked=true);
+    $('#inone').onclick=()=>boxes().forEach(b=>b.checked=false);
+    $('#isave').onclick=async()=>{
+      const now=new Set(boxes().filter(b=>b.checked).map(b=>b.value));
+      const give=[...now].filter(k=>!owned.has(k)), take=[...owned].filter(k=>!now.has(k)), freePack=$('#free').checked;
+      if(!give.length&&!take.length&&freePack===inv.free){toast('No changes.');return}
+      const parts=[give.length?'give '+give.length+' item'+(give.length>1?'s':''):'',take.length?'remove '+take.length+' item'+(take.length>1?'s':''):'',freePack!==inv.free?(freePack?'restore':'use up')+' the free pack':''].filter(Boolean);
+      if(!(await confirmAction('Save item changes?',(p.username?'@'+p.username:p.name)+' · This will '+parts.join(', ')+'. Removed items come off their outfit.','Save',take.length>0))){manageInventory(p);return}
+      const r=await api('setItems',{id:p.id,give,take,freePack});
+      toast(r.error||'Items saved.');
+      manageInventory(p);
+    };
+  };
+  draw();
 }
 async function players(search='',page=0){
   const d=await load(()=>players(search,page),'players',{search}); if(!d) return;
