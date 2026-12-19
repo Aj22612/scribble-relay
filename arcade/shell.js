@@ -1,3 +1,93 @@
+/* Christmas 2026. This shell runs on the website, outside the game clients. */
+(() => {
+  'use strict';
+  const end = Date.parse('2027-01-01T00:00:00-05:00');
+  if (Date.now() >= end) return;
+  const root = document.documentElement;
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '/arcade/yuletide.css';
+  sheet.setAttribute('blocking', 'render');
+  root.setAttribute('data-holiday', 'christmas');
+  const tint = document.querySelector('meta[name="theme-color"]');
+  const originalTint = tint?.content;
+  if (tint) tint.content = '#07382f';
+
+  // Only swap art from the site catalog. Uploaded photos, costumes and user input
+  // are left alone. Keep each original URL as the image's built-in fallback.
+  const sources = new Map();
+  const plain = key => '/arcade/yuletide-' + key + '.webp';
+  const responsive = (key, small, large) =>
+    plain(key + '-sm') + ' ' + small + 'w, ' + plain(key) + ' ' + large + 'w';
+  for (const key of ['scribble','jokejam','scamhammer','farout','fire','oddone','dash']) {
+    const wide = ['fire','oddone','dash'].includes(key) ? 1100 : 1120;
+    sources.set('/arcade/' + key + '.webp', responsive(key,640,wide));
+    sources.set('/arcade/' + key + '-sm.webp', plain(key + '-sm'));
+  }
+  sources.set('/arcade/pad.svg',plain('pad'));
+  sources.set('/arcade/join.svg',plain('join'));
+  sources.set('/arcade/club.webp',responsive('club',800,1350));
+  sources.set('/arcade/desk.webp',plain('desk'));
+  sources.set('/arcade/banner.webp',responsive('banner',1050,1983));
+
+  const originals = new WeakMap();
+  const selector = 'img[src^="/arcade/"]';
+  function restore(img) {
+    if (!originals.has(img)) return;
+    const saved = originals.get(img);
+    originals.delete(img);
+    img.removeEventListener('error', fallback);
+    if (saved === null) img.removeAttribute('srcset');
+    else img.setAttribute('srcset', saved);
+  }
+  function fallback(e) { restore(e.currentTarget); }
+  function dress(img) {
+    if (originals.has(img)) return;
+    const candidate = img.matches('.identity .frame .pin') ? plain('holly') : sources.get(img.getAttribute('src'));
+    if (!candidate) return;
+    originals.set(img, img.getAttribute('srcset'));
+    img.addEventListener('error', fallback, { once:true });
+    img.setAttribute('srcset', candidate);
+  }
+  function scan(node) {
+    if (node.nodeType !== 1) return;
+    if (node.matches(selector)) dress(node);
+    else node.querySelectorAll(selector).forEach(dress);
+  }
+  // Profile rendering, room cards and help dialogs all insert art after startup.
+  const observer = new MutationObserver(changes => {
+    for (const change of changes) change.addedNodes.forEach(scan);
+  });
+  observer.observe(root, { childList:true, subtree:true });
+  scan(root);
+  let timer, active = true;
+  function finish() {
+    if (!active) return;
+    active = false;
+    clearTimeout(timer);
+    observer.disconnect();
+    root.querySelectorAll(selector).forEach(restore);
+    root.removeAttribute('data-holiday');
+    if (tint) tint.content = originalTint;
+    sheet.remove();
+    window.removeEventListener('pageshow', check);
+    window.removeEventListener('focus', check);
+    document.removeEventListener('visibilitychange', check);
+  }
+  function check() {
+    clearTimeout(timer);
+    const remaining = end - Date.now();
+    if (remaining <= 0) finish();
+    else if (active) timer = setTimeout(check, Math.min(remaining, 86400000));
+  }
+  sheet.addEventListener('error', finish, { once:true });
+  document.head.append(sheet);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('focus', check);
+  document.addEventListener('visibilitychange', check);
+  check();
+})();
+
 /* The arcade shell is only loaded on non-game pages. */
 (() => {
   const paths = {

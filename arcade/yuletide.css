@@ -1,0 +1,201 @@
+/* Winter illustration layer, loaded by the non-game shell only until Jan 1 ET. */
+@media not (forced-colors: active) {
+  html[data-holiday] {
+    --fir:#0b493f;
+    --berry:#922438;
+    --pine-wood:#12523f url(nav-wood.webp) center/cover no-repeat;
+    --snow-light:#e0f0ec;
+    --snow-dusk:#084861;
+  }
+  html[data-holiday] body {
+    isolation:isolate;
+    background:var(--snow-light) url(grain.svg);
+  }
+  html[data-holiday] #masthead,
+  html[data-holiday] #site-foot,
+  html[data-holiday] .member-page #app .pass-nav,
+  html[data-holiday] #app .crest {
+    background:var(--pine-wood);
+    background-blend-mode:luminosity;
+    box-shadow:inset 0 -2px #061d26, inset 0 -3px #c3974b, inset 0 1px #ffe8ad42;
+  }
+  html[data-holiday] #masthead nav[data-open] {
+    background:#113d36 url(shelf-wood.webp) center / cover;
+    background-blend-mode:luminosity;
+  }
+  #masthead .site-brand>img, #site-foot .site-brand>img { transform:rotate(-4deg) }
+  #masthead .site-brand:hover>img, #site-foot .site-brand:hover>img { transform:rotate(6deg) }
+  html[data-holiday] #sa-account #sa-me { --skin:url(ink-red.webp); text-shadow:0 1px 1px #650e18 }
+  html[data-holiday] #masthead #sa-account #sa-me[aria-expanded=true] {color:white}
+  html[data-holiday] #sa-account #sa-me:focus-visible {outline-color:white}
+  #sa-account .sa-menu #sa-wardrobe {--symbol:url(yuletide-pad.webp)}
+  html[data-holiday] .sa-dialog .sa-card::before {
+    background-image:url(yuletide-club-sm.webp);
+    background-position:56% 45%;
+  }
+  html[data-holiday] :is(.arc-modal,.sa-dialog .sa-card) h2,
+  html[data-holiday] .ac-studio .ac-top h2 {color:var(--fir)}
+  html[data-holiday] #site-foot {
+    margin-top:clamp(104px,9.1vw,188px);
+    position:relative;
+    border-top:2px solid #102633;
+    box-shadow:inset 0 1px #e2b85d;
+  }
+  /* Anchor the village to the bottom of the page, never to the viewport.
+     It cannot capture input or move over the game cards while scrolling. */
+  #site-foot::before {
+    content:""; position:absolute; pointer-events:none; z-index:-1;
+    inset:auto 0 100%; height:clamp(363px,45.48vw,1000px);
+    background:url(yuletide-village.webp) center bottom / cover no-repeat;
+    mask-image:linear-gradient(transparent,#000 22%);
+  }
+  html[data-holiday] #site-foot p {color:#e2ebe4}
+  html[data-holiday] #site-foot p a {color:#fff3c9}
+  html[data-holiday] #masthead::after {
+    content:""; position:absolute; inset:auto 0 -21px; height:30px;
+    background:url(yuletide-garland.webp) top center / 225px 30px repeat-x;
+    filter:drop-shadow(0 1px 1px #04130e70); pointer-events:none;
+    z-index:-1;
+  }
+
+  /* Match the brushwork at the left of the mural on every aspect ratio. */
+  html[data-holiday] #site-content .marquee {
+    background:var(--snow-dusk);
+    color:#fff8e6;
+    box-shadow:0 2px 5px #0324383b;
+  }
+  #site-content .marquee::before {
+    content:""; position:absolute; inset:0; z-index:-2;
+    background:url(yuletide-banner-sm.webp) left center / 590% 110% no-repeat;
+    pointer-events:none;
+  }
+  html[data-holiday] #site-content .marquee::after {
+    height:6px; background:var(--pine-wood); background-blend-mode:luminosity;
+    box-shadow:0 -1px #092a30,inset 0 1px #ffc352;
+    pointer-events:none;
+  }
+  .marquee .mural {max-width:2000px}
+  .marquee .mural img {
+    width:70.8%;object-position:50% 47%;
+    mask-image:linear-gradient(90deg, transparent, #000 24%);
+  }
+  .marquee .site-width {
+    min-height:clamp(292px,26.9vw,493px);
+    padding-block:31px 36px;
+  }
+  .marquee .join h1 {width:100%;margin-inline:-1.5% 0}
+  .marquee .join h1 img {filter:drop-shadow(0 3px 1px #06203866)}
+  .marquee .join p {
+    color:#fffae9;text-shadow:0 2px 1px #061c30;
+    font-weight:800;letter-spacing:0;margin-block:13px 17px;
+  }
+  .marquee #qform {color:var(--ink)}
+  .marquee #qform #qcode {filter:drop-shadow(0 2px 1px #06203980)}
+  .marquee #qform :focus-visible {outline-color:#ffcf59}
+  .marquee #qmsg:not(:empty) {background:#fff6d9;color:#842036;z-index:2}
+  /* Quiet snow only over the open sky. No effects over the controls. */
+  .marquee .mural::before, .marquee .mural::after {
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background-repeat:no-repeat;
+  }
+  .marquee .mural::before {
+    background-image:url(yuletide-star.webp),url(yuletide-star.webp),url(yuletide-star.webp);
+    background-position:44% 25%,6% 86%,26% 9%;
+    background-size:11px 18px,7px 12px,7px 12px;
+    opacity:.8;
+  }
+  .marquee .mural::after {
+    background-image:url(yuletide-snow.webp),url(yuletide-flake.webp),url(yuletide-snow.webp),
+                     url(yuletide-flake.webp),url(yuletide-flake.webp),url(yuletide-snow.webp);
+    background-position:3% 10%,37% 50%,28% 80%,20% 18%,5% 68%,42% 34%;
+    background-size:20px,5px,13px,5px,6px,18px;opacity:.55;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .marquee .mural::before {animation:holiday-starglow 4.6s ease-in-out infinite alternate}
+    .marquee .mural::after {animation:holiday-drift 13s linear -4s infinite}
+  }
+  @keyframes holiday-starglow {from{opacity:.32}to{opacity:1}}
+  @keyframes holiday-drift {
+    0% {transform:translate(-.6%,-20%);opacity:0}
+    25% {transform:translate(.2%,-9%);opacity:.60}
+    55% {transform:translate(1.2%,4%);opacity:.57}
+    80% {transform:translate(.45%,15%);opacity:.48}
+    100% {transform:translate(1%,24%);opacity:0}
+  }
+
+  /* Preserve the seven original covers, filters, and game-specific Play plates. */
+  #games .shelf h2,#frnow #frh, .member-page #app .section-title h2 {color:var(--fir)}
+  #games #game-title {padding-right:.94em}
+  #games #game-title svg {display:none}
+  #games #game-title::before {
+    content:"";position:absolute;top:.05em;right:-.04em;
+    width:.89em;height:.86em;transform:skew(6deg) rotate(16deg);
+    background:url(yuletide-holly.webp) center/contain no-repeat;
+  }
+  #games #game-title::after {right:18%}
+  html[data-holiday] #games .shelf .filters button[aria-pressed=true],
+  html[data-holiday] .ac-studio .ac-nav button[aria-pressed=true] {
+    color:#fffce9;border-image-source:url(ink-red.webp);
+    text-shadow:0 1px 1px #691720;
+  }
+  html[data-holiday] #games .shelf .filters button[data-f=all] {--emblem:url(yuletide-pad.webp)}
+  html[data-holiday] #games .lineup .cover {
+    filter:drop-shadow(0 3px 1px #15374c40);
+  }
+  html[data-holiday] #games .lineup .cover:is(:hover,:focus-within){
+    filter:drop-shadow(1px 5px 2px #0d394b55)
+  }
+  #games .next {color:var(--berry)}
+  html[data-holiday] #games #coming .cover .pic {width:auto}
+  html[data-holiday] #games .next::after {border-bottom-color:#296653}
+  html[data-holiday] #app .rail a[aria-current] {background:#0d493e;color:#fffae4}
+  html[data-holiday] .privacy .policy h1 {color:var(--fir)}
+  html[data-holiday] body:has(.privacy) #site-foot::before {mask-image:linear-gradient(transparent 50%,#000 81%)}
+  html[data-holiday] .member-page .portrait {background-color:#ffdc86}
+  html[data-holiday] .member-page .identity h1 {color:var(--fir)}
+  html[data-holiday] .member-page .identity .frame .pin {transform:rotate(24deg);width:39%;bottom:-7%;right:-12%}
+  html[data-holiday] .member-page #app .member::before {background-image:url(yuletide-village.webp);background-size:cover;opacity:.52}
+  html[data-holiday] .member-page #app #profile-wallet.btn.small {--skin:url(ink-red.webp)}
+  html[data-holiday] .ac-studio .ac-fit::before {
+    background-image:url(yuletide-club-sm.webp);background-color:#073e38;
+    background-blend-mode:luminosity;background-position:14% 45%;
+  }
+  @media(min-width:1750px) {
+    .marquee .mural img{width:69%;mask-image:linear-gradient(90deg,transparent,#000 21% 97%,transparent)}
+  }
+  @media(max-width:1100px) {
+    .marquee .site-width {min-height:27.4vw}
+    .marquee .join h1 {width:98%}
+    .marquee .join p {font-size:1rem}
+  }
+  @media(max-width:960px) {
+    .marquee .site-width {min-height:249px}
+    .marquee .mural img {width:68%;object-position:right center;mask-image:linear-gradient(90deg,transparent 5%,#000 29%)}
+    .marquee .join p {margin-block:10px 14px}
+    .marquee #qmsg:not(:empty){top:calc(100% + 3px)}
+  }
+  @media(max-width:720px) {
+    .marquee .site-width {min-height:229px}
+    .marquee .mural img {width:60%;object-position:right center;mask-image:linear-gradient(90deg,transparent 2%,#000 24%)}
+    .marquee .join p {font-size:.95rem}
+    html[data-holiday] #masthead::after {inset-block-end:-16px;height:24px;background-size:180px 24px}
+  }
+  @media(max-width:590px) {
+    .marquee .mural {height:clamp(173px,48vw,256px)}
+    .marquee .mural img {
+      width:128%;right:0;height:100%;object-fit:cover;
+      object-position:right 52%;mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
+    }
+    .marquee .site-width {min-height:0;padding-block:0 25px}
+    .marquee .join {margin-top:-23px}
+    .marquee .join h1 {width:80%;margin:auto}
+    .marquee .join p {font-size:.94rem;margin:7px auto 11px;text-wrap:balance}
+    .marquee .mural::before, .marquee .mural::after {display:none}
+    html[data-holiday] #games #coming .cover .pic {min-width:0}
+    #site-foot::before {height:360px}
+  }
+  @media(min-width:320px) and (max-width:360px) {
+    html[data-holiday] #masthead .site-brand>img {display:block;width:32px}
+    html[data-holiday] #masthead:has(#sa-wallet) .site-brand>img {width:32px}
+  }
+}
