@@ -138,9 +138,9 @@
 #app .friends-empty{padding:18px 0;color:var(--muted)}
 
 /* Profile preferences */
-.name-edit{display:inline-grid;place-items:center;vertical-align:middle;margin-left:10px;width:40px;height:40px;padding:0;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper,#fffdf7);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;transform:translateY(-4px)}
-.name-edit:hover{background:var(--sun,#ffcb38)}.name-edit:active{transform:translateY(-1px);box-shadow:0 1px 0 var(--ink)}.name-edit .ico,#edit-name img,#edit-name svg{width:24px!important;height:24px!important;max-width:24px;margin:0!important;flex:none}
-#edit-name{overflow:hidden;font-size:16px;line-height:1}
+.name-edit{display:inline-grid;place-items:center;vertical-align:middle;margin-left:12px;width:40px;height:40px;padding:4px;border:0;border-radius:10px;background:none;color:currentColor;cursor:pointer;transform:translateY(-6px);opacity:.85;box-shadow:none}
+.name-edit:hover,.name-edit:focus-visible{opacity:1;background:rgba(0,0,0,.07)}
+#edit-name svg{width:30px;height:30px;display:block}
 #editbox{width:min(600px,100% - 26px);max-height:90vh;max-height:90dvh;padding:0;color:var(--ink);overscroll-behavior:contain}
 #editbox::backdrop{background:rgba(11,19,43,.64)}
 #editbox .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px;background:var(--sun);border-bottom:var(--line);position:sticky;top:0;z-index:1}
@@ -508,7 +508,7 @@ function render(d) {
         </div>
         <div class="bio">
           <span class="kicker">${icon('users')}Joined ${esc(date(u.joined,{month:'short',year:'numeric'}))}</span>
-          <h1>${esc(u.name)}${self?`<button id="edit-name" class="name-edit" aria-label="Edit display name" title="Edit display name">${icon('edit')}</button>`:''}</h1>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}
+          <h1>${esc(u.name)}${self?`<button id="edit-name" class="name-edit" aria-label="Edit display name" title="Edit display name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L12.5 15.3 9 16l.7-3.5z"/></svg></button>`:''}</h1>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}
           ${self?`<button id="profile-wallet" class="btn small" aria-haspopup="dialog" title="Open packs">${icon('ticket')}Tickets <span data-sa-tickets>${num(SA.tickets())}</span><span class="sr-only"> · Open packs</span></button>`:''}
         </div>
         <div class="actions">${primary}${u.username?`<button id="copy-profile" class="btn">${icon('copy')}Copy link</button><input class="field" id="manual-link" aria-label="Profile link" readonly hidden>`:''}</div>
