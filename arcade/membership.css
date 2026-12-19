@@ -61,6 +61,7 @@
 #sa-account #sa-open { --symbol:url(glyph-ticket.webp); padding:9px 17px 14px }
 #sa-account .sa-menu a[href="/profile"] { --symbol:url(glyph-book.webp) }
 #sa-account .sa-menu a[href="/profile#friends"] { --symbol:url(glyph-users.webp) }
+#sa-account .sa-menu a[href="/profile#settings"] { --symbol:url(season-gear.webp) }
 #sa-account .sa-menu a[href="/admin"] { --symbol:url(glyph-crown.webp) }
 #sa-account .sa-menu #sa-wardrobe { --symbol:url(glyph-hat.webp) }
 #sa-account .sa-menu #sa-rn { --symbol:url(glyph-pencil.webp) }

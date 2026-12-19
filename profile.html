@@ -138,6 +138,8 @@
 #app .friends-empty{padding:18px 0;color:var(--muted)}
 
 /* Profile preferences */
+.name-edit{display:inline-grid;place-items:center;vertical-align:middle;margin-left:10px;width:40px;height:40px;padding:0;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper,#fffdf7);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;transform:translateY(-4px)}
+.name-edit:hover{background:var(--sun,#ffcb38)}.name-edit:active{transform:translateY(-1px);box-shadow:0 1px 0 var(--ink)}.name-edit .ico{width:22px;height:22px}
 #editbox{width:min(600px,100% - 26px);max-height:90vh;max-height:90dvh;padding:0;color:var(--ink);overscroll-behavior:contain}
 #editbox::backdrop{background:rgba(11,19,43,.64)}
 #editbox .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px;background:var(--sun);border-bottom:var(--line);position:sticky;top:0;z-index:1}
@@ -505,7 +507,7 @@ function render(d) {
         </div>
         <div class="bio">
           <span class="kicker">${icon('users')}Joined ${esc(date(u.joined,{month:'short',year:'numeric'}))}</span>
-          <h1>${esc(u.name)}</h1>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}
+          <h1>${esc(u.name)}${self?`<button id="edit-name" class="name-edit" aria-label="Edit display name" title="Edit display name">${icon('edit')}</button>`:''}</h1>${u.username?`<div class="handle">@${esc(u.username)}</div>`:''}
           ${self?`<button id="profile-wallet" class="btn small" aria-haspopup="dialog" title="Open packs">${icon('ticket')}Tickets <span data-sa-tickets>${num(SA.tickets())}</span><span class="sr-only"> · Open packs</span></button>`:''}
         </div>
         <div class="actions">${primary}${u.username?`<button id="copy-profile" class="btn">${icon('copy')}Copy link</button><input class="field" id="manual-link" aria-label="Profile link" readonly hidden>`:''}</div>
@@ -514,7 +516,7 @@ function render(d) {
     <nav class="pass-nav" aria-label="Profile">
       <a href="#overview">${icon('chart')}Overview</a>
       <a href="#achievements">${icon('trophy')}Achievements <small>${got}/${d.achievements.length}</small></a>
-      ${self?`<a href="#friends">${icon('users')}Friends <small id="request-count" hidden></small></a><a href="#settings"><img class="ico member-icon" src="/arcade/season-gear.webp" alt="">Settings</a>`:''}
+      ${self?`<a href="#friends">${icon('users')}Friends <small id="request-count" hidden></small></a><a href="#settings" hidden><img class="ico member-icon" src="/arcade/season-gear.webp" alt="">Settings</a>`:''}
     </nav>
   </div>
   <section id="overview">${overview(d)}</section>
@@ -541,6 +543,7 @@ function render(d) {
   if(self){
     mountSettings();
     $('#edit').onclick=editBox;
+    $('#edit-name').onclick=()=>{editBox();const n=$('#dn');if(n){n.focus();n.select()}};
     $('#studio').onclick=()=>openStudio();
     $('#profile-wallet').onclick=()=>openStudio('packs');
     friends();

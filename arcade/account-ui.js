@@ -34,9 +34,9 @@
     const entries = [
       ['a[href="/profile"]', 'user', 'My profile'],
       ['a[href="/profile#friends"]', 'users', 'Friends'],
+      ['a[href="/profile#settings"]', 'settings', 'Settings'],
       ['a[href="/admin"]', 'shield', 'Admin'],
       ['#sa-app', 'download', 'Get the app'],
-      ['#sa-rn', 'edit', 'Change display name'],
       ['#sa-out', 'logout', 'Log out']
     ];
     for (const [selector, glyph, caption] of entries) {
