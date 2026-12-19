@@ -456,7 +456,12 @@
         return;
       }
       original=base((!session&&initial)||data.look||initial);
-      look=read(original);checkSeason();draw(view);
+      look=read(original);checkSeason();
+      if(view==='christmas'){
+        target=season?.id||0;
+        view=season&&onSale(season)?'pack':'packs';
+      }
+      draw(view);
     }
     load();
     return new Promise(resolve=>d.addEventListener('close',()=>{closing=true;clearTimeout(saleTimer);

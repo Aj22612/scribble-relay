@@ -1,17 +1,47 @@
-/* Christmas 2026. This shell runs on the website, outside the game clients. */
+/* Optional seasonal artwork. A preference belongs to this player on this device. */
 (() => {
   'use strict';
   const end = Date.parse('2027-01-01T00:00:00-05:00');
-  if (Date.now() >= end) return;
   const root = document.documentElement;
-  const sheet = document.createElement('link');
-  sheet.rel = 'stylesheet';
-  sheet.href = '/arcade/yuletide.css';
-  sheet.setAttribute('blocking', 'render');
-  root.setAttribute('data-holiday', 'christmas');
   const tint = document.querySelector('meta[name="theme-color"]');
   const originalTint = tint?.content;
-  if (tint) tint.content = '#07382f';
+  const game = document.currentScript?.hasAttribute('data-game');
+  const flight = game && window.location.pathname.startsWith('/far-out');
+  const stores = [], transient = new Map();
+  for (const name of ['localStorage','sessionStorage']) {
+    try { if (window[name]) stores.push(window[name]); } catch {}
+  }
+  let lastPlayer;
+  try { lastPlayer = stores[0]?.getItem('sa-session') && JSON.parse(stores[0]?.getItem('sa-user') || 'null')?.id; } catch {}
+  function key() {
+    const id = window.SA?.user ? window.SA.user()?.id : lastPlayer;
+    return 'sa-seasonal:' + (id || 'guest');
+  }
+  function enabled() {
+    const k = key();
+    if (transient.has(k)) return transient.get(k);
+    for (const storage of [...stores].reverse()) {
+      try {
+        const value = storage.getItem(k);
+        if (value !== null) return value !== 'off';
+      } catch {}
+    }
+    return true;
+  }
+  function set(enable) {
+    const k = key();
+    let saved = false;
+    for (const storage of stores) {
+      try {
+        storage.setItem(k, enable ? 'on' : 'off');
+        if (storage.getItem(k) === (enable ? 'on' : 'off')) { saved = true; if (storage === stores[0] && stores[1]) {try { stores[1].removeItem(k); } catch {}} break; }
+      } catch {}
+    }
+    if (saved) transient.delete(k);
+    else transient.set(k,!!enable);
+    refresh();
+    return saved;
+  }
 
   // Only swap art from the site catalog. Uploaded photos, costumes and user input
   // are left alone. Keep each original URL as the image's built-in fallback.
@@ -23,6 +53,9 @@
     const wide = ['fire','oddone','dash'].includes(key) ? 1100 : 1120;
     sources.set('/arcade/' + key + '.webp', responsive(key,640,wide));
     sources.set('/arcade/' + key + '-sm.webp', plain(key + '-sm'));
+  }
+  if (game) for (const key of ['scribble','jokejam','scamhammer']) {
+    sources.set('/arcade/' + key + '-hero.webp',plain(key+'-hero'));
   }
   sources.set('/arcade/pad.svg',plain('pad'));
   sources.set('/arcade/join.svg',plain('join'));
@@ -58,34 +91,58 @@
   const observer = new MutationObserver(changes => {
     for (const change of changes) change.addedNodes.forEach(scan);
   });
-  observer.observe(root, { childList:true, subtree:true });
-  scan(root);
-  let timer, active = true;
-  function finish() {
-    if (!active) return;
-    active = false;
+  let timer, sheet, failed = false;
+  function removeTheme() {
     clearTimeout(timer);
+    if (!sheet) return;
     observer.disconnect();
-    root.querySelectorAll(selector).forEach(restore);
+    if (!flight) root.querySelectorAll(selector).forEach(restore);
     root.removeAttribute('data-holiday');
     if (tint) tint.content = originalTint;
     sheet.remove();
-    window.removeEventListener('pageshow', check);
-    window.removeEventListener('focus', check);
-    document.removeEventListener('visibilitychange', check);
+    sheet = null;
   }
-  function check() {
+  function applyTheme() {
+    if (sheet || failed) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = game ? '/arcade/yuletide-games.css' : '/arcade/yuletide.css';
+    link.setAttribute('blocking','render');
+    link.addEventListener('error', () => {
+      if (sheet === link) { failed = true; removeTheme(); }
+    }, { once:true });
+    sheet = link;
+    root.setAttribute('data-holiday','christmas');
+    if (tint) tint.content = '#07382f';
+    // Flight artwork lives entirely in the menu CSS. Never observe the world renderer.
+    if (!flight) {
+      observer.observe(root, { childList:true, subtree:true });
+      scan(root);
+    }
+    document.head.append(link);
+  }
+  function refresh() {
     clearTimeout(timer);
-    const remaining = end - Date.now();
-    if (remaining <= 0) finish();
-    else if (active) timer = setTimeout(check, Math.min(remaining, 86400000));
+    const prefer = enabled(), remaining = end - Date.now();
+    if (prefer && remaining > 0) {
+      applyTheme();
+      timer = setTimeout(refresh, Math.min(remaining,86400000));
+    } else removeTheme();
+    const toggle = document.getElementById('seasonal-themes');
+    if (toggle) toggle.setAttribute('aria-checked',String(prefer));
   }
-  sheet.addEventListener('error', finish, { once:true });
-  document.head.append(sheet);
-  window.addEventListener('pageshow', check);
-  window.addEventListener('focus', check);
-  document.addEventListener('visibilitychange', check);
-  check();
+  window.ArcadeSeason = {enabled,set,refresh};
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  window.addEventListener('storage', e => {
+    if (!e.key || e.key === key()) { transient.delete(key()); refresh(); }
+  });
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('DOMContentLoaded', () => {
+    window.SA?.onChange?.(refresh);
+    refresh();
+  }, {once:true});
+  refresh();
 })();
 
 /* The arcade shell is only loaded on non-game pages. */
@@ -138,7 +195,7 @@
   }
   window.Arcade={icon,modal};
   const brand='<a class="site-brand" href="/" aria-label="Squad Arcade home"><img width="58" src="/arcade/pad.svg" alt=""><span>Squad <b>Arcade</b></span></a>';
-  const home=location.pathname==='/';
+  const home=['/','/index.html','/hub.html'].includes(location.pathname);
   function mount(){
     const head=document.getElementById('masthead'),foot=document.getElementById('site-foot');
     if(head&&!head.firstElementChild){
@@ -170,7 +227,7 @@
     if(foot&&!foot.firstElementChild){
       foot.innerHTML=`<div class="site-width">${brand}<div class="foot-links">
         <button data-action="install" id="getapp" hidden>${icon('download')} Get the app</button>
-        <button data-action="how">How to play</button><button data-action="suggest">Suggestions</button><a href="/privacy">Privacy</a>
+        <button data-action="how">How to play</button><button data-action="suggest">Suggestions</button><a href="/privacy">Privacy</a>${home?'<button id="changelogs" type="button" aria-haspopup="dialog">Changelogs</button>':''}
         </div><p>Squad Arcade is a just-for-fun project for friends. We’re independent of the games that inspired us. Far Out uses prompts and answer lists from <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a>, credited on its game page.</p></div>`;
       installButton(foot.querySelector('#getapp'));
     }

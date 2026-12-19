@@ -1,0 +1,79 @@
+/* Optional December artwork for game menus, rounds and result slips. */
+@media not (forced-colors:active){
+ html[data-holiday] body[data-party] {
+   --bg:#e0f0ec;--pine:#0d473e;--berry:#922438;--ink:#111e38;
+ }
+ html[data-holiday] .party-head {
+   background:#12523f url(nav-wood.webp) center/cover;
+   background-blend-mode:luminosity;
+   box-shadow:inset 0 -2px #061d26, inset 0 -3px #c3974b, inset 0 1px #ffe8ad42;
+ }
+ html[data-holiday] .party-head::after {
+   content:"";position:absolute;left:0;right:0;top:calc(100% - 5px);height:22px;
+   background:url(yuletide-garland.webp) center top/144px auto repeat-x;
+   pointer-events:none
+ }
+ html[data-holiday] .party-menu .party-head::after {height:31px;background-size:177px auto}
+ html[data-holiday] body[data-party] #sa-account #sa-me{--skin:url(ink-red.webp);text-shadow:0 1px 1px #650e18}
+ html[data-holiday] body[data-party=scribble] {--wall:url(yuletide-scribble-scene.webp);--wash:#164b77;--shade:#0f305d;--accent:#163e75}
+ html[data-holiday] body[data-party=jokejam] {--wall:url(yuletide-jokejam-scene.webp);--wash:#731a32;--accent:var(--berry)}
+ html[data-holiday] body[data-party=scamhammer] {--wall:url(yuletide-scamhammer-scene.webp);--accent:#054a42}
+ html[data-holiday] body[data-party=scribble] .party-backdrop::before {opacity:.68}
+ html[data-holiday] body[data-party] .party-sheet .mode-strip button[aria-pressed=true]{border-image-source:url(ink-red.webp);color:white}
+ html[data-holiday] .party-sheet::after {
+   content:"";position:absolute;width:50px;height:49px;right:0;top:-12px;
+   background:url(yuletide-holly.webp) center/contain no-repeat;transform:rotate(14deg);pointer-events:none
+ }
+ html[data-holiday] .field-guide .guide-line h2{color:var(--pine)}
+ html[data-holiday] body[data-party=scribble]:not(.party-menu) {
+   background:#144874 url(yuletide-scribble-scene.webp) center 48%/cover fixed no-repeat
+ }
+ html[data-holiday] body[data-party=jokejam]:not(.party-menu) #app::before{
+   background-image:linear-gradient(#18071721,#140a264a),url(yuletide-jokejam-scene.webp)
+ }
+ html[data-holiday] body[data-party=scamhammer]:not(.party-menu) {background-color:#e4f0e8}
+ html[data-holiday] body[data-party=scamhammer] .stage{background-image:url(yuletide-scamhammer-scene.webp)}
+ html[data-holiday] body[data-party=scamhammer] #play .seg button[aria-pressed=true],
+ html[data-holiday] body[data-party=jokejam] .jj-show button[aria-pressed=true]{border-image-source:url(ink-red.webp)}
+ html[data-holiday] .sa-dispenser .dp-slip{position:relative}
+ html[data-holiday] .sa-dispenser .dp-slip::after {
+   content:"";position:absolute;width:32px;height:31px;right:4px;top:3px;
+   background:url(yuletide-holly.webp) center/contain no-repeat;pointer-events:none
+ }
+ /* Far Out stays in pixel art. Limit the seasonal visuals to the launch screen and instrument frames. */
+ html[data-holiday] .home-mode::before {background-image:url(yuletide-harbor.webp)}
+ html[data-holiday] .home-mode .logo img{content:url(yuletide-flight-title.webp)}
+ html[data-holiday] :is(.home-mode,.flying) {--ice:#89ffe0;--sun:#ffdc75}
+ html[data-holiday] :is(.home-mode,.flying) :is(.metal,.instrument,.site #sa-account .sa-btn) {
+   background-color:#0b373ce8;box-shadow:inset 0 0 0 2px #6aa9a3,inset 0 -4px #09464c,0 3px #060a22
+ }
+ html[data-holiday] :is(.home-mode,.flying) .metal[aria-pressed=true]{
+   box-shadow:inset 0 0 0 2px #8fffe3,inset 0 -5px #117261,0 3px #060a22
+ }
+ html[data-holiday] .home-mode .choice.rotor::before{filter:hue-rotate(90deg) saturate(1.25)}
+ html[data-holiday] .home-mode .choice.rotor .choiceText>span{color:#fff1e0}
+ html[data-holiday] #hud #stats {position:relative}
+ html[data-holiday] #hud #stats::after {
+   content:"";position:absolute;pointer-events:none;right:-10px;top:-11px;
+   width:32px;height:23px;background:url(yuletide-flight-holly.webp) center/contain no-repeat
+ }
+ html[data-holiday] :is(#fomenu,#folio) h2::after,
+ html[data-holiday] #log .bookhead h2::after,html[data-holiday] #settings .bookhead h2::after{
+   content:"";display:inline-block;flex:none;vertical-align:middle;
+   width:33px;height:25px;background:url(yuletide-flight-holly.webp) center/contain no-repeat
+ }
+ html[data-holiday] #glass .bezel::before {background:#0c353a}
+ html[data-holiday] #glass .bezel:hover::before,
+ html[data-holiday] #glass .bezel[aria-pressed=true]::before {background:#185650}
+ html[data-holiday] #glass #where::after {background:url(yuletide-flight-holly.webp) right 3px top 0/25px auto no-repeat;z-index:1}
+ html[data-holiday] :is(dialog#log,dialog#settings) {border-color:#9ac7bb;background-color:#0a242e}
+ @media(max-aspect-ratio:1/1){html[data-holiday] .home-mode::before{background-image:url(yuletide-portrait.webp)}}
+ @media(max-width:680px){
+   html[data-holiday] .party-head::after {height:14px;background-size:96px auto}
+   html[data-holiday] .party-menu .party-head::after {height:21px;background-size:130px auto}
+   html[data-holiday] .party-sheet::after {width:35px;height:34px;right:-2px;top:-9px}
+   html[data-holiday] #hud #stats::after {width:22px;height:17px;top:-7px;right:-6px}
+   html[data-holiday] #glass #where::after{background-size:17px auto}
+   html[data-holiday] .sa-dispenser .dp-slip::after {width:25px;height:24px}
+ }
+}

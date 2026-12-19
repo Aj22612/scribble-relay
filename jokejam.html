@@ -37,6 +37,8 @@
 <link rel="stylesheet" href="/arcade/wardrobe.css">
 <link rel="stylesheet" href="/arcade/dispenser.css">
 <link rel="prefetch" href="/arcade/jokejam-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-1.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-2.webp" as="image"><link rel="prefetch" href="/arcade/jokejam-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-jokejam.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
+<link rel="stylesheet" href="/arcade/showtime.css">
+<script src="/arcade/game-season.js" data-game></script>
 </head>
 <body class="party-menu" data-party="jokejam">
 <header class="party-head"><div class="head-row">
@@ -140,7 +142,7 @@ const settingsLine=(title,hint,field,current,choices)=>`<div class="setting">
 const bools=[[0,'Off'],[1,'On']];
 const readiness=()=>`<div class="ready" role="status" aria-live="polite"><span class="jj-meter" aria-hidden="true">${Array.from({length:S.total||0},(_,i)=>`<i class="${i<S.ready?'lit':''}"></i>`).join('')}</span>
   <b>${S.ready} of ${S.total} ready${S.early?'!':''}</b></div>`;
-const hold=(label,title,detail='',status=false)=>`<section class="jj-hold paper"><img src="/arcade/jokejam-hero.webp" alt="">
+const hold=(label,title,detail='',status=false)=>`<section class="jj-hold paper"><img src="/arcade/jam-writers-room.webp" alt="">
   <div><span class="kicker">${label}</span><h1>${title}</h1>${detail?`<p>${detail}</p>`:''}${status?readiness():''}</div></section>`;
 
 // Keyboard-friendly popups, including destructive confirmations and bank editing.
@@ -275,7 +277,7 @@ function lobby(){
          '<p class="waiting" role="status">Waiting for the host to start the show…</p>'}
     </section>
     ${me.host?`<details class="paper settings" id="jj-settings" ${matchMedia('(min-width: 841px)').matches?'open':''}>
-      <summary><span>${jIcon('settings')} Show settings</span>${jIcon('down')}</summary>
+      <summary><span><img alt="" class="ico pic-ico" src="/arcade/season-gear.webp"> Show settings</span>${jIcon('down')}</summary>
       <div class="jj-settings-body">
         ${settingsLine('Timing','Relaxed gives twice as long to write and vote.','relax',+set.relaxed,[[0,'Standard'],[1,'Relaxed']])}
         ${settingsLine('Audience voting','Let spectators on their own devices vote.','aud',+set.audience,bools)}
@@ -357,7 +359,7 @@ function wireWriting(encore=false){
     const id=inp.dataset.mid;
     inp.oninput=()=>{
       drafts[id]=inp.value;
-      const c=$(`[data-cnt="${id}"]`);if(c)c.textContent=inp.value.length+'/'+max;
+      const c=$(`[data-cnt="${id}"]`);if(c){c.textContent=inp.value.length+'/'+max;c.classList.toggle('full',inp.value.length===max)}
       clearTimeout(draftT[id]);
       draftT[id]=setTimeout(()=>act({t:'draft',mid:encore?undefined:id,text:inp.value}),600);
     };

@@ -326,9 +326,10 @@
   // ---- game invites from friends: a card pops up on any page ----
   const shownInv = new Set();
   async function checkInvites(dismiss) {
-    if (!user || !cfg.accounts || document.hidden) return;
+    if (!user || !cfg.accounts || document.hidden || !ArcadePrefs.get('invites')) return;
+    const recipient = user.id;
     let d; try { d = await api('/api/auth/invites', dismiss ? { dismiss } : {}); } catch (e) { return; }
-    if (!d || !d.invites) return;
+    if (!d || !d.invites || recipient !== user?.id || !ArcadePrefs.get('invites')) return;
     let box = document.querySelector('.sa-inv');
     for (const i of d.invites) {
       if (shownInv.has(i.id)) continue;
@@ -340,9 +341,15 @@
       card.querySelector('[data-x]').onclick = () => { card.remove(); checkInvites(i.id); };
       card.querySelector('[data-j]').onclick = () => { api('/api/auth/invites', { dismiss: i.id }).catch(() => {}); location.href = i.url; };
       box.appendChild(card);
-      try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+      try { ArcadePrefs.get('vibrate') && navigator.vibrate && navigator.vibrate(120); } catch (e) {}
     }
   }
+  window.addEventListener('arcade-settings', ({detail}) => {
+    if (!detail.account && !detail.changed.includes('invites')) return;
+    shownInv.clear();
+    document.querySelector('.sa-inv')?.remove();
+    if (ArcadePrefs.get('invites') && cfgReady) checkInvites();
+  });
   setInterval(() => checkInvites(), 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkInvites(); });
 
@@ -400,4 +407,128 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
   // Installable app: register the service worker (see /sw.js).
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+})();
+
+/* Player choices live in the browser. Keep both existing sound controls in sync. */
+(() => {
+  'use strict';
+  const defaults = Object.freeze({
+    seasonal:true, motion:false, large:false, contrast:false, partySound:true, flightSound:false,
+    invites:true, vibrate:true, rooms:true, remember:false, updates:true
+  });
+  const fallback = new Map(), stores = [];
+  for (const name of ['localStorage','sessionStorage']) {
+    try { if (window[name]) stores.push(window[name]); } catch {}
+  }
+  const scope = () => window.SA?.user?.()?.id || 'guest';
+  const key = name => name === 'partySound' ? 'sa-sound' : name === 'flightSound' ? 'fo-sound' :
+    'sa-option:' + name + ':' + scope();
+  function read(k) {
+    if (fallback.has(k)) return fallback.get(k);
+    for (const store of [...stores].reverse()) {
+      try { const value = store.getItem(k); if (value != null) return value; } catch {}
+    }
+    return null;
+  }
+  function write(k,v) {
+    for (const store of stores) {
+      try {
+        store.setItem(k,v);
+        if (store.getItem(k) === v) { fallback.delete(k);
+          if (store === stores[0] && stores[1]) {try { stores[1].removeItem(k); } catch {}}
+          return true; }
+      } catch {}
+    }
+    fallback.set(k,v);
+    return false;
+  }
+  function get(name) {
+    if (!Object.hasOwn(defaults,name)) return false;
+    if (name === 'seasonal' && window.ArcadeSeason) return window.ArcadeSeason.enabled();
+    const value = read(key(name));
+    if (value !== 'on' && value !== 'off' && value !== 'true' && value !== 'false') return defaults[name];
+    return value === 'on' || value === 'true';
+  }
+  function save(name, value) {
+    if (name === 'seasonal' && window.ArcadeSeason) return window.ArcadeSeason.set(!!value);
+    return write(key(name),name === 'flightSound' ? String(!!value) : value ? 'on' : 'off');
+  }
+  let prev = {}, viewer;
+  function refresh() {
+    const next = {}, changed = [];
+    for (const name of Object.keys(defaults)) {
+      next[name] = get(name);
+      if (prev[name] !== next[name]) changed.push(name);
+    }
+    const account = viewer !== scope();
+    if (!account && !changed.length) return;
+    viewer = scope();
+    prev = next;
+    for (const name of ['motion','large','contrast']) {
+      document.documentElement.toggleAttribute('data-sa-' + name,next[name]);
+    }
+    window.dispatchEvent(new CustomEvent('arcade-settings',{detail:{changed,account}}));
+  }
+  function set(name,value) {
+    if (!Object.hasOwn(defaults,name)) return false;
+    const saved = save(name,value);
+    if (name === 'remember' && !value) write(key('filter'),'all');
+    refresh();
+    return saved;
+  }
+  function reset() {
+    const saved = Object.entries(defaults).map(([name,value]) => save(name,value));
+    write(key('filter'),'all');
+    refresh();
+    return saved.every(Boolean);
+  }
+  const valid = ['all','multi','solo'];
+  function filter(mode) {
+    if (!get('remember')) return 'all';
+    if (valid.includes(mode)) write(key('filter'),mode);
+    const value = read(key('filter'));
+    return valid.includes(value) ? value : 'all';
+  }
+  window.ArcadePrefs = {get,set,refresh,reset,filter,
+    readRelease:()=>read('sa-release-read'), markRelease:id=>write('sa-release-read',id)};
+  window.addEventListener('pageshow',refresh);
+  window.addEventListener('focus',refresh);
+  window.addEventListener('storage',e => {
+    if (!e.key || /^(sa-option:|sa-seasonal:|sa-sound$|fo-sound$)/.test(e.key)) {
+      if (e.key) fallback.delete(e.key); else fallback.clear();
+      refresh();
+    }
+  });
+  window.SA?.onChange?.(refresh);
+  refresh();
+})();
+
+/* Game menus and the home screen share one launch notice per release. */
+(() => {
+  const version = new URL(document.currentScript.src).search;
+  const prefs = document.createElement('link');
+  prefs.rel = 'stylesheet';
+  prefs.href = '/arcade/preferences.css' + version;
+  document.head.append(prefs);
+  if (!/^\/(?:index\.html|hub\.html|scribble-relay|joke-jam|scam-hammer|far-out)?\/?$/.test(location.pathname)) return;
+  const button = document.getElementById('changelogs');
+  let pending = false;
+  function loadHistory() {
+    const log = document.createElement('script');
+    log.src = '/arcade/changelogs.js' + version;
+    if (button) {
+      button.onclick = () => {pending = true};
+      log.onload = () => {
+        button.onclick = null;
+        if (pending) button.click();
+      };
+      log.onerror = () => {
+        log.remove();
+        button.onclick = () => {pending = true; loadHistory()};
+        if (pending) window.Arcade?.modal('<div class="inner"><h2>Changelogs</h2><p>Reconnect to load the update history.</p></div>');
+      };
+    }
+    document.head.append(log);
+  }
+  loadHistory();
 })();

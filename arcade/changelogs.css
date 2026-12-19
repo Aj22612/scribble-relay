@@ -1,0 +1,72 @@
+/* Same printed panel and painted controls as the arcade's How to play dialog.
+   A self-contained type scale keeps each game's HUD styles out of the reader. */
+@font-face{font-family:LogDisplay;src:url(BarlowCondensed_700Bold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:LogBody;src:url(Nunito_400Regular.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:LogBody;src:url(Nunito_700Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+html:has(#sa-log[open]),body:has(#sa-log[open]) {overflow:hidden!important}
+dialog#sa-log {
+  position:fixed;inset:0;margin:auto;padding:6px 7px 8px;border:0;
+  border-image:url(card-stock.webp) 99 fill /18px/0 stretch;
+  background:none;box-shadow:none;border-radius:14px;
+  width:min(498px,100vw - 22px);max-width:none;min-width:0;
+  height:min(724px,94vh);height:min(724px,94dvh);min-height:0;max-height:none;
+  color:#141d38;text-align:left;overflow:hidden;
+  font:400 16px/1.38 LogBody,system-ui,sans-serif;text-transform:none;letter-spacing:normal;
+  text-shadow:none;filter:drop-shadow(0 4px 4px #0307234d);color-scheme:light;box-sizing:border-box
+}
+dialog#sa-log[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+dialog#sa-log::backdrop {background:#0b112bbd;backdrop-filter:blur(3px)}
+#sa-log * {box-sizing:border-box;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+#sa-log .log-reader {position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#99723a77 transparent;border-radius:9px 9px 0 0;scroll-padding-top:40px;touch-action:pan-y pinch-zoom}
+#sa-log .log-reader:focus{outline:none}
+#sa-log .log-reader:focus-visible {outline:0}
+#sa-log .log-page {display:block;margin:0;padding:0;min-height:100%}
+#sa-log .log-ill {display:block;max-width:none;width:100%;height:auto;aspect-ratio:2;object-fit:cover;border:0;border-bottom:2px solid #172241}
+#sa-log .note-body {padding:20px 23px 22px}
+#sa-log .log-kicker {font:800 12px/1.35 LogBody,system-ui,sans-serif;color:#983242;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+#sa-log .log-kicker time {color:#414f66;letter-spacing:.05em}
+#sa-log .note-body h2 {margin:0 0 15px;display:block;text-align:left;color:#141d38;letter-spacing:.008em;font:700 clamp(27px,7vw,35px)/1.04 LogDisplay,Impact,sans-serif;text-transform:uppercase;text-shadow:none;-webkit-text-stroke:.012em}
+#sa-log ol {display:grid;gap:13px;list-style:none;counter-reset:note;padding:0;margin:0}
+#sa-log li {counter-increment:note;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;line-height:1.38;margin:0;padding:0;list-style:none;text-wrap:pretty}
+#sa-log li::before {content:counter(note);display:grid;place-items:center;border-radius:50%;aspect-ratio:1;padding:0 0 3px;color:#101a35;background:url(ink-sun.webp) center/100% 100% no-repeat;font:700 18px/1 LogDisplay,Impact,sans-serif}
+#sa-log button {appearance:none;border:0;box-shadow:none;transform:none;cursor:pointer;background:none;border-radius:0;margin:0;min-width:0;min-height:0;height:auto;width:auto;padding:0;text-transform:none;color:inherit;text-shadow:none;font:700 16px/1.28 LogBody,system-ui,sans-serif;touch-action:manipulation}
+#sa-log .note-body b {font-weight:700;color:inherit}
+#sa-log .note-body :is(a,.log-pack) {display:inline;font:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;color:#164c96}
+#sa-log .note-body :is(a,.log-pack):hover {color:#963128}
+#sa-log button:focus-visible,#sa-log a:focus-visible {outline:3px solid #164c96;outline-offset:2px}
+#sa-log button.log-x {display:grid;place-items:center;z-index:4;position:absolute;top:13px;right:16px;width:39px;height:39px;background:url(ink-paper.webp) center/100% 100% no-repeat;border-radius:50%;padding-bottom:4px;font-size:26px;line-height:1}
+#sa-log .log-actions {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 22px 10px;border-top:1px dashed #96734499;margin:0 6px}
+#sa-log button.log-jump {display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;color:#172d5c}
+#sa-log button.log-jump:hover {text-decoration:underline;text-underline-offset:3px}
+#sa-log button.log-ok {min-width:106px;padding:9px 21px 14px;border-image:url(ink-navy.webp) 58 166 66 fill /14px 24px 17px/0 stretch;color:white}
+#sa-log button:is(.log-x,.log-ok):hover {filter:brightness(1.12)}
+#sa-log button:is(.log-x,.log-ok):active {transform:translateY(2px)}
+html[data-sa-large] dialog#sa-log {font-size:18px}
+@media(max-width:500px) {
+  #sa-log .note-body {padding:17px 14px 20px}
+  #sa-log .log-actions {padding:8px 9px}
+  #sa-log li {grid-template-columns:27px minmax(0,1fr);gap:8px}
+  #sa-log button.log-ok {min-width:84px;padding-inline:16px}
+  #sa-log button.log-jump {gap:6px;font-size:14px}
+  #sa-log button.log-jump img {width:22px;height:auto}
+  #sa-log button.log-x {top:10px;right:11px}
+}
+@media(max-width:350px){#sa-log button.log-jump img{display:none}}
+@media(max-height:450px) {
+  #sa-log .log-actions {padding-block:3px}
+  #sa-log .log-ill {max-height:38dvh}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #sa-log[open] {animation:sa-log-open .2s ease-out}
+  @keyframes sa-log-open {from{opacity:.4;transform:translateY(6px)}}
+}
+@media(forced-colors:active) {
+  dialog#sa-log {border:2px solid CanvasText;background:Canvas}
+  #sa-log button {background:ButtonFace;color:ButtonText;border:1px solid ButtonText}
+}
+
+#sa-log .log-count{float:right;font-size:12px;letter-spacing:.06em;color:#4e5464;font-variant-numeric:tabular-nums}
+#sa-log .log-kicker{padding-right:1px}
+#sa-log .log-reader:focus-visible:has(:focus-visible){outline:0}
+#sa-log .log-actions{background:transparent}
+@media(max-width:360px){#sa-log .log-kicker,#sa-log .log-count{font-size:11px}}

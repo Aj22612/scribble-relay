@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="/arcade/wardrobe.css">
 <link rel="stylesheet" href="/arcade/dispenser.css">
 <link rel="prefetch" href="/arcade/scribble-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-1.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-2.webp" as="image"><link rel="prefetch" href="/arcade/scribble-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-scribble.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
+<script src="/arcade/game-season.js" data-game></script>
 </head>
 <body class="party-menu" data-party="scribble">
 <header class="party-head"><div class="head-row">
@@ -100,18 +101,29 @@ const kind=t=>t===0?'write':t%2?'draw':'guess';
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)};
-let curFinish=null;
+let curFinish=null,turnCleanup=null,nearEnd=null;
+function leaveTurn(){
+  stopTimer();curFinish=null;nearEnd=null;
+  if(turnCleanup)turnCleanup();
+  turnCleanup=null;
+}
 let tick=null,tStart=0,tEnd=0,tOnEnd=null;const stopTimer=()=>{clearInterval(tick);tick=null};
 const fmt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+'s';
-function startTimer(secs,onEnd){tOnEnd=onEnd;tStart=Date.now();setTimer(secs)}
+function startTimer(secs,onEnd,deadline){tOnEnd=onEnd;tStart=Date.now();setTimer(secs,deadline)}
 // Change the running countdown; keeps time already used, always leaves at least 5s.
-function setTimer(secs){
+function setTimer(secs,deadline){
   stopTimer();const el=$('#timer');if(!el)return;
-  if(!secs){el.hidden=true;return}
+  const hint=$('#draw-status');
+  if(hint)hint.textContent=secs?'Your drawing sends automatically at zero.':'No timer. Choose Done drawing when ready.';
+  if(!secs){el.hidden=true;tEnd=0;return}
   const left=Math.max(5,Math.round(secs-(Date.now()-tStart)/1000));
-  tEnd=Date.now()+left*1000;el.hidden=false;
-  const show=()=>{const l=Math.max(0,Math.ceil((tEnd-Date.now())/1000));el.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');el.classList.toggle('low',l<=10);if(l<=0){stopTimer();tOnEnd&&tOnEnd()}};
-  show();tick=setInterval(show,250);
+  tEnd=deadline||Date.now()+left*1000;el.hidden=false;
+  let backedUp=false;
+  const show=()=>{
+    const ms=tEnd-Date.now();
+    if(ms>0&&ms<=800&&!backedUp){backedUp=true;nearEnd?.()}
+    const l=Math.max(0,Math.ceil(ms/1000));el.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');el.classList.toggle('low',l<=10);if(l<=0){stopTimer();tOnEnd&&tOnEnd()}};
+  tick=setInterval(show,150);show();
 }
 
 // Invite code from the link: /game?join=abcd (preferred) or the older /game#abcd
@@ -128,7 +140,7 @@ const V={screen:'home',key:''};
 
 /* ---------- home ---------- */
 function home(msg){
-  stopTimer();if(O){const c=O.code;O=null;stopPoll();api({t:'leave',code:c}).catch(()=>{})}
+  leaveTurn();if(O){const c=O.code;O=null;stopPoll();api({t:'leave',code:c}).catch(()=>{})}
   {const b=document.getElementById('hmbtn');if(b)b.remove();const m=document.getElementById('hm');if(m)m.remove()}
   V.screen='home';V.key='';
   const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('sr-name','');
@@ -144,8 +156,8 @@ function home(msg){
 
 /* ---------- turn UI (shared by both modes) ---------- */
 
-function renderTurn({who,turn,n,prev,timer,done,force}){
-  stopTimer();curFinish=null;
+function renderTurn({who,turn,n,prev,timer,done,force,room,deadline}){
+  leaveTurn();
   const k=kind(turn);
   const top=`<div class="turnbar">
     <div class="byline">${srChip(turn,n)}<span class="turn-name">${esc(who)}</span></div>
@@ -175,7 +187,7 @@ function renderTurn({who,turn,n,prev,timer,done,force}){
           </div>
           <div class="sr-commit"><button id="hide" class="toggle" aria-pressed="false">${ink('eye')}Hide drawing</button><button class="go" id="done">${doneLabel}</button></div>
         </div>
-      </div></section>`;
+      </div><small id="draw-status" class="muted" role="status" style="display:block;text-align:center;margin-top:6px"></small></section>`;
     let hidden=false;
     $('#hide').onclick=()=>{
        hidden=!hidden;
@@ -188,9 +200,29 @@ function renderTurn({who,turn,n,prev,timer,done,force}){
        $('#tools').style.visibility=hidden?'hidden':'';
        $('#cv').style.visibility=hidden?'hidden':'';
     };
-    const pad=makePad($('#cv'),$('#tools'));
-    const finish=()=>{$('#done').disabled=true;$('#done').textContent='Sending…';send({type:'img',skip:pad.empty(),v:pad.data()})};
-    $('#done').onclick=finish;startTimer(timer,finish);curFinish=finish;
+    const cv=$('#cv'), doneButton=$('#done'), tools=$('#tools');
+    let backup;
+    const pad=makePad(cv,tools,()=>backup?.changed());
+    if(room){
+      backup=sketchBackup(room,turn,cv,pad);
+      nearEnd=backup.flush;
+    }
+    turnCleanup=()=>{backup?.close();pad.close()};
+    const finish=()=>{
+      if(sent||!cv.isConnected)return;
+      // Sample actual canvas pixels, even during a stroke or behind Hide drawing.
+      const drawing=backup?backup.final():pad.snapshot();
+      doneButton.disabled=true;doneButton.textContent='Sending…';
+      tools.inert=true;pad.lock(true);
+      send(drawing);
+    };
+    const submit=done;
+    done=(e,retry)=>submit(e,()=>{
+      retry();tools.inert=false;pad.lock(false);
+      doneButton.disabled=false;doneButton.innerHTML=doneLabel;curFinish=finish;
+      backup?.resume();
+    });
+    doneButton.onclick=finish;curFinish=finish;startTimer(timer,finish,deadline);
   }else{
     const w=k==='write';
     app.innerHTML=`<section class="card sr-turn ${w?'sr-write':'sr-guess'}">${top}
@@ -298,7 +330,8 @@ function floodFill(ctx,x0,y0,hex){
 }
 
 /* ---------- drawing pad ---------- */
-function makePad(cv,tools){
+function makePad(cv,tools,changed){
+  let locked=false;
   const ctx=cv.getContext('2d');ctx.lineCap='round';ctx.lineJoin='round';
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
   let color=COLORS[0],slot=0,size=SIZES[1],erase=false,fill=false,drawing=false,last=null;
@@ -311,8 +344,8 @@ function makePad(cv,tools){
   const image=()=>ctx.getImageData(0,0,cv.width,cv.height);
   const snap=()=>{hist.push(image());future.length=0;if(hist.length>30)hist.shift();refreshUndo()};
   function restore(from,to){
-    if(!from.length||drawing)return;
-    to.push(image());ctx.putImageData(from.pop(),0,0);refreshUndo();
+    if(locked||!from.length||drawing)return;
+    to.push(image());ctx.putImageData(from.pop(),0,0);refreshUndo();changed();
   }
   const undo=()=>restore(hist,future),redo=()=>restore(future,hist);
   const render=()=>{
@@ -349,16 +382,16 @@ function makePad(cv,tools){
       tools.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===size)))
     };
     cv.style.cursor=fill?'cell':'crosshair';
-    tools.querySelector('#cl').onclick=()=>{snap();ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height)};
+    tools.querySelector('#cl').onclick=()=>{snap();ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);changed()};
     refreshUndo();
     if(restoreId)document.getElementById(restoreId)?.focus({preventScroll:true});
   };
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
   const scale=()=>cv.width/cv.getBoundingClientRect().width;
-  cv.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();if(fill){snap();const p=pos(e);floodFill(ctx,p.x|0,p.y|0,color);return}cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
-    ctx.fillStyle=erase?'#fff':color;ctx.beginPath();ctx.arc(last.x,last.y,size*scale()/2,0,Math.PI*2);ctx.fill()};
+  cv.onpointerdown=e=>{if(locked||!e.isPrimary||e.button!==0)return;e.preventDefault();if(fill){snap();const p=pos(e);floodFill(ctx,p.x|0,p.y|0,color);changed();return}cv.setPointerCapture(e.pointerId);snap();drawing=true;last=pos(e);
+    ctx.fillStyle=erase?'#fff':color;ctx.beginPath();ctx.arc(last.x,last.y,size*scale()/2,0,Math.PI*2);ctx.fill();changed()};
   cv.onpointermove=e=>{if(!drawing||!e.isPrimary)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':color;ctx.lineWidth=size*scale();
-    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;changed()};
   cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.isPrimary)drawing=false};
 
   const key=e=>{
@@ -370,15 +403,104 @@ function makePad(cv,tools){
   document.addEventListener('keydown',key);
   render();
   return{
-    // Check the final RGB pixels so clearing or undoing every stroke counts as a blank turn.
-    empty:()=>!image().data.some((value,i)=>i%4!==3&&value!==255),
-    data:()=>{document.removeEventListener('keydown',key);return cv.toDataURL('image/jpeg',.92)}
+    lock(on){locked=on;if(on)drawing=false},
+    close(){document.removeEventListener('keydown',key)},
+    snapshot(){
+      // Check actual RGB values. Undoing the last stroke or clearing must
+      // replace any older backup, and a blank turn never earns credit.
+      const skip=!image().data.some((value,i)=>i%4!==3&&value!==255);
+      let v=cv.toDataURL('image/png');
+      if(v.length>1_500_000)v=cv.toDataURL('image/jpeg',.9);
+      return {type:'img',v,skip};
+    }
+  };
+}
+
+// Coalesce edits. Keep one recovery slot per tab, and at most one ordinary
+// upload in flight. Only a final submit locks the canvas or advances play.
+function sketchBackup(room,turn,cv,pad){
+  const slot='sr-live-drawing';
+  const identity=[room.code,room.game.drawStarted,turn,myId,window.SA?.user?.()?.id].join(':');
+  const status=$('#draw-status');
+  let pending=0,dirty=false,writing=false,closed=false,committed=false;
+  let lastUpload=0,seq=Date.now(),restoring=null;
+  const current=()=>!closed&&!committed&&cv.isConnected&&room===O;
+  const cache=e=>{
+    try{sessionStorage.setItem(slot,JSON.stringify({identity,seq,e}))}catch{}
+  };
+  const remember=()=>{
+    const e=restoring||pad.snapshot();
+    seq=Math.max(Date.now(),seq+1);cache(e);
+    return e;
+  };
+  function schedule(){
+    if(!pending&&!writing&&current())pending=setTimeout(()=>flush(false),Math.max(400,lastUpload+1800-Date.now()));
+  }
+  function changed(){
+    if(!current())return;
+    restoring=null;dirty=true;schedule();
+  }
+  function flush(urgent=true){
+    clearTimeout(pending);pending=0;
+    if(!current()||!dirty||(!urgent&&writing))return;
+    const e=remember();
+    dirty=false;lastUpload=Date.now();writing=true;
+    const version=seq;
+    api({t:'draft',turn,seq:version,code:room.code,e},urgent&&e.v.length<60000)
+      .then(()=>{
+        if(current()&&seq===version&&status.dataset.retry){
+          delete status.dataset.retry;
+          status.textContent='Drawing backed up.';
+        }
+      })
+      .catch(()=>{
+        if(!current()||seq!==version)return;
+        dirty=true;
+        if(!status.dataset.retry){status.dataset.retry='1';status.textContent='Reconnecting to back up your drawing…'}
+      })
+      .finally(()=>{
+        if(seq!==version)return;
+        writing=false;if(dirty)schedule();
+      });
+  }
+  const hidden=()=>{if(document.hidden)flush()};
+  addEventListener('pagehide',flush);
+  document.addEventListener('visibilitychange',hidden);
+  // A private, per-tab cache avoids ever returning someone's in-progress
+  // image through the public game endpoint. Stale turns are never restored.
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(slot)||'null');
+    if(saved?.identity===identity&&saved.e?.type==='img'){
+      seq=Math.max(seq,saved.seq||0);restoring=saved.e;
+      const im=new Image();
+      im.onload=()=>{
+        if(!current()||!restoring)return;
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        changed();
+      };
+      im.onerror=()=>{restoring=null};
+      im.src=restoring.v;
+    }
+  }catch{}
+  return {
+    changed,flush,
+    final(){
+      committed=true;clearTimeout(pending);pending=0;
+      return remember();
+    },
+    resume(){committed=false;writing=false;dirty=true;schedule()},
+    close(){
+      closed=true;clearTimeout(pending);
+      removeEventListener('pagehide',flush);
+      document.removeEventListener('visibilitychange',hidden);
+      try{if(JSON.parse(sessionStorage.getItem(slot)||'null')?.identity===identity)sessionStorage.removeItem(slot)}catch{}
+    }
   };
 }
 
 /* ---------- reveal UI (shared) ---------- */
 function renderReveal({chains,c,step,ctrl,go,again,leave,hostName,extra}){
-  stopTimer();
+  leaveTurn();
   const chain=chains[c]||[];
   const doneChain=step>=chain.length;
   const nm=e=>e.name??e.by;
@@ -428,7 +550,7 @@ function renderReveal({chains,c,step,ctrl,go,again,leave,hostName,extra}){
 /* =================== ONE-SCREEN MODE =================== */
 let L={players:ls.get('sr-players',[]).slice(0,MAX).map(String),time:'normal'};
 function localSetup(){
-  stopTimer();V.screen='local';
+  leaveTurn();V.screen='local';
   const n=L.players.length;
 
   app.innerHTML=`<div class="setup">
@@ -460,7 +582,7 @@ function localStart(){
 }
 const lchain=(p,t)=>L.at[(L.pos[p]+t)%L.n];
 function localPass(){
-  stopTimer();
+  leaveTurn();
   const who=L.players[L.idx],k=kind(L.turn);
 
   app.innerHTML=`<section class="card pass">
@@ -492,8 +614,8 @@ function localReveal(){
 /* =================== ONLINE MODE =================== */
 const myId=ls.get('sr-id','')||(()=>{const v=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('sr-id',v);return v})();
 let O=null,pollT=null,fails=0;
-async function api(m){
-  const r=await fetch('/api/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...m,id:myId,code:m.code||(O&&O.code)})});
+async function api(m,keepalive=false){
+  const r=await fetch('/api/act',{keepalive,method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...m,id:myId,code:m.code||(O&&O.code)})});
   const d=await r.json().catch(()=>({error:'Server error.'}));
   if(d.error)throw d.error;return d;
 }
@@ -514,26 +636,27 @@ async function hostGame(name,emoji){const d=await api({t:'create',name,emoji});a
 async function joinGame(code,name,emoji){const d=await api({t:'join',code,name,emoji});await enter(d.code,name)}
 async function enter(code,name){
   stopPoll();
-  O={code,name,game:null,entries:{},v:0,e:0};
+  O={code,name,game:null,entries:{},v:0,e:0,request:0,offset:0};
   ls.set('sr-last',code);V.screen='online';V.key='';
   app.innerHTML='<section class="card sr-loading" role="status"><h2>Joining lobby<span class="dots"></span></h2></section>';
   poll();
 }
 function stopPoll(){clearTimeout(pollT);pollT=null}
 async function poll(){
-  if(!O)return;const me=O;
+  if(!O)return;stopPoll();const me=O,request=++me.request,started=Date.now();
   try{
     const r=await fetch(`/api/poll?code=${encodeURIComponent(me.code)}&id=${encodeURIComponent(myId)}&v=${me.v}&e=${me.e}`,{cache:'no-store'});
     const d=await r.json();
-    if(O!==me)return;
+    if(O!==me||request!==me.request)return;
+    if(Number.isFinite(d.serverNow))me.offset=d.serverNow-(started+Date.now())/2;
     if(fails>2)toast('Reconnected!');fails=0;
     if(d.gone){O=null;home('That lobby closed. The server may have restarted. Make a new one.');return}
     (d.entries||[]).forEach(x=>me.entries[x.key]=x.e);me.e=d.e;
     if(d.game){me.game=d.game;me.v=d.game.v}
     orender();
     Party.payout(d.payout||me.game?.payout);
-  }catch(e){if(++fails===3)toast('Connection lost. Retrying…')}
-  if(O===me)pollT=setTimeout(poll,900);
+  }catch(e){if(O!==me||request!==me.request)return;if(++fails===3)toast('Connection lost. Retrying…')}
+  if(O===me&&request===me.request)pollT=setTimeout(poll,900);
 }
 const isHost=()=>O&&O.game&&O.game.host===myId;
 const anon=()=>!!(O&&O.game&&O.game.anon);
@@ -555,25 +678,34 @@ function orender(){
   const pos=order.indexOf(myId);
   const missing=order.map((id,p)=>({id,done:!!O.entries[ekey((p+T)%n,T)]}));
   if(pos<0||O.entries[ekey((pos+T)%n,T)])return waitView(T,n,missing,pos<0);
-  const key='turn:'+T;
+  const key='turn:'+T,room=O;
+  const deadline=kind(T)==='draw'&&g.drawEnd?g.drawEnd-room.offset:0;
   if(V.key===key){
     if(g.force&&g.force.T===T&&curFinish){toast('The host ended this turn!');curFinish();return}
     const want=turnSecs(g,T);
-    if(curFinish&&want!==O.curSecs){O.curSecs=want;setTimer(want);toast(want?'The host changed the timer':'The host turned off the timer')}
+    if(curFinish&&(want!==O.curSecs||O.end!==g.drawEnd)){O.curSecs=want;O.end=g.drawEnd;setTimer(want,deadline);toast(want?'The host changed the timer':'The host turned off the timer')}
     return}
   V.key=key;
   const c=(pos+T)%n;
   const forceFn=isHost()?()=>forceFinish():null;
-  O.curSecs=turnSecs(g,T);
-  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:O.curSecs,force:forceFn,done:async(e,retry)=>{
-    for(let i=0;i<3;i++){
-      try{await api({t:'submit',e});if(O){V.key='';poll()}return}
-      catch(x){if(x==='Drawing was too big.'&&e.type==='img'){try{e={...e,v:await shrink(e.v)}}catch(y){}}
-        else if(typeof x==='string'){toast(x);return}
-        await new Promise(r=>setTimeout(r,1200))}
+  O.curSecs=turnSecs(g,T);O.end=g.drawEnd;
+  renderTurn({who:anon()?'Hidden':O.name,turn:T,n,prev:O.entries[ekey(c,T-1)],timer:O.curSecs,force:forceFn,room,deadline,done:async(e,retry)=>{
+    const active=()=>O===room&&V.key===key;
+    for(let i=0;i<3&&active();i++){
+      try{
+        await api({t:'submit',turn:T,code:room.code,e});
+        if(active())poll();
+        return;
+      }catch(x){
+        if(!active())return;
+        if(x==='Drawing was too big.'&&e.type==='img'){try{e={...e,v:await shrink(e.v)}}catch{}}
+        else if(typeof x==='string'&&x!=='Server error.'){toast(x);break}
+        if(i<2)await new Promise(r=>setTimeout(r,380*(i+1)));
+      }
     }
+    if(!active())return;
     toast('Could not send. Check your connection and try again.');retry();
-    const b=$('#done')||$('#sub');if(b){b.disabled=false;if(b.id==='done')b.innerHTML=ink('check')+'Done drawing'}
+    if($('#sub'))$('#sub').disabled=false;
   }});
 }
 function timeControls(g,pre=''){
@@ -697,7 +829,7 @@ function lobbyView(){
 }
 
 function waitView(T,n,missing,spectator){
-  stopTimer();
+  leaveTurn();
   const key='wait:'+T;
 
   const list=()=>{

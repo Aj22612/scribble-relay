@@ -51,6 +51,10 @@ const T = { // seconds
 const DRAW_TIMES = [120, 180, 240]; // seconds for both drawings
 const SPEED = process.env.SH_FAST ? (+process.env.SH_FAST < 1 ? +process.env.SH_FAST : 0.08) : 1; // test-only: run faster
 const MAX_ART = 450000; // bytes of a drawing (data URL)
+const UPLOAD_GRACE = 1800; // real ms for the last stroke to reach us after clients freeze
+// Only the latest work in progress per canvas. Do not feed every brush change
+// into the room's permanent image store. Reconnecting clients can reseed it.
+const drafts = new WeakMap();
 
 const rooms = new Map();
 const now = () => Date.now();
@@ -145,6 +149,15 @@ function startMatch(g) {
 }
 const myLots = (g, id) => g.match.lots.filter(l => l.artist === id);
 const doneDrawing = (g, id) => myLots(g, id).every(l => l.art);
+
+function closeStudio(g) {
+  for (const L of g.match.lots) {
+    const draft = drafts.get(L);
+    if (!L.art && draft) { L.art = draft.data; L.artV++; }
+    drafts.delete(L);
+  }
+  nextLot(g);
+}
 
 // ---------------------------------------------------------------- auction
 function lot(g) { return g.match.lots[g.match.order[g.match.idx]]; }
@@ -353,9 +366,9 @@ function advance(g, t) {
   const M = g.match;
   if (g.phase === 'draw') {
     const all = live(g).every(id => doneDrawing(g, id));
-    if (all) { if (!g.early) { g.early = t + T.ready * 1000 * SPEED; bump(g); } if (t >= g.early) return nextLot(g); }
+    if (all) { if (!g.early) { g.early = t + T.ready * 1000 * SPEED; bump(g); } if (t >= g.early) return closeStudio(g); }
     else if (g.early) { g.early = null; bump(g); }
-    if (g.phaseEnd && t >= g.phaseEnd) return nextLot(g);
+    if (g.phaseEnd && t >= g.phaseEnd + UPLOAD_GRACE) return closeStudio(g);
     return;
   }
   if (g.phase === 'auction') {
@@ -434,13 +447,24 @@ function act(m) {
       g.seats = live(g).slice(0, MAX_SEATS);
       startMatch(g); return {};
     }
+    case 'restore':
+    case 'draft':
     case 'art': {
-      if (ph !== 'draw') return { error: 'Drawing time is over.' };
+      if (ph !== 'draw' || (g.paused?.at ?? now()) >= g.phaseEnd + UPLOAD_GRACE) return { error: 'Drawing time is over.' };
       const L = g.match.lots.find(l => l.id === m.lot && l.artist === me.id);
-      if (!L) return { error: 'That isn’t your painting.' };
-      const d = String(m.data || '');
-      if (!/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d) || d.length > MAX_ART) return { error: 'That drawing could not be saved. Try again.' };
-      L.art = d; L.artV++; bump(g); return { ok: true };
+      if (!L || me.left) return { error: 'That isn’t your painting.' };
+      if (L.art) return { error: 'That painting is already finished.' };
+      const prior = drafts.get(L);
+      if (type === 'restore') return { ok: true, rev: prior?.rev || 0, data: prior?.data || null };
+      // Older clients sent an unversioned finish action. Preserve that shortcut.
+      const rev = type === 'art' && m.rev == null ? (prior?.rev || 0) + 1 : m.rev;
+      if (!Number.isSafeInteger(rev) || rev < 1) return { error: 'Invalid painting revision.' };
+      if (prior && rev <= prior.rev) return { ok: true, stale: true, rev: prior.rev };
+      const data = m.data;
+      if (typeof data !== 'string' || data.length > MAX_ART || !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(data)) return { error: 'That drawing could not be saved. Try again.' };
+      if (type === 'draft') drafts.set(L, { rev, data });
+      else { drafts.delete(L); L.art = data; L.artV++; bump(g); }
+      return { ok: true, rev };
     }
     case 'bid': return placeBid(g, me, m.amount);
     case 'screw': return screw(g, me, String(m.target || ''));
@@ -485,7 +509,7 @@ function view(g, me) {
   }
   if (ph === 'draw') {
     out.ready = live(g).filter(id => doneDrawing(g, id)).length; out.total = live(g).length;
-    if (inMatch) out.mine = myLots(g, me.id).map(l => ({ lot: l.id, title: l.title, done: !!l.art }));
+    if (inMatch) out.mine = myLots(g, me.id).map(l => ({ lot: l.id, title: l.title, done: !!l.art, rev: drafts.get(l)?.rev || 0 }));
   }
   if (ph === 'auction') {
     const L = lot(g);

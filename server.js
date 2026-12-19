@@ -192,10 +192,53 @@ function makeGame(host, time, anon) {
 }
 const bump = g => { g.v++; g.touched = Date.now(); };
 const curTurn = g => { const n = g.order.length; let T = 0; while (T < n && g.order.every((_, c) => g.entries[c + '_' + T])) T++; return T; };
-function addEntry(g, key, e) { g.entries[key] = e; g.log.push({ key, e }); bump(g); }
+// In-progress sketches never go in public player data, polls, or the room
+// archive. Keep only one snapshot per unfinished seat. Final submissions
+// always win, including a deliberate clear during the last stroke.
+const pendingSketches = new WeakMap();
+const drawingTimers = new WeakMap();
+const validSketch = v => typeof v === 'string' && v.length <= 1_500_000 && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v);
+const DRAW_GRACE = 2500; // Allow the final frame to finish uploading.
+function addEntry(g, key, e) {
+  pendingSketches.get(g)?.delete(e.by);
+  g.entries[key] = e; g.log.push({ key, e }); bump(g);
+  if (curTurn(g) !== Number(key.split('_')[1])) drawClock(g);
+}
+function drawClock(g, adjust = false) {
+  if (g.phase !== 'play') return;
+  const T = curTurn(g);
+  if (g.drawTurn !== T) {
+    g.drawTurn = T;
+    g.drawStarted = Date.now();
+    pendingSketches.delete(g);
+    adjust = true;
+  }
+  if (adjust) {
+    const timed = T < g.order.length && T % 2 === 1 && !g.noTimer;
+    g.drawEnd = timed ? Math.max(Date.now() + 5000, g.drawStarted + (g.drawT || 90) * 1000) : 0;
+  }
+  const expiry = Math.min(g.drawEnd ? g.drawEnd + DRAW_GRACE : Infinity,
+    g.force?.T === T ? g.force.at + 7000 : Infinity);
+  const timer = drawingTimers.get(g);
+  if (timer && (timer.expiry !== expiry || timer.turn !== T)) {
+    clearTimeout(timer.handle);
+    drawingTimers.delete(g);
+  }
+  if (!Number.isFinite(expiry)) return;
+  if (expiry <= Date.now()) {
+    skipMissing(g, true);
+  } else if (!drawingTimers.has(g)) {
+    const handle = setTimeout(() => {
+      drawingTimers.delete(g);
+      if (games.get(g.code) === g && g.phase === 'play' && curTurn(g) === T) drawClock(g);
+    }, expiry - Date.now());
+    handle?.unref?.();
+    drawingTimers.set(g, { handle, expiry, turn: T });
+  }
+}
 const pub = g => ({ code: g.code, host: g.host, phase: g.phase, time: g.time, anon: g.anon, unmask: g.unmask, order: g.order,
   looks: g.anon && !(g.phase === 'reveal' && g.unmask) ? {} : g.looks || {},
-  names: g.names, players: g.players, drawT: g.drawT, guessT: g.guessT, noTimer: g.noTimer, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
+  names: g.names, players: g.players, drawT: g.drawT, guessT: g.guessT, noTimer: g.noTimer, drawEnd: g.drawEnd || 0, drawStarted: g.drawStarted || 0, reveal: g.reveal, next: g.next, force: g.force || null, kicked: g.kicked || [], v: g.v, gen: g.gen || 0 });
 
 // A player only earns credit for turns they actually submitted. Kicked seats,
 // timer placeholders and the host's forced skips can never add turns.
@@ -230,6 +273,7 @@ function act(m) {
   }
   const g = games.get(clean(m.code, 4).toUpperCase());
   if (!g) return { error: 'No lobby with that code.' };
+  drawClock(g); // Re-arm after a restart, or finish an elapsed drawing before accepting new work.
   if (m.t === 'join') {
     if ((g.kicked || []).includes(id)) return { error: 'The host removed you from that game.' };
     if (g.phase !== 'lobby' && !g.order.includes(id)) return { error: 'That game already started. Ask the host for a new lobby.' };
@@ -251,7 +295,21 @@ function act(m) {
         bump(g);
       }
       return {};
+    case 'draft': {
+      const T = curTurn(g), pos = g.order.indexOf(id);
+      if (g.phase !== 'play' || pos < 0 || T >= n || T !== m.turn || T % 2 !== 1 ||
+          g.entries[((pos + T) % n) + '_' + T]) return { stale: true };
+      if ((g.uids?.[id] && g.uids[id] !== m._uid) || !Number.isSafeInteger(m.seq) || m.seq < 1 ||
+          m.e?.type !== 'img' || !validSketch(m.e.v)) return { error: 'Invalid drawing backup.' };
+      let drafts = pendingSketches.get(g);
+      if (!drafts) pendingSketches.set(g, drafts = new Map());
+      if ((drafts.get(id)?.seq || 0) < m.seq) {
+        drafts.set(id, { seq: m.seq, v: m.e.v, skip: !!m.e.skip });
+      }
+      return {};
+    }
     case 'submit': {
+      if (m.turn != null && (g.phase !== 'play' || m.turn !== curTurn(g))) return { stale: true };
       if (g.phase !== 'play') return { error: 'Not your turn.' };
       const T = curTurn(g), pos = g.order.indexOf(id);
       if (pos < 0 || T >= n) return { error: 'Not your turn.' };
@@ -259,7 +317,7 @@ function act(m) {
       if (g.entries[key]) return {};
       const type = m.e && m.e.type === 'img' ? 'img' : 'text';
       let v = type === 'img' ? String(m.e.v || '') : clean(m.e && m.e.v, 90);
-      if (type === 'img' && (v.length > 1_500_000 || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v))) return { error: 'Drawing was too big.' };
+      if (type === 'img' && !validSketch(v)) return { error: 'Drawing was too big.' };
       const entry = { by: id, name: g.names[id], type, v };
       if (m.e?.skip || !v || v === '(no guess…)' || v === '(skipped)') entry.skip = true;
       if (g.uids?.[id] && g.uids[id] !== m._uid) {
@@ -277,9 +335,11 @@ function act(m) {
     case 'set': {
       // Timer settings can change any time, even mid-match.
       const secs = v => Math.max(10, Math.min(300, Math.round(+v / 5) * 5 || 10));
+      const before = g.noTimer ? 0 : g.drawT;
       if ('drawT' in m) g.drawT = secs(m.drawT);
       if ('guessT' in m) g.guessT = secs(m.guessT);
       if ('noTimer' in m) g.noTimer = !!m.noTimer;
+      if ((g.noTimer ? 0 : g.drawT) !== before) drawClock(g, true);
       if (g.phase === 'lobby' && 'anon' in m) g.anon = !!m.anon;
       bump(g); return {};
     }
@@ -307,8 +367,7 @@ function act(m) {
       if (g.phase !== 'play') return {};
       const T = curTurn(g); if (T >= n) return {};
       g.force = { T, at: Date.now() }; bump(g);
-      // Give everyone a few seconds to auto-send what they have, then skip anyone still missing.
-      setTimeout(() => { if (g.phase === 'play' && curTurn(g) === T) skipMissing(g); }, 7000);
+      drawClock(g);
       return {};
     }
     case 'reveal':
@@ -331,11 +390,16 @@ function act(m) {
   return { error: 'Unknown action.' };
 }
 
-function skipMissing(g) {
+function skipMissing(g, keepDrawings = false) {
   if (g.phase !== 'play') return;
   const n = g.order.length, T = curTurn(g); if (T >= n) return;
   g.order.forEach((p, pos) => {
     const c = (pos + T) % n, key = c + '_' + T; if (g.entries[key]) return;
+    const draft = keepDrawings && g.players[p] && pendingSketches.get(g)?.get(p);
+    if (draft) {
+      addEntry(g, key, { by: p, name: g.names[p], type: 'img', v: draft.v, skip: draft.skip });
+      return;
+    }
     const prev = g.entries[c + '_' + (T - 1)];
     const v = T === 0 ? IDEAS[Math.floor(Math.random() * IDEAS.length)] : prev && prev.type === 'text' ? prev.v : '(skipped)';
     addEntry(g, key, { by: p, name: g.names[p], type: 'text', v, skip: true });
@@ -369,7 +433,8 @@ function poll(q) {
   const id = clean(q.get('id'), 40);
   if (g.players[id]) g.players[id].seen = Date.now();
   const since = Math.max(0, parseInt(q.get('e'), 10) || 0);
-  const out = { e: g.log.length, entries: g.log.slice(since) };
+  drawClock(g);
+  const out = { e: g.log.length, entries: g.log.slice(since), serverNow: Date.now() };
   if ((parseInt(q.get('v'), 10) || 0) !== g.v) out.game = pub(g);
   if (g.phase === 'reveal' && g.order.includes(id) && g.payouts?.[id]) {
     out.payout = g.payouts[id];

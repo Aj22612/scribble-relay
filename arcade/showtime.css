@@ -1,0 +1,149 @@
+/* Backstage controls. Use the same painted type, lamps and enamel as each game's cover. */
+body:is([data-party=jokejam],[data-party=scamhammer]):not(.party-menu) .party-head #hlogo {margin-left:8px;max-width:clamp(120px,21vw,230px)}
+body:is([data-party=jokejam],[data-party=scamhammer]):not(.party-menu) .head-row .party-brand {margin:0;padding-right:13px;border-right:1px solid #ffffff47}
+body:is([data-party=jokejam],[data-party=scamhammer]) .head-row #hright #leave {
+  background:none;color:#17203b;border:0;box-shadow:none;
+  border-image:url(ink-paper.webp) 58 166 66 fill/9px 16px 10px/0 stretch;
+  padding:7px 14px 11px;min-height:40px;font:800 15px/1.1 var(--body);text-transform:none
+}
+.party-head #hright :is(.jj-room,.sh-chip:not(.sh-time,.sh-funds)){gap:8px;color:#fff8dc;letter-spacing:.035em}
+.party-head #hright .jj-room b {font-size:23px;color:#ffdb68}
+.party-head #hright :is(.jj-time,.sh-time) {
+  border:0;padding:6px 12px 9px;background:none;min-height:38px;min-width:84px;
+  border-image:url(ink-sun.webp) 58 166 66 fill/9px 16px 10px/0 stretch;
+  color:#171b32;justify-content:center;font-variant-numeric:tabular-nums
+}
+.party-head #hright :is(.jj-time.low,.sh-time:has(.low)) {border-image-source:url(ink-red.webp);color:white}
+.party-head #hright .sh-time .low{color:white}
+body[data-party] .party-head #hright :is(.jj-time,.sh-time) .ico {width:22px;height:22px}
+
+/* One art panel on the right of the perforation. Never position the small action glyphs as cover art. */
+body[data-party=jokejam] .jj-show .admit .pic-ico {position:static;z-index:auto;object-position:center;width:1.27em;height:1.27em;object-fit:contain}
+body[data-party=jokejam] .jj-show .admit .stub .actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+body[data-party=jokejam] #app .jj-show .stub .actions button {min-height:43px;padding-inline:16px;gap:6px;--jj-corners:11px 22px 13px}
+body[data-party=jokejam] .jj-show .stub h1.kicker {padding:0;color:#82132f;justify-content:center}
+body[data-party=jokejam] .jj-show .settings,body[data-party=jokejam] .jj-dialog,
+body[data-party=jokejam] .jj-show .jj-hold {
+  background:none;border:0;box-shadow:none;
+  border-image:url(card-stock.webp) 99 fill/18px/0 stretch;filter:drop-shadow(1px 3px 2px #13042266)
+}
+body[data-party=jokejam] .jj-show .settings {padding:22px clamp(19px,2vw,25px)}
+body[data-party=jokejam] .jj-show .settings summary {font-size:26px}
+body[data-party=jokejam] .jj-show .settings .setting small {color:#474658;font-size:14px;margin-top:3px;text-wrap:pretty}
+body[data-party=jokejam] .jj-show .segments {gap:3px;background:none;border:none;flex-wrap:wrap}
+body[data-party=jokejam] .jj-show .segments button {
+  border:0;box-shadow:none;background:transparent;border-image:url(ink-paper.webp) 58 166 66 fill/10px 16px 12px/0 stretch;
+  color:#1d2139;padding:6px 12px 10px;min-height:39px;font-size:16px
+}
+body[data-party=jokejam] .jj-show .segments button[aria-pressed=true] {color:#fff;border-image-source:url(ink-navy.webp)}
+html[data-holiday] body[data-party=jokejam] .jj-show .segments button[aria-pressed=true]{border-image-source:url(ink-red.webp)}
+body[data-party=jokejam] .jj-show .segments button:hover {filter:brightness(1.1)}
+body[data-party=jokejam] .jj-show .pl:not(.open) {border:0;background:none;border-radius:0;border-bottom:1px dashed #ae8464b3}
+body[data-party=jokejam] .jj-show .pl.open {border:1px dashed #b29775;border-radius:6px}
+body[data-party=jokejam] .jj-show .pl .by {min-width:0;overflow-wrap:anywhere}
+body[data-party=jokejam] .jj-show .jj-hold>img {padding:6px;object-fit:cover;border:0}
+body[data-party=jokejam] .jj-show .jj-heading h1 {text-shadow:1px 2px #170d22,0 0 7px #130621,0 0 25px #130621,0 0 42px #130621}
+body[data-party=jokejam] #app .jj-show .task {
+  background:none;border:none;box-shadow:none;border-image:url(card-stock.webp) 99 fill/18px/0 stretch;
+  filter:drop-shadow(1px 4px 1px #23081d66);padding:17px clamp(20px,2vw,29px) 15px
+}
+body[data-party=jokejam] #app .jj-show .task .kicker {height:auto;min-height:43px;padding:0 0 8px;gap:.33em;color:#7d2034}
+body[data-party=jokejam] #app .jj-show .task .kicker>span {background:url(sketch-mark.webp) center 88%/100% 55% no-repeat;padding:2px 6px;color:#231a37}
+body[data-party=jokejam] #app .jj-show .task .setup {padding-block:17px 22px}
+body[data-party=jokejam] #app .jj-show .task .setup h2 {text-wrap:pretty}
+body[data-party=jokejam] #app .jj-entry .cnt {font-variant-numeric:tabular-nums}
+body[data-party=jokejam] .jj-entry:has(input:focus) .cnt {color:#84213e}
+body[data-party=jokejam] .jj-show .jj-entry>div {gap:6px}
+body[data-party=jokejam] #app .jj-show .jj-entry :is(button.pass,.cnt) {font-size:14px}
+body[data-party=jokejam] .jj-show .jj-entry .cnt.full {color:#a21e2a}
+body[data-party=jokejam] #app .jj-show .jj-entry input:focus-visible {outline:3px solid #225ec9;outline-offset:1px}
+body[data-party=jokejam] #app .jj-show .jj-entry input::placeholder {font-size:.96em}
+body[data-party=jokejam] #app .jj-show .writer .submit-row .ready {font-size:16px}
+body[data-party=jokejam] #app .jj-show .jj-heading>p:not(:has(.jj-twist)),body[data-party=jokejam] .jj-show .jj-note {
+  color:#fff8df;background:#1d112cf2 url(grain.svg);border:1px solid #ffc86a82;border-radius:7px;
+  line-height:1.42;font-size:16px;padding:10px 18px
+}
+
+/* The auction ledger and easel. Keep invite URLs available for keyboard copy without truncating the room controls. */
+body[data-party=scamhammer] #play .foyer .copy {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px
+}
+body[data-party=scamhammer] #play .foyer .copy input {
+  grid-column:1/-1;display:block;width:100%;min-width:0;min-height:43px;padding-inline:13px;font:600 14px/1.25 var(--body)
+}
+body[data-party=scamhammer] #play .foyer .copy button {font-size:15px;min-height:43px;width:100%;padding-inline:7px;gap:5px}
+body[data-party=scamhammer] #play .foyer .copy button:only-of-type {grid-column:1/-1}
+body[data-party=scamhammer] #play .foyer .copy #cpy {--sh-key:url(ink-navy.webp);color:#fff}
+body[data-party=scamhammer] #play .foyer .copy #invfr::after {content:"Invite friends"}
+body[data-party=scamhammer] #play .foyer .plist li:last-child {border-bottom:0}
+body[data-party=scamhammer] #play .foyer .plist {padding-block:2px;border-block:1px dashed #a8865b}
+body[data-party=scamhammer] #play .foyer .sh-heading>b {font-variant-numeric:tabular-nums}
+body[data-party=scamhammer] #play .foyer .tag {background:transparent url(sketch-mark.webp) center/100% 100% no-repeat;padding:4px 8px}
+body[data-party=scamhammer] #play .sh-guide {
+  background:#104237 url(nav-wood.webp) center/cover;background-blend-mode:luminosity;
+  border:2px solid #142532;outline:1px solid #e3b156;outline-offset:-6px;
+  border-radius:10px;box-shadow:0 3px 0 #081d2e
+}
+body[data-party=scamhammer] #play .sh-guide>div {gap:10px;text-wrap:pretty}
+body[data-party=scamhammer] #play .stage .st-code {letter-spacing:.07em;text-shadow:1px 2px #f7db83}
+body[data-party=scamhammer] #play .stage {box-shadow:0 4px 0 #161a31,0 10px 20px #2b120729}
+body[data-party=scamhammer] #play .easel .pad-title {display:grid;gap:8px;min-width:0}
+body[data-party=scamhammer] #play .easel .pad-title h1 {font-size:clamp(25px,2.6vw,35px);text-wrap:balance;line-height:1.08}
+body[data-party=scamhammer] #play .easel #paintings {display:flex;gap:6px;width:min(100%,390px);margin-bottom:3px}
+body[data-party=scamhammer] #play .easel #paintings button {min-width:0;flex:1;padding-inline:5px;gap:5px;min-height:43px;font-size:16px}
+body[data-party=scamhammer] #play .easel #paintings button:not(:disabled)[aria-pressed=true] {--sh-key:url(ink-navy.webp);color:white}
+body[data-party=scamhammer] #play .easel #paintings .ico {width:20px;height:20px}
+body[data-party=scamhammer] #play .pad-title .muted {font-size:14px;line-height:1.35;color:#534331}
+body[data-party=scamhammer] #play .pad-title #ink-state {color:#095448}
+body[data-party=scamhammer] #play .easel .pad {outline:2px solid #231927;box-shadow:0 3px 0 #40242d,0 8px 14px #562d1d30}
+body[data-party=scamhammer] #play .sh-tray .palette-cap {padding-bottom:7px;border-bottom:1px dashed #ad8253}
+body[data-party=scamhammer] #play .sh-tray #dstat {font-size:14px;font-weight:800}
+body[data-party=scamhammer] #play .intel .sh-heading {padding-bottom:6px;border-bottom:1px dashed #936f56}
+body[data-party=scamhammer] #play .tipcard {border-radius:4px}
+body[data-party=scamhammer] #play .easel .tools button {gap:5px}
+@media(max-width:840px){
+  body[data-party=jokejam] #app .jj-show .stub .actions button {padding-inline:11px;min-height:39px;font-size:15px}
+  body[data-party=jokejam] .jj-show .segments button {padding-inline:9px}
+  body[data-party=scamhammer] #play .foyer .copy input {font-size:16px}
+  body[data-party=scamhammer] #play .sh-guide {padding:21px}
+}
+@media(max-width:540px){
+  body[data-party=jokejam] #app .jj-show .stub .actions {gap:4px}
+  body[data-party=jokejam] #app .jj-show .stub .actions button {min-height:37px;padding-inline:13px}
+  body[data-party=jokejam] .jj-show .stub h1.kicker {font-size:16px}
+  body[data-party=jokejam] #app .jj-show .task {padding:13px 18px 10px}
+  body[data-party=jokejam] #app .jj-show .task .setup {padding:14px 0}
+  body[data-party=jokejam] .jj-show .settings{padding:18px}
+  body[data-party=jokejam] .jj-show .jj-note {font-size:15px}
+  body:is([data-party=jokejam],[data-party=scamhammer]) .head-row #hright #leave {padding-inline:9px;min-height:36px;font-size:14px}
+  body[data-party=scamhammer] #play .foyer .copy button {font-size:14px}
+  body[data-party=scamhammer] #play .sh-tray .palette-cap {display:none}
+  body[data-party=scamhammer] #play .easel .pad-title {gap:6px}
+  body[data-party=scamhammer] #play .easel .pad-title .muted {font-size:13px}
+}
+@media(max-width:390px){
+  body[data-party=jokejam] #app .jj-show .stub .actions button {font-size:14px;padding-inline:9px}
+  body[data-party=jokejam] #app .jj-show .stub .actions button .pic-ico {display:none}
+  body[data-party=scamhammer] #play .foyer .copy #invfr .ico {display:none}
+  body[data-party=scamhammer] #play .easel #paintings button {font-size:14px}
+  body[data-party=scamhammer] #play .easel #paintings .ico {display:none}
+  body[data-party=scamhammer] #hright .sh-funds .ico {display:none}
+  body[data-party=scamhammer] #hright .sh-time{font-size:16px;min-width:65px;padding-inline:8px}
+}
+
+body[data-party=jokejam] .jj-show .jj-hold>img{object-position:50% 65%}
+@media(max-width:430px){
+  body[data-party=jokejam] #app .jj-show .task .kicker>span {max-width:52%;text-align:right}
+  body[data-party=scamhammer] #play .easel .tools button {padding-inline:2px}
+}
+/* A range input otherwise contributes its desktop intrinsic width to the single grid track. */
+body[data-party=scamhammer] #play .sh-tray {grid-template-columns:minmax(0,1fr)}
+body[data-party=scamhammer] #play .sh-tray>* {min-width:0}
+body[data-party=scamhammer] #play .sh-tray .sizes input {width:0;min-width:0;flex:1 1 0}
+@media(max-width:390px){
+  body[data-party=scamhammer] #play .sh-tray .sizes {gap:4px}
+  body[data-party=scamhammer] #play .sh-tray .sizes button {width:32px;min-height:34px}
+  body[data-party=scamhammer] #play .sh-tray .tools .ico {display:none}
+  body[data-party=scamhammer] #play .sh-tray #save {font-size:18px}
+  body[data-party=scamhammer] #play .sh-tray .pal {gap:9px 6px}
+}

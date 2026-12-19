@@ -391,16 +391,86 @@ const fallback = (heading,message,action) => {
     <div><h1>${esc(heading)}</h1><p>${esc(message)}</p><div class="controls">${action}</div></div></section>`;
 };
 const back=`<a class="btn" href="/">Back to arcade</a>`;
+/* Settings are mounted only in the viewer's own profile or their guest view. */
+const settingsGroups = [
+  ['paint','Appearance',[
+    ['seasonal','Seasonal Themes','Use holiday art around the arcade. Packs stay available either way.'],
+    ['large','Larger text','Enlarge descriptions, help and update notes.'],
+    ['contrast','Higher contrast','Darken small print and highlight keyboard focus.']
+  ]],
+  ['game','Arcade',[
+    ['remember','Remember game filter','Keep your last choice of All, Multiplayer or Solo.'],
+    ['updates','Changelogs on launch','Show new updates once. You can always reopen them from the footer.'],
+    ['motion','Reduce motion','Skip ticket and pack animations and quiet the menus.']
+  ]],
+  ['users','Friends',[
+    ['rooms','Friends playing now','Show friends’ active rooms on the home page.'],
+    ['invites','Game invites','Show a popup when a friend invites you to play.'],
+    ['vibrate','Invite vibration','Buzz on supported phones when an invite appears.']
+  ]],
+  ['music','Sound',[
+    ['partySound','Party game sounds','Play effects in Joke Jam and Scam & Hammer.'],
+    ['flightSound','Far Out sounds','Play effects in Daily and Unlimited flights.']
+  ]]
+];
+function syncSettings() {
+  const pane = $('#settings');
+  if(!pane)return;
+  for(const btn of pane.querySelectorAll('[data-option]')){
+    const name=btn.dataset.option;
+    btn.setAttribute('aria-checked',String(ArcadePrefs.get(name)));
+    btn.disabled=name==='vibrate'&&!ArcadePrefs.get('invites');
+  }
+}
+function mountSettings() {
+  const pane=$('#settings');
+  const row=([key,title,desc])=>`<button class="option-row" type="button" id="${key==='seasonal'?'seasonal-themes':'pref-'+key}" role="switch" data-option="${key}" aria-labelledby="opt-${key}" aria-describedby="hint-${key}">
+    <span><strong id="opt-${key}">${title}</strong><span class="option-desc" id="hint-${key}">${desc}</span></span>
+    <span class="switch-art" aria-hidden="true"></span></button>`;
+  pane.innerHTML=`<div class="section-title"><h2>Settings</h2><span class="save-place" role="status">Changes save on this device</span></div>
+    <div class="pref-grid">${settingsGroups.map(([art,name,rows])=>`<section class="pref-page" aria-labelledby="pref-group-${art}"><h3 id="pref-group-${art}"><img alt="" src="/arcade/glyph-${art}.webp" width="34" height="34">${name}</h3>
+      ${rows.map(row).join('')}${art==='music'?'<p class="pref-hint">Sound settings are shared by everyone on this browser.</p>':''}</section>`).join('')}</div>
+    <div class="pref-reset"><button class="btn small" type="button" id="pref-reset">${icon('refresh')}Restore defaults</button>
+      <span id="pref-confirm" hidden>Restore these settings on this device? <button class="btn small go" id="reset-yes">Restore</button> <button class="btn small" id="reset-no">Cancel</button></span>
+    </div>`;
+  function report(saved,message){
+    pane.querySelector('.save-place').textContent=saved?message:'Storage unavailable. Changes last until you leave.';
+  }
+  const reset=$('#pref-reset'), confirm=$('#pref-confirm');
+  function finish(){
+    reset.hidden=false; confirm.hidden=true; reset.focus({preventScroll:true});
+  }
+  reset.onclick=()=>{reset.hidden=true;confirm.hidden=false;$('#reset-no').focus()};
+  $('#reset-no').onclick=finish;
+  $('#reset-yes').onclick=()=>{report(ArcadePrefs.reset(),'Default settings restored');finish()};
+  pane.querySelectorAll('[data-option]').forEach(btn=>btn.onclick=()=>{
+    const key=btn.dataset.option;
+    report(ArcadePrefs.set(key,!ArcadePrefs.get(key)),'Saved on this device');
+  });
+  syncSettings();
+}
+function guestSettings(){
+  app.insertAdjacentHTML('beforeend','<section id="settings"></section>');
+  mountSettings();
+  if(location.hash==='#settings')$('#settings').scrollIntoView();
+}
+window.addEventListener('arcade-settings',syncSettings);
+
 let generation=0;
 async function load() {
   const ticket=++generation;
   await SA.ready;
   if(ticket!==generation)return;
   document.title='Profile · Squad Arcade';
-  if(!SA.config().accounts) return fallback('Profiles unavailable','Account features are unavailable right now.',back);
+  if(!SA.config().accounts){
+    fallback('Profiles unavailable','Account features are unavailable right now.',back);
+    if(!username)guestSettings();
+    return;
+  }
   if(!username&&!SA.user()){
     fallback('Your player profile','Log in to save scores, collect achievements and add friends.',`<button class="btn go" id="li">${icon('user')}Log in</button>${back}`);
     $('#li').onclick=()=>SA.login();
+    guestSettings();
     return;
   }
   app.innerHTML='<p role="status">Loading profile…</p>';
@@ -444,12 +514,12 @@ function render(d) {
     <nav class="pass-nav" aria-label="Profile">
       <a href="#overview">${icon('chart')}Overview</a>
       <a href="#achievements">${icon('trophy')}Achievements <small>${got}/${d.achievements.length}</small></a>
-      ${self?`<a href="#friends">${icon('users')}Friends <small id="request-count" hidden></small></a>`:''}
+      ${self?`<a href="#friends">${icon('users')}Friends <small id="request-count" hidden></small></a><a href="#settings"><img class="ico member-icon" src="/arcade/season-gear.webp" alt="">Settings</a>`:''}
     </nav>
   </div>
   <section id="overview">${overview(d)}</section>
   <section id="achievements" hidden>${collection(d.achievements)}</section>
-  ${self?'<section id="friends" hidden><div id="fbox"><p class="empty" role="status">Loading friends…</p></div></section><dialog id="editbox" class="sheet" aria-labelledby="edit-title"></dialog>':''}`;
+  ${self?'<section id="friends" hidden><div id="fbox"><p class="empty" role="status">Loading friends…</p></div></section><section id="settings" hidden></section><dialog id="editbox" class="sheet" aria-labelledby="edit-title"></dialog>':''}`;
 
   const copy=$('#copy-profile');
   if(copy)copy.onclick=async()=>{
@@ -469,6 +539,7 @@ function render(d) {
     load();
   };
   if(self){
+    mountSettings();
     $('#edit').onclick=editBox;
     $('#studio').onclick=()=>openStudio();
     $('#profile-wallet').onclick=()=>openStudio('packs');
@@ -490,6 +561,7 @@ function render(d) {
     empty.textContent=mode==='locked'?'All achievements unlocked.':'No achievements earned yet.';
   });
   showSection();
+  if(self&&location.hash==='#settings')$('.pass-nav').scrollIntoView({block:'start'});
 }
 function removeFriend(name){
   return new Promise(resolve=>{
@@ -510,7 +582,7 @@ function showSection(event) {
   // The section we just opened was hidden when the browser followed its link.
   // Keep the switcher on screen, including when following “View all” from the history.
   const nav=$('.pass-nav');
-  if(event&&nav.getBoundingClientRect().top<0)nav.scrollIntoView({block:'start'});
+  if(event&&(nav.getBoundingClientRect().top<0||current.hash==='#settings'))nav.scrollIntoView({block:'start'});
 }
 addEventListener('hashchange',showSection);
 

@@ -70,7 +70,7 @@
       rules:[
         ['Playing together','Host a room and share the four-letter code or invite link. If you’re sharing one device, select One screen and add everyone’s names.'],
         ['Take turns','Everyone starts a chain with a prompt. Each new player sees only the previous drawing or guess. Alternate sketching and guessing until everyone has contributed.'],
-        ['In the studio','Pick a color, set the brush size and draw. Undo and redo let you experiment. Hold back on writing words in your picture.'],
+        ['In the studio','Pick a color, set the brush size and draw. With a timer, the drawing on your screen passes to the next player at zero. You can finish early or keep drawing.'],
         ['Reveal the chains','The host steps through every chain from the first prompt to the final turn. In an anonymous game the host decides when to reveal names.']
       ]
     },
@@ -89,7 +89,7 @@
       title:'Scam & Hammer',count:'3–8 players',length:'About 15 minutes',row:2,
       steps:[['Paint two lots','Draw two secret titles. One is worth a fortune.'],['Read the room','Check your private tips and bid on the best bargains.'],['Cash out','Earn commission on your art. The richest collector wins.']],
       rules:[
-        ['The gallery','Everyone draws two secret titles. One is worth $3,000–5,000 and the other is worth much less. Even the artist doesn’t know which is which.'],
+        ['The gallery','Everyone draws two secret titles. One is worth $3,000–5,000 and the other is worth much less. Switch between both canvases as you draw. The clock submits both paintings for you, or you can finish early.'],
         ['Private tips','Each player gets three titles to look for and a tip before each sale. Use Watch on a TV to keep private clues off the shared screen.'],
         ['At auction','Bidding opens at $400 and rises by $100 or $200. You cannot bid on your own work. You earn half of its sale price.'],
         ['Force a bid','Halfway through the sale, everyone gets one chance to force another player to bid.'],

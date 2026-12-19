@@ -28,7 +28,7 @@
   const clamp=n=>Math.min(1,Math.max(0,n));
   const smooth=n=>{n=clamp(n);return n*n*(3-2*n)};
   const amount=n=>Math.min(40,Math.max(0,Math.floor(Number(n)||0)));
-  const prefersStill=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const prefersStill=()=>window.ArcadePrefs?.get('motion')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const ticketArt='/arcade/glyph-ticket.webp';
   function ticket(){
     const el=document.createElement('div');

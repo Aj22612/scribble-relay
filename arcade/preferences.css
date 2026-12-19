@@ -1,0 +1,16 @@
+/* Readability changes affect the arcade and help text, leaving live game boards intact. */
+html[data-sa-large] :is(.arc-modal .inner, .sa-card .sa-note, .sa-card p, .ac-page p, #app .entry p, #app .empty, #app .option-row strong, #frlist p, #games .label p, #games .game-meta) {font-size:18px!important;line-height:1.45!important}
+html[data-sa-large] :is(#settings .option-desc,#settings .pref-hint,#settings .save-place,#app .sheet p, #app .record dt,#app .history time,.sa-inv small,.arc-modal label) {font-size:16px!important;line-height:1.45!important}
+html[data-sa-contrast] body {--ink:#050c1e;--muted:#18243c}
+html[data-sa-contrast] :is(#settings .option-desc,#settings .pref-hint,#settings .save-place,#app .sheet p,#app .record dt,#app .history time,.sa-card .sa-note,.arc-modal .credit,#games .game-meta,#sa-log .note-body) {color:#02091c!important;font-weight:700!important}
+html[data-sa-contrast] :is(#app .option-row,.pref-hint,#app .record,#sa-log .log-actions) {border-color:#34405a!important}
+html[data-sa-contrast] :focus-visible {outline:3px solid #15223c!important;outline-offset:2px!important;box-shadow:0 0 0 2px #fff,0 0 0 6px #ffbd0e!important}
+html[data-sa-motion] {scroll-behavior:auto!important}
+html[data-sa-motion] :is(.marquee,.marquee *,.cover,.cover *,.btn,#masthead *,#site-foot *,.arc-modal,.arc-modal *,.ac-studio,.ac-studio *,.sa-dialog,.sa-dialog *,.sa-inv *,.sa-dispenser *,.party-menu button,.home-mode button,#settings *,#sa-log,#sa-log *) ,
+html[data-sa-motion] :is(.marquee *,.cover,.cover *,.btn,#masthead *,#site-foot *,#settings *,.ac-studio *)::before,
+html[data-sa-motion] :is(.marquee *,.cover,.cover *,.btn,#masthead *,#site-foot *,#settings *,.ac-studio *)::after {animation:none!important;transition:none!important}
+html[data-sa-motion] #settings .switch-art {transform:none!important}
+
+html[data-sa-large] :is(.party-help p,.field-guide p,.sh-guide>div,.jj-show .setting small,.jj-show .bank-tools p,.play .muted,.play .draw-hint) {font-size:17px!important;line-height:1.42}
+html[data-sa-contrast] :is(.jj-show .setting small,.jj-show .bank-tools p,.play .muted,.play .draw-hint,.field-guide p,.party-help p) {color:#111930!important}
+html[data-sa-motion] :is(.starfield i,.jj-in *,.party-start *,.ac-studio *,.field-guide *,.jj-show button,.sh-guide *,#play button) {animation:none!important;transition:none!important}

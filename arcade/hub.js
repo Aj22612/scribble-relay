@@ -53,6 +53,7 @@ document.querySelectorAll('.filters button').forEach(b=>{
   const mode=b.dataset.f;
   b.insertAdjacentHTML('afterbegin',icon({all:'game',multi:'users',solo:'user'}[mode]));
   b.onclick=()=>{
+    ArcadePrefs.filter(mode);
     document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     document.querySelectorAll('.cover').forEach(c=>c.hidden=mode!=='all'&&c.dataset.mode!==mode);
     const n=document.querySelectorAll('#playable .cover:not([hidden])').length;
@@ -85,7 +86,7 @@ let last='',request=0;
 async function refresh(){
   if(document.hidden)return;
   const id=++request;
-  if(!SA.user()){live.hidden=true;list.replaceChildren();last='';return}
+  if(!SA.user()||!ArcadePrefs.get('rooms')){live.hidden=true;list.replaceChildren();last='';return}
   const d=await SA.api('/api/auth/friendRooms',{}).catch(()=>null);
   if(id!==request||!d)return;
   const rooms=d.rooms||[],key=JSON.stringify(rooms);
@@ -97,6 +98,15 @@ async function refresh(){
     <small>${esc(r.gameName)} · ${r.lobby?'In the lobby':'Playing'} · ${esc(r.players)} player${r.players===1?'':'s'}</small></p>
     ${r.canJoin?`<a class="btn go" href="${esc(r.url)}">${r.lobby?'Join':'Join or watch'}</a>`:'<small>Join next round</small>'}</article>`).join('');
 }
+function restoreGameFilter(){
+  const mode=ArcadePrefs.filter();
+  document.querySelector('.filters button[data-f="'+mode+'"]')?.click();
+}
+restoreGameFilter();
+window.addEventListener('arcade-settings',({detail})=>{
+  if(detail.account||detail.changed.includes('rooms'))refresh();
+  if(detail.account||detail.changed.includes('remember'))restoreGameFilter();
+});
 SA.ready.then(refresh);SA.onChange(refresh);setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
 if(location.hash==='#games')$('#games').scrollIntoView();
 })();

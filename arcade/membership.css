@@ -361,3 +361,75 @@ dialog.arc-modal .close-art{border:0;background:url(ink-paper.webp) center / 100
   #sa-account #sa-wallet,#games .shelf .filters button,#qform .btn,#qform #qcode,.party-head #game-tickets{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
 }
 
+
+/* The profile's fourth tab keeps the same pass and wood as the other three. */
+.member-page #app .pass-nav {scroll-margin-top:82px}
+.member-page #settings .pref-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.member-page #settings .pref-page {
+  padding:18px clamp(19px,2.25vw,30px) 14px;
+  border:0;border-image:url(card-stock.webp) 99 fill /18px /0 stretch;
+  filter:drop-shadow(0 2px 0 #66350536)
+}
+.member-page #settings .pref-page h3 {
+  display:flex;align-items:center;gap:10px;font:900 26px/1.1 var(--display);
+  border-bottom:2px solid #193361;margin:0;padding:0 0 10px;color:var(--ink)
+}
+.member-page #settings .pref-page h3 img {object-fit:contain;transform:rotate(-6deg)}
+.member-page #settings .option-row {
+  display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;
+  gap:16px;border:none;border-radius:0;color:var(--ink);padding:13px 0;background:none;
+  font:500 16px/1.32 var(--body);box-shadow:none
+}
+.member-page #settings .option-row+.option-row {border-top:1px dashed #99765285}
+.member-page #settings .option-row strong {display:block;font-size:17px;font-weight:900}
+.member-page #settings :is(.option-desc,.save-place,.pref-hint) {font:500 14px/1.4 var(--body);color:#42506b}
+.member-page #settings .option-desc {display:block;margin-top:2px;text-wrap:pretty}
+.member-page #settings .pref-hint {margin:0;padding:13px 0;border-top:1px dashed #99765285}
+.member-page #settings .save-place {font-weight:700}
+.member-page #settings .switch-art {
+  position:relative;display:block;flex:none;width:66px;aspect-ratio:2.23;
+  transition:transform .16s ease;filter:drop-shadow(0 1px 0 #1614272b)
+}
+.member-page #settings .switch-art::before,.member-page #settings .switch-art::after {
+  content:"";position:absolute;inset:0;background:url(season-off.webp) center/contain no-repeat
+}
+.member-page #settings .switch-art::after {background-image:url(season-on.webp);opacity:0}
+.member-page #settings [aria-checked=true] .switch-art::before {opacity:0}
+.member-page #settings [aria-checked=true] .switch-art::after {opacity:1}
+.member-page #settings .option-row:enabled:hover .switch-art {transform:scale(1.05)}
+.member-page #settings .option-row:enabled:active .switch-art {transform:translateY(1px)}
+.member-page #settings .option-row:focus-visible {outline-offset:2px;border-radius:2px}
+.member-page #settings .pref-reset {margin:24px 0;text-align:right}
+.member-page #settings #pref-confirm {display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px}
+@media(max-width:800px){
+  .member-page #settings .pref-grid {grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:676px){
+  .member-page #app .pass-nav:has(a[href="#settings"]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px;padding-block:4px}
+  .member-page #app .pass-nav:has(a[href="#settings"]) a {gap:5px;min-height:44px;padding-block:10px 7px;font-size:14px}
+  .member-page #app .pass-nav:has(a[href="#settings"]) a>.ico {display:inline-block}
+  .member-page #app .pass-nav:has(a[href="#settings"]) small:not(.pending){display:none}
+  .member-page #settings .section-title {gap:10px}
+  .member-page #settings .option-row {gap:10px}
+  .member-page #settings .option-row strong {font-size:16px}
+  .member-page #settings .switch-art {width:58px}
+  .member-page #settings .pref-page h3 {font-size:24px}
+}
+@media(max-width:355px){
+  .member-page #app .pass-nav:has(a[href="#settings"]) a>.ico {display:none}
+}
+@media(forced-colors:active) {
+  .member-page #settings .switch-art::before {content:"Off";opacity:1!important}
+  .member-page #settings [aria-checked=true] .switch-art::before {content:"On"}
+  .member-page #settings .switch-art::after {display:none}
+}
+@media(min-width:901px) and (max-width:985px) {
+  #masthead .mast-inner,#masthead #site-nav {gap:10px}
+  #masthead .site-brand {gap:5px}
+  #masthead .site-brand>img {width:40px}
+  #masthead #site-nav :is(a,button) {font-size:14px}
+}
+@media(min-width:1111px) and (max-width:1190px) {
+  #masthead .mast-inner,#masthead #site-nav {gap:15px}
+  #masthead #sa-me>span:not(.sa-av) {max-width:74px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+}

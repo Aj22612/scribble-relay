@@ -37,6 +37,8 @@
 <link rel="stylesheet" href="/arcade/wardrobe.css">
 <link rel="stylesheet" href="/arcade/dispenser.css">
 <link rel="prefetch" href="/arcade/scamhammer-cabinet.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-1.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-2.webp" as="image"><link rel="prefetch" href="/arcade/scamhammer-react-3.webp" as="image"><link rel="prefetch" href="/arcade/fx-scamhammer.webp" as="image"><link rel="prefetch" href="/arcade/glyph-ticket.webp" as="image"><link rel="prefetch" href="/arcade/shelf-wood.webp" as="image">
+<script src="/arcade/game-season.js" data-game></script>
+<link rel="stylesheet" href="/arcade/showtime.css">
 </head>
 <body class="party-menu" data-party="scamhammer">
 <header class="party-head"><div class="head-row">
@@ -61,8 +63,8 @@ const app=$('#app');
 const $m=n=>(n<0?'−$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 let S=null, sess=ls.get('sh-session',null), offset=0, pollT=null, busy=false, lastStage='', lastPanel='';
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
-async function act(body){
-  try{const r=await fetch('/api/sh/act',{method:'POST',headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...body,code:sess&&sess.code,token:sess&&sess.token})});return await r.json()}
+async function act(body,keepalive=false){
+  try{const r=await fetch('/api/sh/act',{method:'POST',keepalive,headers:Object.assign({'content-type':'application/json'},window.SA&&SA.token()?{Authorization:'Bearer '+SA.token()}:{}),body:JSON.stringify({...body,code:sess&&sess.code,token:sess&&sess.token})});return await r.json()}
   catch(e){return{error:'Can’t reach the server. Check your connection.'}}
 }
 const clock=()=>Date.now()+offset;
@@ -71,7 +73,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 /* ---------------- home ---------------- */
 function home(msg){
-  stopPoll();S=null;PS=null;lastStage='';lastPanel='';lastHead='';
+  stopPoll();S=null;resetStudio();PS=null;lastStage='';lastPanel='';lastHead='';
   document.body.classList.remove('tv','jj-tv');
   const name=(window.SA&&SA.user()&&SA.user().name)||ls.get('sh-name',ls.get('jj-name',ls.get('sr-name','')));
   let em=window.SA&&SA.user()&&EMOJI.includes(SA.user().emoji)?SA.user().emoji:ls.get('sh-emoji',ls.get('jj-emoji',EMOJI[Math.floor(Math.random()*EMOJI.length)]));
@@ -94,12 +96,13 @@ function startPoll(){stopPoll();poll();pollT=setInterval(poll,700)}
 function stopPoll(){clearInterval(pollT);pollT=null}
 let pf=0;const recon=on=>{let b=document.getElementById('recon');if(on&&!b){b=document.createElement('div');b.id='recon';b.setAttribute('role','status');b.textContent='Reconnecting… the server is restarting. Hang tight, your game is saved.';b.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:95;background:#16172f;color:#ffda46;border:2px solid #ffda46;border-radius:12px;padding:8px 16px;font:800 15px Nunito,system-ui,sans-serif;max-width:92vw;text-align:center';document.body.appendChild(b)}if(!on&&b)b.remove()};
 async function poll(){
-  if(!sess||busy)return;busy=true;const requestSession=sess;
+  if(!sess||busy)return;busy=true;const requestSession=sess,requestedAt=Date.now();
   let r;try{r=await fetch(`/api/sh/poll?code=${sess.code}&tok=${sess.token}`,{cache:'no-store'}).then(r=>r.json())}catch(e){busy=false;if(requestSession!==sess)return;if(++pf===3)recon(true);return}
   pf=0;recon(false);
   busy=false;if(requestSession!==sess)return;
   if(r.gone||r.kicked){ls.del('sh-session');sess=null;return home(r.kicked?'The host removed you from that room.':'That room has closed.')}
-  offset=r.now-Date.now();S=r;render();Party.payout(r.payout);
+  if(!S||Date.now()-requestedAt<1500)offset=r.now-(requestedAt+Date.now())/2;
+  S=r;syncStudio(requestedAt);render();Party.payout(r.payout);
 }
 setInterval(()=>{
   if(!S?.end||S.paused||S.phase!=='draw')return;
@@ -182,7 +185,7 @@ function header(){
   $('#leave').onclick=async()=>{
     if(S.phase!=='lobby'&&S.phase!=='final'&&S.me.inMatch&&!await askSH('Leave this auction?','Your paintings will stay on the auction floor.','Leave auction'))return;
     $('#leave').disabled=true;
-    stopPoll();await act({t:'leave'});
+    stopPoll();flushStudio();await act({t:'leave'});
     ls.del('sh-session');sess=null;PS=null;
     $('#sh-pause')?.remove();
     home();
@@ -302,14 +305,14 @@ function stageView(prior){
 function panelKey(){
   const L=S.lot,w=S.wallet;
   return JSON.stringify([S.phase,S.me.host,S.me.inMatch,S.players.map(p=>p.id+p.name+p.online+p.seated).join(),S.settings,
-    S.phase==='draw'?[S.mine&&S.mine.map(m=>m.done),S.ready]:0,
+    S.phase==='draw'?[S.mine&&S.mine.map(m=>[m.lot,m.done]),S.ready]:0,
     L&&[L.n,L.stage,L.high,L.leaderMe,L.tip,L.stage==='bid'&&L.step,(L.screwTargets||[]).map(x=>x.id),L.forcedMe],w&&[w.cash,w.loans,w.notes.length,w.screw,w.screwsGiven],(S.intel||[]).map(i=>[i.up,i.done]),S.reveal&&S.reveal.n,!!S.final,S.paused&&S.paused.canEnd]);
 }
 function panelView(){
   if(S.me.watcher){$('#panel').replaceChildren();lastPanel='';return}
   const k=panelKey();if(k===lastPanel)return;
   // don't rebuild the drawing pad while someone is drawing
-  if(S.phase==='draw'&&S.me.inMatch&&$('#pad')&&pad.lot===(nextTask()||{}).lot){lastPanel=k;drawStatus();return}
+  if(S.phase==='draw'&&S.me.inMatch&&$('#pad')&&pad.lot===nextTask()?.lot){lastPanel=k;drawStatus();return}
   lastPanel=k;
   const el=$('#panel'),ph=S.phase;
   if(ph==='lobby')return lobbyPanel(el);
@@ -412,14 +415,152 @@ function openPicker(start,slot,onUse,onPin,onReset){
 const DEFAULT_COLORS=['#16172f','#ffffff','#e23b2e','#ff8a1f','#ffd23f','#3cb043','#14805e','#2b7de9','#1d3dff','#8e44ad','#ff6fb5','#8b5a2b','#f2c29b','#9aa0a6'];
 let COLORS=(()=>{const c=ls.get('sh-palette',null);return Array.isArray(c)&&c.length===DEFAULT_COLORS.length&&c.every(x=>/^#[0-9a-f]{6}$/i.test(x))?c:DEFAULT_COLORS.slice()})();
 const savePalette=()=>ls.set('sh-palette',COLORS);
-const pad={lot:null,color:'#16172f',size:10,tool:'brush',undo:[],ctx:null,cv:null};
-const nextTask=()=>(S.mine||[]).find(m=>!m.done);
-function drawStatus(){const e=$('#dstat');if(e)e.textContent=`${S.ready||0} of ${S.total||0} artists finished`}
+const pad={lot:null,color:'#16172f',size:10,tool:'brush'};
+const nextTask=()=>S.mine?.find(m=>!m.done&&m.lot===pad.lot)||S.mine?.find(m=>!m.done);
+
+// Keep each canvas intact while switching paintings. Only a deliberate finish
+// locks one. The timer sends the remaining work, even during a pointer stroke.
+const studio=new Map();
+let deadlineTimer, frozenAt=null;
+const current=d=>studio.get(d.lot)===d;
+const expired=()=>S?.phase==='draw'&&!S.paused&&(frozenAt===S.end||clock()>=S.end);
+const editable=d=>current(d)&&!d.loading&&!d.finishing&&!expired();
+function resetStudio(){
+  clearTimeout(deadlineTimer);frozenAt=null;pad.lot=null;
+  for(const d of studio.values())ls.del(d.key);
+  studio.clear();
+}
+function paintStatus(){
+  const d=studio.get(pad.lot),label=$('#ink-state');
+  if(!d||!label)return;
+  const pending=[...studio.values()].some(p=>p.dirty||p.rev>p.ack);
+  const retry=[...studio.values()].some(p=>p.retry);
+  const message=expired()?(pending?'Time’s up · Sending…':'Time’s up'):d.finishing?'Finishing…':
+    d.loading?(d.retry?'Retrying…':'Restoring…'):retry?'Retrying…':pending?'Autosaving…':d.ack?'Autosaved':'Autosave on';
+  if(label.textContent!==message)label.textContent=message;
+  $('#save').disabled=$('#clr').disabled=!editable(d);
+  $('#und').disabled=!editable(d)||!d.undo.length;
+  $('#red').disabled=!editable(d)||!d.redo.length;
+}
+function newPainting(task){
+  const lot=task.lot,key=['sh-draft',sess.code,sess.id,lot].join(':');
+  const saved=ls.get(key,null),ack=task.rev||0;
+  const local=saved&&Number.isSafeInteger(saved.rev)&&saved.rev>=ack&&typeof saved.data==='string';
+  return {lot,key,ack,ackedAt:Date.now(),rev:local?saved.rev:ack,data:local?saved.data:null,undo:[],redo:[],sendAt:0};
+}
+async function restorePainting(d){
+  // A placeholder canvas is never a valid replacement for an existing draft.
+  d.loading=true;paintStatus();
+  if(!d.data){
+    const r=await act({t:'restore',lot:d.lot});
+    if(!current(d))return;
+    if(!r.data){d.retry=true;paintStatus();return}
+    d.rev=d.ack=r.rev;d.data=r.data;
+  }
+  const im=new Image();
+  im.onload=()=>{
+    if(!current(d))return;
+    d.cv.getContext('2d').drawImage(im,0,0,960,604);
+    d.loading=d.retry=false;paintStatus();
+  };
+  im.onerror=()=>{if(current(d)){d.retry=true;d.data=null;paintStatus()}};
+  im.src=d.data;
+}
+function snapshot(d,finish){
+  if(!d.dirty&&!finish)return;
+  let data=d.cv.toDataURL('image/webp',.86);
+  for(const quality of [.84,.65,.45,.25]){
+    if(data.length<=440000&&data.startsWith('data:image/'))break;
+    data=d.cv.toDataURL('image/jpeg',quality);
+  }
+  d.data=data;d.rev++;d.dirty=false;
+  ls.set(d.key,{rev:d.rev,data});
+}
+// Coalesce edits, including long drags. A final upload can overtake a slow
+// checkpoint. Revisions make late packets harmless in either arrival order.
+async function upload(d,force=false,finish=false,leaving=false){
+  if(!current(d)||(!finish&&!d.dirty&&d.rev<=d.ack))return;
+  const time=Date.now();
+  if(expired()&&clock()-S.end>1700)return;
+  // Give an unacknowledged last packet one more chance on a flaky connection.
+  if(expired()&&d.sending===d.rev&&!d.dirty&&time-d.sentAt>=750&&d.resent!==d.rev){
+    d.resent=d.rev;
+    return act({t:d.finishing?'art':'draft',lot:d.lot,rev:d.rev,data:d.data});
+  }
+  if(d.finishing)return;
+  if(!force&&(time<d.sendAt||d.sending&&time-d.sentAt<6500))return;
+  snapshot(d,finish);
+  if(!d.data||d.sending===d.rev&&time-d.sentAt<6500)return;
+  const {lot,rev,data}=d;
+  d.finishing=finish;d.sending=rev;d.sentAt=time;d.sendAt=time+Math.max(1700,data.length/65);
+  paintStatus();
+  const r=await act({t:finish?'art':'draft',lot,rev,data},leaving&&data.length<60000);
+  if(!current(d)||d.sending!==rev)return;
+  d.sending=null;
+  if(r.ok&&(!r.stale||!finish&&r.rev===rev)){
+    d.ack=rev;d.ackedAt=Date.now();d.retry=false;
+    if(finish)poll(); // Keep controls locked until a fresh poll confirms the new task.
+  }else{
+    d.finishing=false;d.retry=true;
+    if(r.stale&&r.rev>=rev){d.rev=r.rev+1;ls.set(d.key,{rev:d.rev,data})}
+    d.sendAt=Date.now()+(expired()?350:1800);
+    if(finish&&pad.lot===lot)$('#derr').textContent=r.error||'Please try finishing again.';
+  }
+  paintStatus();
+}
+function flushStudio(leaving=false){
+  for(const d of studio.values())upload(d,true,false,leaving);
+}
+function closeDrawing(){
+  if(!expired())return;
+  frozenAt=S.end;flushStudio();paintStatus();
+  document.querySelector('.cpov')?.close();
+}
+function syncStudio(requestedAt){
+  clearTimeout(deadlineTimer);
+  if(S.phase!=='draw'||!S.mine){if(studio.size)resetStudio();return}
+  for(const d of studio.values()){
+    if(!S.mine.some(m=>m.lot===d.lot&&!m.done)){ls.del(d.key);studio.delete(d.lot)}
+  }
+  for(const m of S.mine){
+    if(m.done)continue;
+    if(!studio.has(m.lot))studio.set(m.lot,newPainting(m));
+    const d=studio.get(m.lot);
+    // A restored room may predate its in-memory drafts. Ignore stale polls
+    // issued before the last acknowledgement, then reseed from this browser.
+    if(d.data&&!d.sending&&!d.finishing&&m.rev<d.ack&&requestedAt>d.ackedAt){
+      d.ack=m.rev;d.sendAt=0;
+    }
+    if(d.loading&&d.retry&&Date.now()>=d.sendAt){
+      d.retry=false;d.sendAt=Date.now()+2500;restorePainting(d);
+    }
+  }
+  if(S.paused||S.end!==frozenAt)frozenAt=null;
+  if(!S.paused&&studio.size&&frozenAt===null){
+    if(expired())closeDrawing();
+    else deadlineTimer=setTimeout(closeDrawing,Math.ceil(S.end-clock()));
+  }
+  paintStatus();
+}
+setInterval(()=>{
+  if(!studio.size)return;
+  if(expired()&&frozenAt===null)closeDrawing();
+  for(const d of studio.values())upload(d);
+},250);
+addEventListener('pagehide',()=>flushStudio(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStudio(true)});
+addEventListener('online',()=>flushStudio());
+function drawStatus(){
+  const e=$('#dstat');if(e)e.textContent=`${S.ready||0} of ${S.total||0} artists finished`;
+  $$('#paintings button').forEach((b,i)=>{
+    if(S.mine[i]?.done&&!b.disabled){b.disabled=true;b.innerHTML=shIcon('check')+' Painting '+(i+1)}
+  });
+}
 function drawPanel(el){
   const task=nextTask(),mine=S.mine||[],n=mine.findIndex(m=>m===task)+1;
   if(!task){
     el.innerHTML=`<section class="phone vault">
-      <img class="vault-art" src="/arcade/scamhammer-hero.webp" alt="">
+      <img class="vault-art" src="/arcade/hammer-appraisal.webp" alt="">
       <div><p class="who">${shIcon('lock')} ${esc(S.me.name)} · Private</p><h1>Paintings secured</h1>
       <div class="paintings">${mine.map(m=>`<div>${shIcon('check')}${esc(m.title)}</div>`).join('')}</div>
       <p id="dstat"></p>
@@ -430,7 +571,12 @@ function drawPanel(el){
   pad.lot=task.lot;
   const artistTool=(key,label,glyph)=>`<button data-t="${key}" aria-pressed="${pad.tool===key}">${shIcon(glyph)} ${label}</button>`;
   el.innerHTML=`<section class="phone easel">
-    <div class="pad-title"><p class="who">${shIcon('lock')} Secret title · Painting ${n} of ${mine.length}</p><h1>${esc(task.title)}</h1></div>
+    <div class="pad-title">
+      <div class="seg" id="paintings" role="group" aria-label="Switch paintings">${mine.map((m,i)=>
+        `<button data-index="${i}" aria-pressed="${i===n-1}" ${m.done?'disabled':''}>${m.done?shIcon('check'):shIcon('lock')} Painting ${i+1}</button>`).join('')}</div>
+      <h1>${esc(task.title)}</h1>
+      <p class="muted"><b class="up" id="ink-state">Autosave on</b> · Both paintings submit when time runs out.</p>
+    </div>
     <div class="pad" id="pad"><canvas id="cv" width="960" height="604" aria-label="Drawing canvas"></canvas></div>
     <div class="sh-tray">
       <div class="palette-cap"><b>${shIcon('palette')} Palette</b><span id="swatch"></span></div>
@@ -438,13 +584,20 @@ function drawPanel(el){
       <div class="tools" role="group" aria-label="Tools">${artistTool('brush','Brush','brush')}${artistTool('fill','Fill','fill')}${artistTool('erase','Erase','eraser')}</div>
       <div class="sizes" id="szs">${[4,10,22].map(s=>`<button data-s="${s}" aria-pressed="${s===pad.size}" aria-label="Size ${s}"><i style="width:${Math.max(4,s/1.45)}px"></i></button>`).join('')}<input type="range" min="1" max="60" value="${pad.size}" id="szr" aria-label="Pen size"><output for="szr" id="size-num">${pad.size}</output></div>
       <div class="tools history"><button id="und" title="Undo (Ctrl+Z)">${shIcon('undo')} Undo</button><button id="red" title="Redo (Ctrl+Shift+Z)">${shIcon('redo')} Redo</button><button id="clr">${shIcon('trash')} Clear</button></div>
-      <button class="gold big" id="save">${shIcon('check')} Save painting</button>
+      <button class="gold big" id="save">${shIcon('check')} Finish painting ${n}</button>
       <p class="err" id="derr" role="alert"></p>
       <p id="dstat"></p>
     </div>
     <p class="draw-hint">Draw the title so other players can recognize it. Its value stays secret until the sale.</p>
   </section>`;
-  drawStatus();setupPad(task.lot);
+  $$('#paintings button').forEach(b=>b.onclick=()=>{
+    const selected=mine[+b.dataset.index];
+    if(expired()||selected.done||selected===task||!studio.has(selected.lot))return;
+    pad.lot=selected.lot;
+    drawPanel(el);
+    $('#paintings [aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  drawStatus();setupPad(studio.get(task.lot));
 }
 
 document.addEventListener('keydown',e=>{
@@ -452,23 +605,28 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();$(e.shiftKey?'#red':'#und')?.click();
   }
 });
-function setupPad(lotId){
-  const cv=$('#cv'),x=cv.getContext('2d',{willReadFrequently:true});pad.cv=cv;pad.ctx=x;pad.undo=[];
-  x.fillStyle='#fff5df';x.fillRect(0,0,960,604);x.lineCap='round';x.lineJoin='round';
-  const draft=ls.get('sh-draft-'+lotId,null);
-  if(draft){const im=new Image();im.onload=()=>x.drawImage(im,0,0,960,604);im.src=draft}
-  let drawing=false,lx=0,ly=0,dirty=false;
+function setupPad(d){
+  const cv=d.cv||$('#cv'),x=cv.getContext('2d',{willReadFrequently:true});
+  if(d.cv)$('#cv').replaceWith(cv);
+  else{
+    d.cv=cv;
+    x.fillStyle='#fff5df';x.fillRect(0,0,960,604);x.lineCap='round';x.lineJoin='round';
+    if(d.rev)restorePainting(d);
+  }
+  let drawing=false,lx=0,ly=0;
   const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*604/r.height]};
-  const redo=[];
-  const historyStatus=()=>{$('#und').disabled=!pad.undo.length;$('#red').disabled=!redo.length};
-  const snap=()=>{redo.length=0;pad.undo.push(x.getImageData(0,0,960,604));if(pad.undo.length>25)pad.undo.shift();historyStatus()};
-  const saveDraft=()=>{try{localStorage.setItem('sh-draft-'+lotId,JSON.stringify(cv.toDataURL('image/webp',.7)))}catch(e){}};
-  cv.onpointerdown=e=>{if(e.isPrimary===false||e.button!==0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const [px,py]=pos(e);snap();
+  const {undo,redo}=d;
+  const snap=()=>{redo.length=0;undo.push(x.getImageData(0,0,960,604));if(undo.length>15)undo.shift();paintStatus()};
+  const saveDraft=()=>{
+    if(d.dirty)return;
+    d.dirty=true;d.sendAt=Math.max(d.sendAt,Date.now()+350);paintStatus();
+  };
+  cv.onpointerdown=e=>{if(!editable(d)||e.isPrimary===false||e.button!==0)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const [px,py]=pos(e);snap();
     if(pad.tool==='fill'){floodFill(x,Math.floor(px),Math.floor(py),pad.color);saveDraft();return}
     drawing=true;lx=px;ly=py;x.strokeStyle=pad.tool==='erase'?'#fff5df':pad.color;x.lineWidth=pad.size*1.6;
-    x.beginPath();x.moveTo(px,py);x.lineTo(px+.01,py);x.stroke();dirty=true};
-  cv.onpointermove=e=>{if(!drawing||e.isPrimary===false)return;const evs=e.getCoalescedEvents?.();for(const ev of evs?.length?evs:[e]){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}};
-  const up=e=>{if(drawing&&e.isPrimary!==false){drawing=false;if(dirty)saveDraft()}};
+    x.beginPath();x.moveTo(px,py);x.lineTo(px+.01,py);x.stroke();saveDraft()};
+  cv.onpointermove=e=>{if(!drawing||!editable(d)||e.isPrimary===false)return;const evs=e.getCoalescedEvents?.();for(const ev of evs?.length?evs:[e]){const [px,py]=pos(ev);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py}saveDraft()};
+  const up=e=>{if(e.isPrimary!==false)drawing=false};
   cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up;
   // palette + color wheel (same picker as Scribble Relay; 📌 saves a color into your quick colors)
   let slot=Math.max(0,COLORS.indexOf(pad.color));
@@ -484,23 +642,16 @@ function setupPad(lotId){
   const setTool=t=>{pad.tool=t;$$('.tools [data-t]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.t===t))};
   $$('.tools [data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
   const step=(from,to)=>{
+    if(!editable(d))return;
     const copy=from.pop();if(!copy)return;
     to.push(x.getImageData(0,0,960,604));x.putImageData(copy,0,0);
-    saveDraft();historyStatus();
+    saveDraft();paintStatus();
   };
-  $('#und').onclick=()=>step(pad.undo,redo);
-  $('#red').onclick=()=>step(redo,pad.undo);
-  historyStatus();
-  $('#clr').onclick=()=>{snap();x.fillStyle='#fff5df';x.fillRect(0,0,960,604);saveDraft()};
-  $('#save').onclick=async()=>{
-    const b=$('#save');b.disabled=true;$('#derr').textContent='';
-    let data=cv.toDataURL('image/webp',.85);
-    if(!data.startsWith('data:image/webp')||data.length>440000)data=cv.toDataURL('image/jpeg',.82);
-    if(data.length>440000)data=cv.toDataURL('image/jpeg',.6);
-    const r=await act({t:'art',lot:lotId,data});
-    if(r.error){$('#derr').textContent=r.error;b.disabled=false;return}
-    ls.del('sh-draft-'+lotId);pad.lot=null;lastPanel='';poll();
-  };
+  $('#und').onclick=()=>step(undo,redo);
+  $('#red').onclick=()=>step(redo,undo);
+  $('#clr').onclick=()=>{if(!editable(d))return;snap();x.fillStyle='#fff5df';x.fillRect(0,0,960,604);saveDraft();paintStatus()};
+  $('#save').onclick=()=>{if(editable(d)){$('#derr').textContent='';upload(d,true,true)}};
+  paintStatus();
 }
 // Bucket fill with a little color tolerance, then grow 1px so it tucks under anti-aliased line edges.
 function floodFill(x,sx,sy,hex){
@@ -636,7 +787,7 @@ function finalPanel(el){
 const onInvite=async()=>{const c=inviteCode();if(!c)return;
   if(!sess){home();return}
   if(sess.code===c.toUpperCase()){history.replaceState(null,'',location.pathname);return}
-  if(await askSH('Switch rooms?','Leave this room and join '+c.toUpperCase()+'?', 'Join room')){act({t:'leave'});ls.del('sh-session');sess=null;home()}else history.replaceState(null,'',location.pathname)};
+  if(await askSH('Switch rooms?','Leave this room and join '+c.toUpperCase()+'?', 'Join room')){flushStudio();act({t:'leave'});ls.del('sh-session');sess=null;home()}else history.replaceState(null,'',location.pathname)};
 addEventListener('hashchange',onInvite);addEventListener('popstate',onInvite);
 if(sess&&sess.code){
   const hash=inviteCode();
