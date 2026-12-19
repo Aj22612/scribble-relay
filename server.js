@@ -92,6 +92,8 @@ for (const f of fs.readdirSync(path.join(__dirname, 'arcade'))) {
 STATIC['/sfx.js'] = 'text/javascript';
 // SEO: robots.txt, sitemap.xml and link-preview images (og-*.jpg)
 STATIC['/robots.txt'] = 'text/plain; charset=utf-8';
+for (const n of [48, 96, 144]) STATIC['/favicon-' + n + '.png'] = 'image/png'; // search-engine favicons (multiples of 48px)
+STATIC['/favicon.ico'] = 'image/x-icon';
 STATIC['/sitemap.xml'] = 'application/xml; charset=utf-8';
 STATIC['/app-version.json'] = 'application/json; charset=utf-8'; // desktop app update check
 for (const f of ['og-hub.jpg', 'og-scribble.jpg', 'og-jokejam.jpg', 'og-scamhammer.jpg', 'og-farout.jpg']) STATIC['/' + f] = 'image/jpeg';
@@ -495,7 +497,7 @@ http.createServer((req, res) => {
   if (url.pathname.startsWith('/far-out-deck/')) return serveDeck(req, res, url.pathname);
   // Installable app (PWA) files
   if (PWA[url.pathname]) { const f = PWA[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.cache, ...(url.pathname === '/sw.js' ? { 'service-worker-allowed': '/' } : {}) }); res.end(f.body); return; }
-  if ((url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
+  if (url.pathname === '/favicon.svg' && FAVICON) { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400' }); res.end(FAVICON); return; }
   if (STATIC_CACHE[url.pathname]) { const f = STATIC_CACHE[url.pathname]; res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type.startsWith('image') || f.type.startsWith('font') ? 'public, max-age=604800' : 'no-cache' }); res.end(f.body); return; }
   if (url.pathname === '/account.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' }); res.end(ACCOUNT_JS); return; }
   // Desktop app code updates (small files the installed app downloads and verifies by SHA-256).
