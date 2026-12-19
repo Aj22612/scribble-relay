@@ -163,10 +163,11 @@
       const open = el.querySelector('.sa-menu');
       if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
       const m = document.createElement('div'); m.className = 'sa-menu';
-      const studio = themed ? '<button id="sa-wardrobe" aria-haspopup="dialog">Avatar studio</button>' : '';
+      // Avatar studio lives in the top bar on pages with the site masthead; keep it here elsewhere (game pages).
+      const studio = themed && !document.querySelector('#site-nav [data-action=studio]') ? '<button id="sa-wardrobe" aria-haspopup="dialog">Avatar studio</button>' : '';
       m.innerHTML = `<div class="sa-note" style="padding:4px 10px">${user.username ? '@' + esc(user.username) : 'Signed in'}${user.google ? ' · Google' : ''}</div><a href="/profile">👤 My profile</a>${studio}<a href="/profile#friends">🤝 Friends</a>${user.admin ? '<a href="/admin">🛠️ Admin</a>' : ''}${isApp() ? '' : '<button id="sa-app">📲 Get the app</button>'}<button id="sa-rn">✏️ Change display name</button><button id="sa-out">🚪 Log out</button>`;
       el.querySelector('.sa-wrap').appendChild(m); b.setAttribute('aria-expanded', 'true');
-      if (themed) m.querySelector('#sa-wardrobe').onclick = () => { b.focus(); openFromHeader(); };
+      if (m.querySelector('#sa-wardrobe')) m.querySelector('#sa-wardrobe').onclick = () => { b.focus(); openFromHeader(); };
       m.querySelector('#sa-out').onclick = () => setSession(null);
       m.querySelector('#sa-rn').onclick = () => { m.remove(); openRename(); };
       const ga = m.querySelector('#sa-app'); if (ga) ga.onclick = () => { m.remove(); b.setAttribute('aria-expanded', 'false'); getApp(); };

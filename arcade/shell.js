@@ -58,6 +58,7 @@
           <a href="${home?'':'/'}#games" ${home?'aria-current="page"':''}>${icon('game')} Games</a>
           <button data-action="how">${icon('help')} How to play</button>
           <button data-action="suggest">${icon('message')} Suggestions</button>
+          <button data-action="studio" aria-haspopup="dialog">${icon('star')} Avatar studio</button>
         </nav>
         <div id="sa-account"></div></div>`;
       const toggle=head.querySelector('#nav-toggle'),nav=head.querySelector('nav');
@@ -159,5 +160,10 @@
     if(action==='how')how();
     if(action==='suggest')suggestions();
     if(action==='install')install();
+    if(action==='studio'){
+      // Logged out: log in first. Logged in: open the studio from any page with the masthead.
+      if(!window.SA||!SA.user||!SA.user())return window.SA&&SA.login&&SA.login();
+      (SA.openStudio?SA.openStudio():Promise.reject()).catch(()=>{});
+    }
   });
 })();
