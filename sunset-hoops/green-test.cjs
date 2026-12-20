@@ -52,6 +52,8 @@ const totals = {attempts:0,perfect:0,misses:0,afterRelease:0,dunks:0,errors:0};
 const examples = new Map();
 const adjusted = new Set();
 const widths = [];
+const maxima = {three:0,free:0,two:0,rim:0};
+const caps = {three:5,free:5,two:8,rim:20};
 const timings = new Set();
 function check(ok, reason, context) {
   if (ok) return;
@@ -71,6 +73,11 @@ function attempt(animal, label, test, seed, target, firstGreen) {
   for (; held < 65; held++) {
     if (p.charging) {
       assert(p.meter >= 0 && p.meter <= 1 && p.green >= 0 && p.green <= 1,id+' invalid meter');
+      const f=p.form;
+      const category=p.slam?'rim':f.free?'free':f.worth===3?'three':f.finish&&f.kind!=='floater'?'rim':'two';
+      const percent=Math.round(100*(1-p.green));
+      maxima[category]=Math.max(maxima[category],percent);
+      assert(percent<=(caps[category]) && p.green===(100-percent)/100,id+' '+category+' exceeded cap: '+percent);
       if (!sample && p.meter >= .45) sample = {width:1-p.green,span:p.span,contest:p.contest};
       if (!greenFrame && p.meter >= p.green && p.green < 1) greenFrame=held;
       if ((target==='green' && p.green<1 && p.meter>=p.green && p.meter >= .59) ||
@@ -96,7 +103,7 @@ function attempt(animal, label, test, seed, target, firstGreen) {
   const grade = p.grade;
   const detail = id+' ('+grade+', '+p.meter.toFixed(3)+' / '+p.green.toFixed(3)+', '+p.contest+'% contest)';
   totals.attempts++;
-  const want = !test.out && (test.open || target==='green' || target==='cap');
+  const want = !test.out && (target==='green' || target==='cap');
   const perfect = grade==='Perfect';
   if (perfect) totals.perfect++; else totals.misses++;
   check(!!grade,'missing release grade',detail);
@@ -107,7 +114,7 @@ function attempt(animal, label, test, seed, target, firstGreen) {
   }
   if (test.guard) check(p.contest>0,'uncontested fixture',detail);
   if (test.out) check(p.green===1 && grade==='Out of range','out-of-range shot had a green window',detail);
-  else if (test.open) check(p.green===0,'open finish without full green',detail);
+  else if (test.dunk && test.open) check(p.green===.8,'open power dunk should have 20% green',detail);
   else check(p.green>0 && p.green<1,'invalid timed window',detail);
   if (test.dunk) {
     totals.dunks++;
@@ -168,9 +175,9 @@ for (const animal of players) {
       const ref=attempt(animal,label,test,seed,test.out?'long':'green');
       if (!samples[label]) samples[label]=ref;
       attempt(animal,label,test,seed,'short');
-      if (test.open) attempt(animal,label,test,seed,'long');
+
       if (test.dunk || test.space) attempt(animal,label,test,seed,'tap');
-      if (!test.open && !test.out) {
+      if (!test.out) {
         assert(ref.greenFrame>1,animal+' / '+label+' never displayed a green sample');
         attempt(animal,label,test,seed,'edge',ref.greenFrame);
       }
@@ -189,6 +196,7 @@ for (const animal of players) {
 check(Math.max(...widths)-Math.min(...widths)>.01,'three-point windows indistinguishable',widths);
 check(timings.size>1,'identical shooting times across roster',[...timings]);
 check(adjusted.size===4,'missing jelly or clutch coverage',[...adjusted]);
-console.log({players:players.length,scenariosPerPlayer:Object.keys(scenarios).length+2,...totals});
+console.log({players:players.length,scenariosPerPlayer:Object.keys(scenarios).length+2,maxima,...totals});
+assert.deepEqual(maxima,caps);
 for (const [reason,example] of examples) console.error(reason,example);
 assert.equal(totals.errors,0,'Green-shot simulation failed. First example of each failure shown above.');

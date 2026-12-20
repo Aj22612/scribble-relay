@@ -152,9 +152,9 @@ function open(current,commit){
       set('moves-'+group,names.join(' · ')||(group==='dunks'?'No dunks. Use Space for a layup or floater.':'None'));
     }
     const dunkRule=player.dunk>=85
-      ?' Your 85+ dunk rating gives wide-open dunks a full green meter too.'
-      :' With a dunk rating below 85, even wide-open dunks need timing.';
-    set('open-shot','Wide-open layups get a full green meter.'+(kit.dunks.length?dunkRule:''));
+      ?' Your 85+ dunk rating gives wide-open dunks 20%.'
+      :' Wide-open dunks need an 85+ rating to reach 20%.';
+    set('open-shot','Time every shot. Green caps at 5% for threes and free throws, 8% for twos including hooks and floaters, and 20% for layups'+(kit.dunks.length?' and dunks.'+dunkRule:'.'));
     [...B.measurements(build),player.hand<0?'Left':'Right',B.physique[player.physique],player.muscle].forEach((v,i)=>set('spec-'+i,v));
     for(const line of stats){
       const key=line.dataset.stat,n=player[key],disabled=!kit.dunks.length&&key==='dunk';

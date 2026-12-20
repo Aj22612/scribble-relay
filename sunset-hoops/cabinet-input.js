@@ -6,9 +6,9 @@ const shared='left right up down a b c d e f g h'.split(' ');
 const fields=shared.concat('i j k l m n p1 p2 p3 p4 o yell'.split(' ')), actions=fields.slice(4);
 const runGuide=[
  ['Move and sprint','Use WASD, the arrows or the left stick. Up attacks your basket. Hold Shift or RT / R2 to sprint. L or LT + View changes camera height.'],
- ['Shot timing','Hold E, Xbox X or PlayStation Square. Release in green or miss. The number shows how much of the meter is green. Tap for a pump fake. Move sideways to pull up or sprint backward to fade. Outside standing dunk range, Space also shoots if you have the ball and are not sprinting.'],
+ ['Shot timing','Hold E, Xbox X or PlayStation Square. Release in green or miss. Green covers up to 5% of the meter on threes and free throws, 8% on twos including hooks and floaters. Tap to pump fake. Move sideways to pull up or sprint backward to fade. Outside standing dunk range, Space also shoots unless sprinting.'],
  ['Gather and drive','Tap Shoot twice for a spin gather. Add sprint for a Euro. Drive straight inside 10.5 feet for a floater instead. Sprint and tap once to hop. Aim backward for a step back, sideways for a side step, or across the ball for a wrap gather.'],
- ['Jump and finish','Hold Space or Y / Triangle near the rim. Cheetah, Fox and Bulldog use a layup within 6.6 ft and a floater out to 10.5 ft. Wide-open layups and wide-open dunks rated 85+ get a full green bar. During a layup, Jump spins the finish. Use Q or B / Circle for a jelly and F or LB + B / L1 + Circle for a double clutch.'],
+ ['Jump and finish','Hold Space or Y / Triangle near the rim. Release in green (20% max for layups and dunks). Wide-open dunks get 20% with an 85+ dunk rating. Cheetah, Fox and Bulldog use a layup within 6.6 ft and a floater out to 10.5 ft. During a layup, Jump spins the finish. Use Q or B / Circle for a jelly and F or LB + B / L1 + Circle for a double clutch.'],
  ['Triple threat','Catch while stationary. Tap C or Z to jab right or left, X to turn around. Add Shift to drive out. Use the same directions on the D-pad with the right trigger for sprint.'],
  ['Dribble pad','Tap Z left, X down, C right and V up. Use the D-pad or flick the right stick in those directions. Return to center between repeated flicks. Switch hands with H or a right-stick click.'],
  ['Read your hand','These strings start in the right hand. Swap Z and C on the left. C hesitates and Z crosses over. X steps back, XX snatches back. CC doubles the cross and ZZ goes between the legs.'],
@@ -31,7 +31,7 @@ const runTable=[
   ['W A S D','Move','Up attacks your basket. Arrow keys also work.'],
   ['Y','Celebration','During a stoppage. Set your gesture in Animation packages.'],
   ['Shift','Sprint','Hold while moving. Sprint also modifies shots, handles and passes.'],
-  ['Hold E','Shoot','Release when the marker reaches the green at the top.'],
+  ['Hold E','Shoot','Release in green or miss. Green caps at 5% for threes and free throws, 8% for twos including hooks and floaters.'],
   ['Tap E','Pump fake','Stand still. A brief hold and release works too.'],
   ['Shift + D + hold E','Moving shot right','Run right outside the finishing area.'],
   ['Shift + A + hold E','Moving shot left','Run left outside the finishing area.'],
@@ -58,11 +58,11 @@ const runTable=[
   ['T + E or T + R','Directional lob','Face a teammate who can finish at the rim.']
  ]],
  ['Finishing at the rim',[
-  ['Drive + hold E','Layup','Run toward the rim. Time the release in green.'],
-  ['Shift + double tap E','Floater','Drive straight inside 10.5 feet. Hold the second press to time the finish or release early to risk a miss.'],
+  ['Drive + hold E','Layup','Run toward the rim. Release in green, up to 20% of the meter even when open.'],
+  ['Shift + double tap E','Floater','Drive straight inside 10.5 feet. Hold the second press and release in green (8% max).'],
   ['Q','Jelly layup or dunk','After timing the finish, switch hands in the air.'],
   ['F','Double clutch layup or dunk','After timing the finish, tuck and extend. Before takeoff F throws a self lob.'],
-  ['Shift + hold Space','Driving finish','Sprint into takeoff range for a dunk. Cheetah, Fox and Bulldog use a floater or layup. Release at the top of the meter.'],
+  ['Shift + hold Space','Driving finish','Sprint into dunk range. Release in green (20% max). Wide-open dunks get 20% at an 85+ dunk rating. Cheetah, Fox and Bulldog use a floater or layup.'],
   ['Hold Space','Standing finish','Start close for a dunk. Cheetah, Fox and Bulldog use a layup within 6.6 ft and a floater out to 10.5 ft. Release in green.'],
   ['Space','Spin layup','Press during a layup. Away from the rim, Space can also start a stationary shot.']
  ]],
@@ -168,7 +168,7 @@ const runTable=[
   ['R or Shift + R','Solo Open Gym','Toggle a defender with R. Shift + R finishes solo practice.'],
   ['Tap Finish','End practice','The host can finish a group practice.'],
   ['Tap CPU','Practice defender','Toggle a defender in solo Open Gym.'],
-  ['Hold E','Free throw','In League, release in green at the line.'],
+  ['Hold E','Free throw','In League, release in green at the line (5% max).'],
   ['Hold Space','Alternate jump shot','With possession beyond standing dunk range, do not sprint. E also works.'],
   ['Escape','Menu','Pause solo play or open the controls in multiplayer.']
  ]]

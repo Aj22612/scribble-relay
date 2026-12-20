@@ -61,8 +61,35 @@ function controls(data={}){
 function reset(p){
  p.queue=[];p.pad=controls();p.move=0;p.seq=0;p.frames=[];
 }
+// Measure the same downlink as a game frame and the same uplink as a
+// button release. No clock sync or client-supplied latency is needed.
+const MAX_GRACE=8, PROBE_MS=2000;
+function probe(net){
+ net.probe=crypto.randomBytes(12).toString('hex');
+ net.sentAt=performance.now();
+ return net.probe;
+}
+function measure(net,echo){
+ if(!net.probe||echo!==net.probe)return;
+ const elapsed=performance.now()-net.sentAt;
+ net.probe=null;
+ if(elapsed>PROBE_MS)return;
+ const sample=Math.max(1,elapsed);
+ net.samples.push(sample);
+ if(net.samples.length>5)net.samples.shift();
+ const sorted=net.samples.slice().sort((a,b)=>a-b);
+ const mid=Math.floor(sorted.length/2);
+ const median=(sorted[mid]+sorted[(sorted.length-1)>>1])/2;
+ if(net.rtt==null)net.rtt=sample;
+ // Smooth out a single delayed packet, with a bounded cushion for jitter.
+ net.jitter=.75*net.jitter+.25*Math.min(100,Math.abs(sample-net.rtt));
+ net.rtt+=.5*(median-net.rtt);
+ const travel=net.rtt+Math.min(45,1.5*net.jitter)+20;
+ net.ticks=Math.max(2,Math.min(MAX_GRACE,Math.ceil(travel*30/1000)));
+}
 function seat(name,uid,g,raw){
- const p={name,uid,secret:key(),seen:Date.now(),profile:{},traffic:new Map()};
+ const p={name,uid,secret:key(),seen:Date.now(),profile:{},traffic:new Map(),
+   net:{rtt:null,jitter:0,ticks:4,probe:null,sentAt:null,samples:[]}};
  if(g.sanitizeBuild&&raw)p.profile.hoops=g.sanitizeBuild(raw);
  reset(p);return p;
 }
@@ -79,6 +106,8 @@ function snapshot(r,p){
  const i=r.players.indexOf(p);
  const out={code:r.code,idx:i,seq:p.seq,game:r.id,phase:r.phase,mode:r.mode,host:p===r.host,round:r.round,tick:r.tick,
   names:r.players.map(x=>x.name),paused:r.paused||false,reason:r.reason||''};
+ if(p.net.sentAt===null||performance.now()-p.net.sentAt>=PROBE_MS)out.probe=probe(p.net);
+ if(p.net.rtt!==null)out.rtt=Math.round(p.net.rtt);
  if(r.state)out.s=r.game.view?r.game.view(r.state,i):r.state;
  return out;
 }
@@ -125,15 +154,16 @@ function removeUid(uid){
 function step(r,now){
  try{
   if(r.phase!=='play'||r.paused||now<r.starts||now-r.touched>9000)return;
-  // At most four ticks (133 ms) of input transit. The browser supplies
-  // only the displayed tick, never a percentage, grade or shot result.
+  // Freeze the allowance for each attempt. Only the server knows the
+  // meter and contest for the displayed tick. Never rewind the court.
   const inputs=r.players.map((p,i)=>{
    const input=tickInput(p,now),ath=r.state.p[i],attempt=ath.form||ath.slam;
    if(!attempt||!ath.charging){p.frames.length=0;return input}
+   attempt.grace??=p.net.ticks;
    const span=ath.form?attempt.secs:attempt.dur*.71;
    const sample={attempt,tick:r.tick,meter:ath.meter,contest:ath.contest,green:ath.green,
      contact:attempt.contact,late:attempt.t>=span+1/30-1e-8};
-   p.frames.push(sample);if(p.frames.length>5)p.frames.shift();
+   p.frames.push(sample);if(p.frames.length>attempt.grace+1)p.frames.shift();
    const button=ath.slam||attempt.finishButton?'b':'a';
    if(input[button])return input;
    const seen=p.frames.find(f=>f.tick===input.displayTick&&f.attempt===attempt);
@@ -266,16 +296,22 @@ function action(m,uid,allocate,res,look=null,ip=null){
    transmit(r,p,true);return;
   }
   case 'sync':return snapshot(r,p);
-  case 'ping':return {ok:true};
+  case 'ping':{
+   if(m.echo===undefined)return {ok:true,probe:probe(p.net)};
+   measure(p.net,m.echo);
+   return {ok:true,rtt:p.net.rtt===null?null:Math.round(p.net.rtt),ticks:p.net.ticks};
+  }
   case 'leave':remove(r,p);return {ok:true};
   case 'keys':{
    if(r.phase!=='play'||r.paused||m.round!==r.round)return {ok:false};
    if(!Array.isArray(m.events)||m.events.length>16)return error('Invalid controls.');
+   if(m.echo!==undefined)measure(p.net,m.echo);
    for(const ev of m.events){
     if(!ev||!Number.isSafeInteger(ev.seq)||ev.seq<=p.seq)continue;
     p.seq=ev.seq;
-    const a=controls(ev),last=p.queue.at(-1);
-    if(last&&!last.tap&&!last.text&&!Object.values(last.press).some(Boolean)&&last.held===a.held&&keys.every(k=>a[k]===last[k])&&!a.tap&&!a.text&&!Object.values(a.press).some(Boolean))p.queue.pop();
+    const a=controls(ev),last=p.queue.at(-1),prior=last||p.pad;
+    a.released=!!(prior.a&&!a.a||prior.b&&!a.b);
+    if(last&&!last.released&&!last.tap&&!last.text&&!Object.values(last.press).some(Boolean)&&last.held===a.held&&keys.every(k=>a[k]===last[k])&&!a.tap&&!a.text&&!Object.values(a.press).some(Boolean))p.queue.pop();
     if(p.queue.length>=18)p.queue.shift();
     p.queue.push(a);
    }return {ack:p.seq};

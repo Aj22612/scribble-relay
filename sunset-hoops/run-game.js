@@ -777,12 +777,12 @@ function shootStart(s,p,u,touch=''){
   if(p.id===0&&s.practice)s.save={x:p.x,z:p.z};
   timing(s,p)
 }
-// Width is an integer percentage of release time, not a shot probability.
-// Keep the cutoff in sync with the display and leave a reachable 30 Hz tick.
-const OPEN_LIMIT=.04, POWER_FINISH=85;
-function zone(p,width,cover,duration,full=false,beyond=false){
-  const minWidth=Math.ceil(100/(30*duration));
-  const pct=beyond?0:full&&cover<=OPEN_LIMIT?100:clip(round(100*width),minWidth,60);
+// Scale the whole range of shot quality into each cap. Rating, pressure,
+// fatigue and shot bonuses all apply before rounding. The peak sample is
+// always reachable, even when a single 30 Hz step exceeds the entire band.
+const GREEN_CAP=Object.freeze({three:5,free:5,two:8,rim:20});
+function zone(p,quality,cover,limit,beyond=false){
+  const pct=beyond?0:clip(round(limit*quality),1,limit);
   p.green=(100-pct)/100;
   p.contest=round(cover*100);
 }
@@ -809,7 +809,7 @@ function timing(s,p){
     if(f.evade)skill+=.016*proc(p,'twists',4)
   }
   const fatigue=(100-p.energy)*.00091*(1-(!f.finish&&!f.free&&p.energy<88?.12*proc(p,'calm',1):0));
-  const touch=f.finish&&f.kind!=='floater'||f.key==='close'&&f.distance<=4;
+  const touch=f.finish&&f.kind!=='floater';
   const type=f.free?.045:f.kind==='floater'?.008:f.finish?.058:f.kind==='hook'?.015:
       f.drift?(f.sprint?-.026:-.013):f.key==='three'?-.016:0;
   const skillScale=clip((f.ability-35)/64,0,1.13);
@@ -817,7 +817,9 @@ function timing(s,p){
     (f.catchShot?.014:0)-fatigue+(active(p,0)?.046:0),.052,.405);
   const depth=f.free?1:1+.005*max(0,f.started-12)+.098*beyond;
   const width=open*(f.motion?.green??(f.style===1?.95:1))*(1-contact*.86)/depth;
-  zone(p,width,cover,f.secs,touch,!f.free&&f.started>rangeLimit+15);
+  const limit=f.free?GREEN_CAP.free:f.worth===3?GREEN_CAP.three:touch?GREEN_CAP.rim:GREEN_CAP.two;
+  const benchmark=f.free?.30:f.worth===3?.24:touch?.315:.275;
+  zone(p,width/benchmark,cover,limit,!f.free&&f.started>rangeLimit+15);
   p.meter=clip(f.t/f.secs);
   f.contact=contact;f.rangeLimit=rangeLimit
 }
@@ -881,15 +883,15 @@ function jumper(s,p,u,dt){
   }
   // At 30 Hz, the first frame crossing the peak is the topmost legal
   // sample. A later release has already left green, even if it looks close.
-  const atTop=f.t>=f.secs;
   const late=sample?sample.late:f.t>=f.secs+dt-1e-8;
-  if(late&&u.a&&u.remote&&f.t<f.secs+5*dt-1e-8){
+  if(late&&u.a&&u.remote&&f.t<f.secs+((f.grace??4)+1)*dt-1e-8){
     p.green=1;return
   }
-  if(u.a&&!late&&!(atTop&&p.green===0))return;
+  if(u.a&&!late)return;
   const error=max(0,p.green-p.meter,late?f.t/f.secs-1:0);
   const perfect=!late&&p.meter>=p.green&&p.green<1;
-  let grade=perfect?'Perfect':p.green===1?'Out of range':late?(error>.135?'Late':'Slightly late'):
+  const beyond=!f.free&&f.started>f.rangeLimit+15;
+  let grade=perfect?'Perfect':beyond?'Out of range':late?(error>.135?'Late':'Slightly late'):
     error<.103?'Slightly early':error>.36?'Very early':'Early';
   if(s.league&&!f.free&&f.contact>.18&&badge(p,'whistle')&&!perfect){
     const defender=select(s,q=>q.team!==p.team&&(q.guard||q.air)&&dist(p,q)<4.32,q=>-dist(q,p));
@@ -1083,24 +1085,35 @@ function dunkTiming(s,p,held,catchHeight=null,sample=null){
     .014*badge(p,'contact')+(a.alley?.066:a.running?-.0027*a.distance:.032);
   const span=a.dur*(a.remote?.71:.796);
   if(held||catchHeight!=null){
-    zone(p,(window-.00082*(100-p.energy))*(1-.76*cover),cover,span,skill>=POWER_FINISH);
+    const quality=(window-.00082*(100-p.energy))*(1-.76*cover)/.268;
+    const openPower=skill>=85&&cover<=.04;
+    zone(p,openPower?1:quality,cover,GREEN_CAP.rim);
     p.meter=clip(catchHeight??a.t/span)
   }
-  const ratio=catchHeight??a.t/span;
   p.charging=true;
   if(sample){p.meter=sample.meter;p.green=sample.green;p.contest=sample.contest}
   const late=sample?sample.late:catchHeight==null&&a.t>=span+1/30-1e-8;
-  if(a.remote&&held&&late&&a.t+1/30<a.dur&&a.t<span+5/30-1e-8){
+  if(a.remote&&held&&late&&a.t<span+((a.grace??4)+1)/30-1e-8){
     p.green=1;return
   }
-  if(held&&!late&&!(ratio>=1&&p.green===0))return;
-  const perfect=!late&&p.meter>=p.green;
-  p.charging=false;p.feedback=1.14;p.grade=perfect?'Perfect':late?'Late':p.green-ratio<.14?'Slightly early':'Early';
+  if(held&&!late)return;
+  const perfect=!late&&p.green<1&&p.meter>=p.green;
+  p.charging=false;p.feedback=1.14;p.grade=perfect?'Perfect':late?'Late':p.green-p.meter<.14?'Slightly early':'Early';
   a.lock=true;a.perfect=perfect;a.bonus=perfect?13:-12;
   if(perfect)heat(p,10)
 }
 function dunkStep(s,p,dt){
-  const a=p.slam,u=clip((a.t+=dt)/a.dur),v=smooth(u);
+  const a=p.slam;
+  // Short dunks may have less flight left than the measured return trip.
+  // After the last legal meter tick, spread just the remaining reach over
+  // that trip. Resume normal speed on release. The meter and clock run in
+  // real time, and live defenders can still meet the ball before the rim.
+  if(a.remote&&!a.lock&&a.t>=a.dur*.71){
+    a.reachStep??=min(dt,(a.dur-a.t)/((a.grace??4)+1));
+    a.hang=(a.hang||0)+(dt-a.reachStep);
+  }
+  a.t+=dt;
+  const elapsed=a.t-(a.hang||0),u=elapsed>=a.dur-1e-8?1:clip(elapsed/a.dur),v=smooth(u);
   const [dx,dz]=toward(a.x-hoop(p.team),a.z);
   const x=mix(a.x,hoop(p.team)+dx*1.11,v),z=mix(a.z,dz*1.11,v);
   p.vx=(x-p.x)/dt;p.vz=(z-p.z)/dt;p.x=x;p.z=z;
@@ -1949,12 +1962,12 @@ const guide=[
  ['League','Play four one-minute quarters with fouls and free throws. Advance over halfway in eight seconds and stay across. Avoid camping in the paint for three seconds or backing down for five. The fourth team foul in a quarter starts the bonus.'],
  ['Shot clock','Get a shot away in 24 seconds. A shot in flight beats the horn. An offensive rebound starts a new 14 seconds.'],
  ['Movement','WASD, arrows or left stick to move. Shift or RT sprints. Stop sprinting and pause between moves to refill energy. Wingspan helps reach, mass helps on contact and vertical increases leap height.'],
- ['Timed shot','Hold E or Xbox X and release in green. Every other release misses. The percentage shows how much of the bar is green. Ratings, shot type, range, stamina and pressure change it live. Tap E to pump fake.'],
+ ['Timed shot','Hold E or Xbox X and release in green. Every other release misses. Threes and free throws top out at 5% green. Two-point jumpers, hooks and floaters top out at 8%. Ratings, range, stamina and pressure change the window. Tap E to pump fake.'],
  ['Shot package','Move sideways to pull up or away to fade. Drive toward the rim to lay it in, sprint from the lane to float it, or take off past the rim for a reverse. Tap Q or F during a layup for a jelly or double clutch.'],
  ['Gather','Double tap E for a spin gather. Add Shift for a Euro step. Drive straight inside 10.5 feet for a floater instead. Hold the second E to time it. Shift plus a single tap hops in your chosen direction. Follow your gather with a shot or dunk.'],
  ['Post game','Hold G to back down. Turn across your hand with A or D to spin into a shot. Double tap there to fake, then hold E. Hold E for a hook or add Shift for a post fade. Tap E to hop, double tap for a drop step or release G with a side direction to spin off the defender.'],
- ['Rim finishes','Cheetah, Fox and Bulldog use Space for a layup within 6.6 feet or a floater out to 10.5 feet. They finish lobs with a lay-in. Wide-open layups fill the whole meter. Time floaters and contested attempts.'],
- ['Dunk','With a dunk rating of 60 or higher, use Space near the rim for a standing slam or Shift + Space for a longer launch. Wide-open dunks fill the meter at 85+ dunk. Time all other attempts. Drive through contact to earn a poster. A strong planted defender can stonewall the drive.'],
+ ['Rim finishes','Cheetah, Fox and Bulldog use Space for a layup within 6.6 feet or a floater out to 10.5 feet. They finish lobs with a lay-in. Layups get up to 20% green. Release in the green even on an open drive.'],
+ ['Dunk','With a dunk rating of 60 or higher, use Space near the rim for a standing slam or Shift + Space for a longer launch. An 85+ dunk rating gives you 20% green on a wide-open dunk. Release Space in green. Drive through contact to earn a poster. A strong planted defender can stonewall the drive.'],
  ['Handling','Tap C right or Z left to cross. The same hand hesitates. H switches hands. Add Shift for explosive exits. Chain within 0.34 seconds. Right stick flicks or D-pad match C right, Z left, X down, V up.'],
  ['Stepback','X creates space. XX snatches the ball into your opposite hand and retreats farther.'],
  ['Wrap','With the right hand, CX goes behind the back and CXZ spins through. Mirror with ZX and ZXC from the left. XZ from the right or XC from the left double wraps.'],

@@ -16,7 +16,7 @@ const solo=g.min===1, multi=g.max>1;
 const view=$('glass'),ctx=view.getContext('2d',{alpha:false}), machine=$('session');
 const memo='sessionStorage';
 let local=false;
-let snap=null, prev=null, seat=null, channel=null, sendList=[],sending=false,serial=0,wire=0;
+let snap=null, prev=null, seat=null, channel=null, sendList=[],flights=new Set(),serial=0,wire=0;
 let control, priorBuild='', autoStart=false, endShown='', playTime=0, packetAt=0, gap=34;
 let busy=false, stand=null, modeSeen='', localState=null, localHold=null, offlineTimer=0;
 const keyNames=C.input.layout(id);
@@ -45,7 +45,9 @@ function openFilmRoom(){
    fox:{target:'lion',finish:'Jelly',reach:6.47,lane:2.16},
    bulldog:{target:'gorilla',finish:'Floater',reach:9.7,lane:2.75,help:3.75}
  };
- // The game samples the dunk meter before advancing the slam by one tick.
+ // Use the same visible meter as a player. The first legal sample can move
+ // by a tick as the contest closes or the shooter changes hands in the air.
+ const holdShot=p=>p.charging&&p.meter<Math.max(.95,p.green);
  const holdDunk=p=>!!(p.slam&&!p.slam.lock&&p.meter<Math.max(.84,p.green));
  const plays=[(()=>{
 // 25 live two-seat Sunset Hoops possessions. Only the check-ball coordinates
@@ -97,7 +99,7 @@ function guard(animal,index=B.presets.findIndex(a=>a.animal===animal)){
    return {tick,combo:spec.replace(/[lurab]/g,''),mod:spec.match(/[lurab]/)?.[0],hand:0};
  });
  const last=beats.at(-1);
- let prior,hit=-1,score=-1,jump=-1,trip=-1,release=0;
+ let prior,hit=-1,score=-1,jump=-1,trip=-1;
  for(let t=0;t<=120;t++){
    const beat=beats.findLast(x=>x.tick<=t),age=t-beat.tick;
    if(!age)beat.hand=p.hand;
@@ -116,7 +118,7 @@ function guard(animal,index=B.presets.findIndex(a=>a.animal===animal)){
      if(t>shoot-5&&['set','post'].includes(finish)){u.mx=0;u.my=0}
      if(t>shoot-8&&finish==='post')u.i=true;
    }else if(hit<0){
-     u.a=t===shoot||t<release;u.press.a=t===shoot;
+     u.a=t===shoot||holdShot(p);u.press.a=t===shoot;
      u.d=finish.startsWith('drift')||finish==='post'||finish==='fade';
      if(finish==='post')u.i=true;
      if(finish==='post'||finish==='fade')u.down=true;
@@ -144,8 +146,8 @@ function guard(animal,index=B.presets.findIndex(a=>a.animal===animal)){
    if(hit>=0){v.i=false;v.mx=v.my=0}
    game.step(s,[u,v],1/30);
    if(t===shoot&&p.form){
-     release=t+Math.round(p.form.secs*30-.23);
-     jump=read==='early'?t+4:release-(read==='late'?2:5);
+     const apex=t+Math.ceil(p.form.secs*30);
+     jump=read==='early'?t+4:apex-(read==='late'?2:5);
      tags.push([t,p.form.name]);
    }
    const snap=structuredClone(game.view(s,0));
@@ -199,7 +201,7 @@ const plays={
  panda:[79.3,3,1,22,'U+','High post',[[0,9,'P'],[9,22,'U']],{11:'C'}],
  crane:[78,-4,-1,18,'P','Low post',[[0,19,'P'],[0,13,'U']],{5:'A'}],
  leopard:[78,4,1,19,'PR','Show baseline',[[0,20,'P'],[3,10,'L']],{3:'A',8:'A'}],
- giraffe:[67,8,1,18,'L','Stretch the floor',[[0,12,'DL+']],{2:'V',7:'Z'}]
+ giraffe:[67,8,1,17,'L','Stretch the floor',[[0,12,'DL+']],{2:'V',7:'Z'}]
 };
 const buttons={U:'up',D:'down',L:'left',R:'right',P:'i',T:'j','+':'d'};
 const edges={A:'a',C:'f',Z:'g',X:'e',V:'h',J:'k',Q:'k',F:'l',B:'b',R:'c'};
@@ -240,7 +242,7 @@ function touch(animal,index=animals.indexOf(animal)){
   if(trigger)stick=stance;
   if(shooter&&adjust&&p.charging&&p.meter>=.35&&!altered){press=adjust;altered=true}
   const u=input(stick,press);
-  if(windup||shooter&&p.charging&&p.meter<Math.max(.93,p.green))u.a=true;
+  if(windup||shooter&&holdShot(p))u.a=true;
   const jump=!defended&&shooter&&p.charging&&p.meter>(['fox','rabbit','jaguar','hawk'].includes(animal)?.88:.58);
   if(jump)defended=true;
   const recovering=hit>=0,step=sign*(recovering?2.5:animal==='wolf'&&t<14?.5:animal==='hawk'?6.8:4.1);
@@ -514,7 +516,7 @@ function finish(animal,index=profiles.indexOf(animal)){
       drive?Math.max(-.88,Math.min(.88,(sgn*lane-p.z)/Math.max(3.9,(distance-reach)*.85))):0;
    if(runner){
      // Sprint into the lane, gather with E and release over the late help.
-     const a=launch||(p.charging&&p.meter<Math.max(.91,p.green));
+     const a=launch||holdShot(p);
      const b=!challenged&&p.charging&&p.meter>.69;
      const k=animal==='fox'&&p.charging&&p.meter>.35&&p.act==='layup';
      if(b)challenged=true;
@@ -900,22 +902,46 @@ function finish(){
    if(screen){screen.classList.add('league-screen');screen.style.backgroundImage='url(/play/hoops/assets/box-'+id+'-sm.webp)'}
  }
 }
+const pingLabel=$('run-ping');
+let lastProbe=-Infinity,previousInput=null,displayTick=-1;
+function showPing(ms){
+ if(!pingLabel)return;
+ if(!Number.isFinite(ms)||local){pingLabel.hidden=true;return}
+ const value=ms+' ms';
+ if(pingLabel.hidden||pingLabel.textContent!==value){
+   pingLabel.textContent=value;
+   pingLabel.dataset.quality=ms<90?'good':ms<165?'fair':'poor';
+   pingLabel.hidden=false;
+ }
+}
+function echoProbe(probe){
+ lastProbe=performance.now();
+ // Never block the controls on a latency sample. The server reports its
+ // rolling estimate back in the normal stream, including in polling mode.
+ post({...seat,t:'ping',echo:probe},AbortSignal.timeout?.(2500)).catch(()=>{});
+}
+function resetInputs(){
+ sendList=[];flights=new Set();previousInput=null;displayTick=-1;
+}
 function receive(data){
  if(!seat||data.code!==seat.code||data.game!==id)return;
+ if(!local&&data.probe)echoProbe(data.probe);
  if(id==='hoops')g.unpackRoster(data.s,data.idx);
  const now=performance.now(), old=snap;
  const changed=!old||data.phase!==old.phase||old.round!==data.round;
  if(old&&(data.round<old.round||!changed&&data.tick<old.tick))return;
- if(changed){sendList=[];serial=data.seq||0;prev=null;modeSeen='';packetAt=now}
+ if(changed){resetInputs();serial=data.seq||0;prev=null;modeSeen='';packetAt=now}
  else if(old?.s&&data.tick!==old.tick){prev=old.s;gap=Math.max(16,Math.min(100,1000*(data.tick-old.tick)/30));packetAt=now}
  if(id==='hoops'){
    if(changed||old?.paused!==data.paused){due=0;prev=null}
    if(!local)courtPresentation.push(data,now,changed||old?.paused!==data.paused);
  }
  snap=data;
+ if(!local&&sendList.length&&data.seq>=sendList[0].seq)sendList=sendList.filter(e=>e.seq>data.seq);
+ showPing(data.phase==='play'?data.rtt:null);
  if(snap.phase==='lobby'){
    if(autoStart&&snap.host){autoStart=false;command('start');return}
-   const sig=JSON.stringify(snap);if(modeSeen!==sig){modeSeen=sig;lobby()}
+   const sig=JSON.stringify([snap.code,snap.names,snap.idx,snap.host,snap.mode,snap.reason]);if(modeSeen!==sig){modeSeen=sig;lobby()}
    return;
  }
  if(changed&&(machine.hidden||snap.phase==='play'))enterPlay();
@@ -930,7 +956,7 @@ function clearSeat(){
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  if(id==='hoops'){courtPresentation.clear();due=0}
  reel?.reset();const last=seat;seat=null;wire++;channel?.abort();snap=prev=localState=null;autoStart=false;endShown='';modeSeen='';
- clearTimeout(offlineTimer);save(gameKey,null,memo);sendList=[];control.reset();
+ clearTimeout(offlineTimer);save(gameKey,null,memo);resetInputs();lastProbe=-Infinity;showPing(null);control.reset();
  $('lounge').hidden=machine.hidden=true;entry.hidden=$('foyer').hidden=false;
  document.body.classList.remove('in-session');$('pin').value='';
  history.replaceState(null,'',location.pathname);
@@ -953,6 +979,7 @@ async function command(t,extra={}){
   const d=await post({...seat,t,...extra});
   if(marker!==seat)return;
   if(d.expired)clearSeat();
+  else if(t==='ping'&&d.probe)echoProbe(d.probe);
   if(d.error)notify(d.error);
  }catch{notify('Connection interrupted. Try again.')}
 }
@@ -984,29 +1011,40 @@ async function watch(){
  }
 }
 // Coalesce position-only samples without erasing one-frame presses or release edges.
-let displayTick=-1;
 function enqueue(input){
  if(!seat)return;
  const p=sendList.at(-1);
- if(p&&!p.tap&&!p.text&&!input.tap&&!input.text&&p.held===input.held&&
+ const released=!!(previousInput?.a&&!input.a||previousInput?.b&&!input.b);
+ previousInput=input;
+ if(p&&!p.released&&!p.tap&&!p.text&&!input.tap&&!input.text&&p.held===input.held&&
    C.input.fields.every(k=>!p.press?.[k]&&!input.press?.[k]&&p[k]===input[k]))sendList.pop();
- sendList.push({...input,displayTick,seq:++serial});
+ sendList.push({...input,released,displayTick,seq:++serial});
  if(sendList.length>40)sendList.shift();
  if(!local)flush()
 }
 async function flush(){
- if(local||!seat||sending||!sendList.length||!snap)return;
- sending=true;const round=snap.round,marker=seat,events=sendList.slice(0,16);let delay=0;
+ if(local||!seat||!sendList.length||!snap)return;
+ // Send unacknowledged edges in order with every packet. The room ignores
+ // duplicate sequence numbers, even if two responses arrive out of order.
+ // Reserve a slot for a shot release while continuous stick updates are in flight.
+ const active=flights,round=snap.round,marker=seat,events=sendList.slice(0,16);
+ const seq=events.at(-1).seq;
+ if(active.has(seq)||active.size>=(events.some(e=>e.released)?4:3))return;
+ active.add(seq);
+ let delay=0;
  try{
    const d=await post({...seat,t:'keys',round,events},AbortSignal.timeout?.(3000));
-   if(marker===seat&&snap?.round===round){
+   if(active===flights&&marker===seat&&snap?.round===round){
     if(d.expired){clearSeat();notify(d.error);return}
     if(d.ack!=null)sendList=sendList.filter(e=>e.seq>d.ack);
     else if(d.ok===false||d.error)sendList=sendList.filter(e=>e.seq>events.at(-1).seq);
     else delay=130;
    }
  }catch{delay=130}
- finally{sending=false;if(sendList.length)setTimeout(flush,delay)}
+ finally{
+   active.delete(seq);
+   if(active===flights&&sendList.length)setTimeout(flush,delay)
+ }
 }
 $('pin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();entry.requestSubmit(entry.querySelector('[value=join]'))}};
 entry.onsubmit=async e=>{
@@ -1042,7 +1080,7 @@ $('site-content').addEventListener('click',async e=>{
 
  command(cmd);
 });
-setInterval(()=>{if(seat&&!local)command('ping')},4000);
+setInterval(()=>{if(seat&&!local&&performance.now()-lastProbe>3500)command('ping')},4000);
 $('pause').onclick=$('resume').onclick=menu;
 function dialog(el){
  if(el.open)return;

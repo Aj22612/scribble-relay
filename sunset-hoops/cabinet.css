@@ -56,11 +56,28 @@ dd{margin:4px 0 0;color:#3f465c}
 #error{position:fixed;inset:auto 12px 22px;max-width:440px;margin:auto;text-align:center;background:#15203d;color:white;border-radius:10px;padding:12px;z-index:1200;box-shadow:0 2px 10px #0006}
 body.in-session{overflow:hidden;background:#0b1226}
 .in-session :is(#masthead,#site-foot){display:none!important}
+/* The site notice is in document flow. Keep it for the lobby and restore
+   it on exit without marking it read or shifting the full-height court. */
+body[data-selection=hoops].in-session > .sa-ann{display:none!important}
 #session{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100vh;height:100dvh;background:#0a1125 url(/arcade/nav-wood.webp) center /cover;color:white;padding:0 max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));isolation:isolate;--top:56px;--bottom:54px;--touch:0px}
 #session::before{position:absolute;inset:0;content:'';background:#0b122671;z-index:-1}
 .cb-head{width:min(100%,1490px);padding:0 9px;height:var(--top);flex-shrink:0}
 .cb-head strong{font:900 clamp(18px,2.2vw,28px)/1 var(--display);color:#ffda69;text-transform:uppercase}
 #state{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.run-connection{position:relative;flex:none}
+.run-connection:has(#run-ping[hidden]){display:none}
+#run-ping{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap;min-height:30px;min-width:68px;font:700 13px/1 var(--body);font-variant-numeric:tabular-nums;color:#f6f3de;cursor:help}
+#run-ping[data-quality=good]{--signal:#78edbf;--bars:100%}
+#run-ping[data-quality=fair]{--signal:#ffda70;--bars:69%}
+#run-ping[data-quality=poor]{--signal:#ff9988;--bars:32%}
+#run-ping::before{
+ content:"";width:14px;height:13px;flex:none;
+ background:linear-gradient(90deg,var(--signal,currentColor) var(--bars,100%),#ffffff52 0);
+ clip-path:polygon(0 100%,0 67%,25% 63%,25% 100%,38% 100%,38% 37%,63% 31%,63% 100%,76% 100%,76% 6%,100% 0,100% 100%)
+}
+#run-ping:focus-visible{outline:2px solid #ffe067;outline-offset:1px}
+#run-ping-tip{display:none;position:absolute;z-index:1;top:100%;left:-3px;width:min(222px,74vw);padding:9px 12px;font:700 13px/1.35 var(--body);color:var(--ink);background:var(--paper) url(/arcade/grain.svg);border:2px solid var(--ink);border-radius:7px;box-shadow:2px 3px var(--ink)}
+.run-connection:is(:hover,:focus-within) #run-ping-tip{display:block}
 .cb-actions{margin-left:auto;gap:4px;flex-shrink:0}
 #session .cb-actions button{min-height:39px;font-size:16px;padding:8px 15px 12px;border-image-width:9px 14px 11px}
 #session .cb-actions #quit{border-image-source:url(/arcade/ink-red.webp)}
@@ -141,6 +158,12 @@ html[data-sa-motion]::view-transition-new(root),html[data-sa-motion]::view-trans
  #pad .do-pad button{font-size:clamp(12px,2vw,16px)}
 }
 @media(max-width:420px){.cb-head strong{display:none}.cb-actions{width:100%;justify-content:space-around}.cb-reel-head button{font-size:16px}}
+@media(max-width:470px){
+ .cb-head:has(#run-ping:not([hidden])) strong{display:none}
+ .cb-actions{width:auto;flex:1;justify-content:space-around}
+ #run-ping{gap:4px;min-width:61px;font-size:12px}
+ #session .cb-actions button{padding-inline:clamp(5px,calc(7vw - 17px),10px);font-size:13px;white-space:nowrap}
+}
 
 
 .controller-focus{outline:4px solid #0790d7!important;outline-offset:3px;scroll-margin:14px}
