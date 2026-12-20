@@ -12,6 +12,7 @@ const FAR_OUT_MAINTENANCE = false;
 // Pages live right next to this file. To add a game: put its .html file here and add a line below.
 const PAGES = {
   '/': ['hub.html'],
+  '/play/hoops': ['sunset-hoops/index.html'],
   '/scribble-relay': ['scribble.html'],
   '/far-out': FAR_OUT_MAINTENANCE ? ['farout-maint.html'] : ['farout.html'],
   '/far-out-preview': ['farout.html'],
@@ -29,10 +30,16 @@ const jokejam = require('./jokejam');
 const scamhammer = require('./scamhammer');
 const admin = require('./admin');
 const invites = require('./invites');
+const hoops = require('./sunset-hoops/rooms');
+const hoopAssets = new Map();
+for (const name of fs.readdirSync(path.join(__dirname, 'sunset-hoops'))) {
+  const m = /^(?:run-[a-z0-9-]+|box-hoops(?:-sm)?|cabinets?|cabinet-(?:nav|input|play)|stadium|spotlight)\.(css|js|webp)$/.exec(name);
+  if (m) hoopAssets.set('/play/hoops/assets/' + name, { name, ext: m[1] });
+}
 const persist = require('./persist');
 const suggest = require('./suggest');
 invites.setRoomCheck((game, code) => (game === 'scribble' ? games : game === 'jokejam' ? jokejam._rooms : game === 'scamhammer' ? scamhammer._rooms : new Map()).has(code));
-jokejam.setTakenCheck(c => games.has(c) || scamhammer.has(c));
+jokejam.setTakenCheck(c => hoops.rooms.has(c) || games.has(c) || scamhammer.has(c));
 // Finished matches report results for players who were logged in (stats + achievements on their profile).
 jokejam.setResultHook((rows, publish) => accounts.rewardSeats('jokejam', rows, publish));
 scamhammer.setResultHook((rows, publish) => accounts.rewardSeats('scamhammer', rows, publish));
@@ -47,7 +54,7 @@ async function gameAction(req, limit) {
   }
   return m;
 }
-scamhammer.setTakenCheck(c => games.has(c) || jokejam.has(c));
+scamhammer.setTakenCheck(c => hoops.rooms.has(c) || games.has(c) || jokejam.has(c));
 const PWA = {};
 for (const [f, type, cache] of [['manifest.webmanifest', 'application/manifest+json', 'no-cache'], ['sw.js', 'text/javascript', 'no-cache'], ['offline.html', 'text/html; charset=utf-8', 'no-cache'],
   ['icon-192.png', 'image/png', 'public, max-age=604800'], ['icon-512.png', 'image/png', 'public, max-age=604800'], ['icon-maskable-512.png', 'image/png', 'public, max-age=604800'], ['apple-touch-icon.png', 'image/png', 'public, max-age=604800']])
@@ -186,7 +193,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => {
 
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, n);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function newCode() { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (games.has(c) || jokejam.has(c) || scamhammer.has(c)); return c; }
+function newCode() { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (hoops.rooms.has(c) || games.has(c) || jokejam.has(c) || scamhammer.has(c)); return c; }
 function makeGame(host, time, anon) {
   const g = { code: newCode(), host, phase: 'lobby', time: TIMES.includes(time) ? time : 'normal', drawT: 90, guessT: 45, noTimer: false, anon: !!anon, unmask: false,
     order: [], names: {}, players: {}, looks: {}, uids: {}, entries: {}, log: [], reveal: { c: 0, step: 1 }, next: null, v: 1, touched: Date.now() };
@@ -449,6 +456,29 @@ const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'applic
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
+  // Real-time basketball uses short-lived rooms. Only inputs travel back to
+  // the server. Stats, allowed moves and release grades come from the engine.
+  if (url.pathname === '/api/hoops/room') {
+    if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' });
+    if (req.headers['sec-fetch-site'] === 'cross-site' || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || ''))
+      return json(res, 403, { error: 'Open the game on Squad Arcade.' });
+    readBody(req, 18000).then(async m => {
+      const uid = uidOf(req);
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 80);
+      let look = null;
+      if (uid && (m?.t === 'create' || m?.t === 'join')) {
+        const [player] = await accounts.db('profiles?select=avatar_emoji,banned&id=eq.' + accounts.q(uid) + '&limit=1');
+        if (!player || player.banned) return json(res, 200, { error: 'This account cannot enter a room.' });
+        look = player.avatar_emoji;
+      }
+      const result = hoops.action(m, uid, newCode, res, look, ip);
+      if (result !== undefined) json(res, 200, result);
+    }).catch(() => {
+      if (res.headersSent) res.end();
+      else json(res, 400, { error: 'Could not open that room.' });
+    });
+    return;
+  }
   // Rooms survive restarts: if this server doesn't have the room yet, load it from the database first (persist.js).
   const C = v => String(v || '').trim().toUpperCase().slice(0, 4);
   const fail = () => json(res, 400, { error: 'Bad request.' });
@@ -481,7 +511,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/api/lookup') {
     const c = C(url.searchParams.get('code'));
     Promise.all(['scribble', 'jokejam', 'scamhammer'].map(g => persist.ensure(g, c))).then(() =>
-      json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : scamhammer.has(c) ? 'scam-hammer' : null }));
+      json(res, 200, { game: games.has(c) ? 'scribble-relay' : jokejam.has(c) ? 'joke-jam' : scamhammer.has(c) ? 'scam-hammer' : hoops.rooms.has(c) ? 'play/hoops' : null }));
     return;
   }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
@@ -492,6 +522,22 @@ http.createServer((req, res) => {
     if (host && host !== process.env.PRIMARY_HOST && (host.endsWith('.onrender.com') || host === 'www.' + process.env.PRIMARY_HOST)) {
       res.writeHead(301, { location: 'https://' + process.env.PRIMARY_HOST + req.url, 'cache-control': 'public, max-age=3600' }); res.end(); return;
     }
+  }
+  // Only these client assets are public. Stream from disk so the atlases
+  // do not occupy permanent memory in the main arcade process.
+  if (url.pathname.startsWith('/play/hoops/assets/')) {
+    const asset = hoopAssets.get(url.pathname);
+    if (!asset || !['HEAD', 'GET'].includes(req.method)) { res.writeHead(404); return res.end(); }
+    const tag = '"' + ASSET_V + '-' + asset.name + '"';
+    const headers = { 'content-type': siteTypes[asset.ext], 'x-content-type-options': 'nosniff', etag: tag,
+      'cache-control': asset.ext === 'webp' ? 'public, max-age=86400' : 'no-cache' };
+    if (req.headers['if-none-match'] === tag) { res.writeHead(304, headers); return res.end(); }
+    if (req.method === 'HEAD') { res.writeHead(200, headers); return res.end(); }
+    const file = fs.createReadStream(path.join(__dirname, 'sunset-hoops', asset.name));
+    file.on('error', () => { if (!res.headersSent) res.writeHead(404); res.end(); });
+    res.on('close', () => file.destroy());
+    file.once('open', () => { res.writeHead(200, headers); file.pipe(res); });
+    return;
   }
   // Far Out Flight Deck: films, sprite strips and modules streamed from disk (far-out-deck/), with byte ranges for video.
   if (url.pathname.startsWith('/far-out-deck/')) return serveDeck(req, res, url.pathname);

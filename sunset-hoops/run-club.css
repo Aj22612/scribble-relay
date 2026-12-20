@@ -1,0 +1,84 @@
+.run-outfit{display:flex;align-items:center;gap:12px;margin-top:12px}
+.run-outfit canvas{background:radial-gradient(circle at 45% 44%,#ffe37e,#ffae28);box-shadow:0 3px 0 #121d36;border:2px solid #14213c;border-radius:14px;width:78px;height:78px;transform:rotate(-3deg)}
+.run-outfit>div{flex:1;min-width:0}
+.run-outfit span{display:block;font-size:13px}
+.run-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0}
+.run-options select:only-child{grid-column:span 2}
+.run-options select{font:700 14px var(--body);color:#15203c;min-width:0;width:100%;background:#fffcf0;box-shadow:0 2px #13213d;border:1.5px solid #13213d;border-radius:7px;padding:5px 2px}
+body[data-selection=hoops] #glass{touch-action:none}
+body[data-selection=hoops] #hints{font-size:13px;line-height:1.24}
+body[data-selection=hoops] #entry .cb-row button:only-of-type,body[data-selection=hoops] #entry .cb-row button:has(+button[hidden]){flex:1}
+body[data-selection=hoops] #brief h1{font-size:clamp(45px,5.2vw,74px)}
+@media(max-width:850px){.run-outfit{gap:7px}.run-outfit canvas{width:64px;height:64px}.run-options select{font-size:12px}}
+@media(max-width:670px){body[data-selection=hoops] #welcome{gap:9px}body[data-selection=hoops] #brief h1{font-size:36px}body[data-selection=hoops] #brief p,body[data-selection=hoops] #brief .kicker{display:none}body[data-selection=hoops] #brief{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}body[data-selection=hoops] #brief>*{margin:0}body[data-selection=hoops] #boxart{max-height:170px;object-fit:cover}}
+
+body[data-selection=hoops]:not(.in-session){background-color:#101934;background-image:url(/arcade/nav-wood.webp);background-size:cover;color:#fff9dc}
+body[data-selection=hoops] #foyer{max-width:1290px;padding-top:16px}
+body[data-selection=hoops] #trail,body[data-selection=hoops] #trail a{color:#fff8db}
+#welcome.pier{isolation:isolate;position:relative;display:flex;background:#142343 url(run-menubg.webp) center/cover;border:3px solid #091126;box-shadow:0 3px 0 1px #9d6433,0 9px 28px #03071688;min-height:min(720px,55vw);border-radius:16px;overflow:hidden;padding:2.4% 5.4%;color:#fff0d0}
+#welcome.pier:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0413379c,#0d153458 27%,transparent 58%),linear-gradient(0deg,#100e2670,transparent 20%);pointer-events:none;z-index:-1}
+.pier .cb-poster{position:absolute;right:2%;bottom:0;width:44%;height:100%;display:flex;align-items:center;justify-content:center}
+.pier #run-live{width:100%;height:84%;position:absolute;bottom:9%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 7px 1px #32122a44)}
+.pier #boarding{width:38%;color:#fff6dd;border:none;background:none;padding:0;box-shadow:none;z-index:2}
+.pier .run-logo{width:113%;margin:0 -7% 13px;aspect-ratio:1.84;background:url(run-word.webp) center/contain no-repeat;filter:drop-shadow(2px 4px 3px #0004)}
+.pier #entry .paint{font-size:clamp(20px,2vw,28px);padding:9px 9px 14px;min-height:53px;letter-spacing:.015em;transform:skew(-4deg);transition:.16s;white-space:nowrap;text-shadow:0 1px 1px #18112535}
+.pier #entry .paint:is(:hover,:focus-visible),.pier #run-card:is(:hover,:focus-visible){transform:skew(-4deg) scale(1.04);filter:brightness(1.14)}
+.pier #entry .run-play,.pier #entry #scout{margin:5px 0 0;display:flex;min-height:61px;width:100%;font-size:clamp(25px,2.4vw,33px)}
+.pier #entry .run-play:after{content:'';width:0;height:0;margin-left:13px;border-left:12px solid #1d2238;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.pier #entry .cb-row{margin-top:6px;gap:6px}
+.pier #modes label{font-size:0;margin:0}
+.pier #modes .pick{margin-top:0;font-size:18px;min-height:45px;background-color:#131e38e8;color:#fff3d2;border:2px solid #f6bc5d;text-align:center;cursor:pointer}
+.pier #join-row{background:#101933eb;border:none;padding:10px;border-radius:12px}
+.pier #join-row label{margin:0}
+.pier #lounge{background:#101933ed;padding:18px;border-radius:15px;max-height:460px;overflow:auto}
+.pier #lounge li{border-color:#ffffff56}
+.pier #lounge h2{color:var(--sun)}
+.pier #run-card{position:absolute;bottom:3%;display:flex;transform:skew(-4deg);gap:.75em;padding:7px 15px 9px;max-width:97%;background:#0a1b39 url(/arcade/nav-wood.webp) center/cover;border:2px solid #ffcf63;box-shadow:0 4px 0 #0d1128;border-radius:11px;color:#fff5de;text-align:left;align-items:center;transition:transform .15s;cursor:pointer}
+#run-card .run-rating{font:900 39px/1 var(--display);letter-spacing:-.025em;color:#ffc742}
+#run-card b{display:block;font:900 25px/1 var(--display);text-transform:uppercase;max-width:20ch;overflow:hidden;text-overflow:ellipsis}
+#run-card small{font:800 14px/1 var(--body);color:#9ff0eb}
+#run-card em{color:#ffce59;font-size:15px;justify-self:flex-end;text-decoration:underline}
+#run-dress{width:min(420px,95vw);margin:auto;padding:24px}
+#run-dress::backdrop{background:#09112bc4}
+#run-dress .paint{margin-top:18px;width:100%}
+body[data-selection=hoops] #moves{background:#fff6df url(/arcade/grain.svg);color:#111d39;padding:24px;border-radius:16px;margin-top:24px}
+@media(max-width:850px){
+.pier #boarding{width:47%}.pier #entry .paint{font-size:18px;min-height:44px}
+.pier #entry .run-play,.pier #entry #scout{min-height:47px;font-size:23px}
+.pier #run-card{padding:7px 11px;gap:8px}
+#run-card small{font-size:12px}
+#run-card b{font-size:18px}
+}
+@media(max-width:670px){
+#welcome.pier{display:block;background-position:59% center;padding:0 5% 12px;background-size:auto 430px;background-repeat:no-repeat;background-position:75% top;background-color:#101a32}
+.pier .cb-poster{top:0;width:75%;height:373px;right:0}
+.pier #run-live{height:90%;bottom:8%}
+.pier #boarding{padding-top:383px;width:100%;position:static}
+.pier .run-logo{position:absolute;left:2%;top:12px;width:52%;margin:0}
+.pier #run-card{bottom:0;min-width:84%;justify-content:center;z-index:3}
+body[data-selection=hoops] #moves{padding:16px}body[data-selection=hoops] #foyer{padding-top:8px}
+#run-dress{padding:15px}.pier #modes .pick{font-size:16px}
+}
+
+
+.rn-nav{display:flex;gap:6px;margin:0 0 11px;align-items:stretch}
+.rn-nav button.paint{padding-inline:16px;font-size:22px}
+.rn-find{position:relative;display:flex;align-items:center;margin-bottom:11px}
+.rn-find input{font:700 16px/1.3 var(--body);width:100%;padding:13px 112px 13px 14px;border-radius:9px;background:#ffffff92;color:#15213c;border:2px solid #16213e}
+.rn-find output{font:700 18px var(--display);color:#6b422a;position:absolute;right:15px;text-transform:uppercase;pointer-events:none}
+.rn-book{margin-top:12px}
+.rn-note,.rn-book small{font:600 14px/1.42 var(--body);color:#4b5369}
+.rn-book details{margin-bottom:8px;padding:0;border:1.8px solid var(--ink);border-radius:10px;overflow:hidden;background:#fffdf388}
+.rn-book details>summary{cursor:pointer;padding:10px 16px;font:800 21px/1.14 var(--display);text-transform:uppercase;list-style:none}
+.rn-book details>summary:before{content:'+';margin-right:9px}
+.rn-book details[open]>summary{background:#101f3d url(/arcade/nav-wood.webp) center/cover;color:#fff1ca}
+.rn-book details[open]>summary:before{content:'–'}
+.rn-book summary small{float:right;color:inherit;font-size:15px;line-height:24px}
+.rn-book details>div{display:grid;grid-template-columns:minmax(135px,26%) auto;align-items:center;border-top:1px dashed #131b343a;padding:10px 16px;gap:16px}
+.rn-book details>div:nth-child(odd){background:#fff8dc8c}
+.rn-book kbd{font:700 16px var(--body);background:#fffdf3;color:#173566;border:1.5px solid #142242;box-shadow:0 2px 0 #142242;border-radius:6px;justify-self:start;padding:3px 10px;text-align:center}
+.rn-book strong,.rn-book small{display:block}
+@media(max-width:600px){.rn-nav button.paint{font-size:16px;padding-inline:7px;flex:auto}.rn-book details>div{grid-template-columns:32% auto;gap:10px;padding:8px}
+.rn-book kbd,.rn-find input{font-size:14px}.rn-book kbd{padding:3px 6px}.rn-book small{font-size:13px}.rn-book details>summary{font-size:18px;padding-inline:10px}
+.rn-find input{padding-right:70px}.rn-find output{right:7px;font-size:14px}}
+

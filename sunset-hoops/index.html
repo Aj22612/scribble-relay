@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunset Hoops · Squad Arcade</title>
+<meta name="description" content="Pick one of 25 animals and play basketball on Sunset Pier. Shoot around in Open Gym, face the computer or start a room for up to 10 players."><meta name="theme-color" content="#101b37">
+<link rel="canonical" href="https://squadarcade.net/play/hoops">
+<meta property="og:title" content="Sunset Hoops · Squad Arcade">
+<meta property="og:description" content="Pick one of 25 animals and play basketball on Sunset Pier. Shoot around in Open Gym, face the computer or start a room for up to 10 players.">
+<meta property="og:image" content="https://squadarcade.net/play/hoops/assets/box-hoops.webp">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="stylesheet" href="/arcade/base.css"><link rel="stylesheet" href="/arcade/account.css">
+<link rel="stylesheet" href="/arcade/membership.css"><link rel="stylesheet" href="/arcade/wardrobe.css">
+<link rel="stylesheet" href="/arcade/dispenser.css"><link rel="stylesheet" href="/play/hoops/assets/cabinet.css">
+<script src="/arcade/shell.js"></script>
+<link rel="stylesheet" href="/play/hoops/assets/run-shop.css"><link rel="stylesheet" href="/play/hoops/assets/run-pad.css"><link rel="stylesheet" href="/play/hoops/assets/run-club.css">
+</head>
+<body data-collection="stadium" data-selection="hoops">
+<header id="masthead"></header>
+<main id="site-content">
+ <div class="site-width" id="foyer">
+  <nav id="trail" aria-label="Breadcrumb"></nav>
+  <section id="shelf" hidden></section>
+  <section id="welcome" hidden>
+   <div class="cb-poster">
+    <img id="boxart" width="876" height="436" src="/play/hoops/assets/box-hoops-sm.webp" alt="">
+    <div id="brief"></div>
+   </div>
+   <div class="cb-paper" id="boarding">
+    <form id="entry">
+     <h2>Start playing</h2>
+     <label for="alias">Player name</label><input id="alias" maxlength="16" autocomplete="nickname" required>
+     <div id="modes"></div>
+     <button type="button" class="paint blue" id="scout" hidden>Choose player</button>
+     <div class="cb-row"><button name="solo" class="paint" value="solo">Play solo</button><button name="host" class="paint blue" value="host">Host room</button></div>
+     <div id="join-row"><label for="pin">Have a room code?</label>
+      <div class="cb-row"><input id="pin" maxlength="4" placeholder="CODE" autocapitalize="characters" spellcheck="false" autocomplete="off"><button class="paint ivory" value="join">Join room</button></div>
+     </div>
+    </form>
+    <section id="lounge" hidden></section>
+   </div>
+  </section>
+  <section id="moves"></section>
+ </div>
+ <section id="session" hidden>
+   <div class="cb-head">
+    <strong id="session-name"></strong><span id="state"></span>
+    <div class="cb-actions"><button id="sound" aria-label="Sound"></button><button id="help">Moves</button><button id="pause">Pause</button><button id="expand" aria-label="Toggle fullscreen">Full</button><button id="quit">Exit</button></div>
+   </div>
+   <div id="machine">
+    <div id="viewport"><canvas id="glass" width="1536" height="864" tabindex="0"></canvas><div id="pause-card" hidden><button id="resume" class="paint">Resume</button></div></div>
+    <div id="pad"></div>
+   </div>
+   <aside id="hints"></aside>
+   <div id="finish" hidden><div class="cb-paper"><div id="outcome"></div><div id="payout"></div><div id="replay" hidden></div><div id="after"></div></div></div>
+ </section>
+ <dialog id="manual"><div id="manual-text"></div><form method="dialog"><button class="paint">Back to game</button></form></dialog>
+ <dialog id="exitbox"><h2>Leave the game?</h2><p id="leave-note"></p><form method="dialog" class="cb-row"><button value="stay" class="paint blue">Stay</button><button value="leave" class="paint">Leave</button></form></dialog>
+ <div id="error" role="status" hidden></div>
+</main>
+<footer id="site-foot"></footer>
+<script src="/arcade/catalog.js"></script><script src="/arcade/wardrobe.js"></script><script src="/arcade/dispenser.js"></script>
+<script src="/account.js"></script><script src="/arcade/account-ui.js"></script><script src="/sfx.js"></script>
+<script src="/play/hoops/assets/cabinets.js"></script>
+<script src="/play/hoops/assets/run-motion.js"></script><script src="/play/hoops/assets/run-build.js"></script><script src="/play/hoops/assets/run-game.js"></script>
+<script src="/play/hoops/assets/stadium.js"></script>
+<script src="/play/hoops/assets/run-looks.js"></script><script src="/play/hoops/assets/run-players.js"></script><script src="/play/hoops/assets/run-court.js"></script><script src="/play/hoops/assets/run-shop.js"></script>
+<script src="/play/hoops/assets/spotlight.js"></script>
+<script src="/play/hoops/assets/cabinet-nav.js"></script><script src="/play/hoops/assets/cabinet-input.js"></script>
+<script src="/play/hoops/assets/cabinet-play.js"></script>
+</body></html>

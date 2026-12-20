@@ -1,0 +1,133 @@
+/* Court controls use the same inked enamel buttons as the cabinet. Keep both
+   thumbs and their targets outside the court, including in landscape. */
+#pad.run-pad {
+ --row:clamp(34px,6.3dvh,55px);
+ --wing:min(45vw,224px);
+ --ring:min(40vw,19dvh,174px);
+ --gap:clamp(3px,.7dvh,6px);
+ --touch-type:clamp(13px,min(4.4vw,2.6dvh),19px);
+ user-select:none;
+ -webkit-tap-highlight-color:transparent
+}
+#pad.run-pad .run-wing{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:var(--gap);width:var(--wing);touch-action:none;
+}
+#pad.run-pad :is(.run-keys,.run-passes){
+ display:grid;width:100%;gap:var(--gap);grid-auto-rows:var(--row);
+ grid-template-columns:repeat(2,minmax(0,1fr))
+}
+#pad.run-pad .run-passes{grid-template-columns:repeat(var(--mates,4),minmax(0,1fr));min-height:var(--row);gap:2px}
+#pad.run-pad .run-hand{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:1px;color:#a6c6e9;font:700 calc(.8 * var(--touch-type))/1 var(--display);
+ letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;pointer-events:none
+}
+#pad.run-pad .run-hand strong{font-size:var(--touch-type);color:#ffdf88;letter-spacing:.02em}
+#pad.run-pad button{
+ font-size:var(--touch-type);font-weight:800;text-transform:uppercase;
+ letter-spacing:.008em;line-height:1;white-space:nowrap;
+ border:0;background:transparent;color:#fff9e5;padding:3px 0 6px;
+ border-image:url(/arcade/ink-navy.webp) 63 180 75 fill / 9px 13px 11px;
+ min-height:0;box-shadow:none;touch-action:none;
+ transition:transform .065s ease-out,filter .09s ease-out
+}
+#pad.run-pad .run-passes button{
+ border-image-source:url(/arcade/ink-paper.webp);color:#152446;
+ border-image-width:9px min(2.2vw,10px) 11px;font-size:calc(var(--touch-type) + 2px)
+}
+#pad.run-pad button:is([data-key=b],[data-key=d]){
+ border-image-source:url(/arcade/ink-blue.webp);color:#061c41
+}
+#pad.run-pad button[data-key=c]{border-image-source:url(/arcade/ink-mint.webp);color:#0e2840}
+#pad.run-pad button:is([data-key=a],.ready){
+ border-image-source:url(/arcade/ink-sun.webp);color:#36212b
+}
+#pad.run-pad button.held{transform:translateY(2px) scale(.95);filter:brightness(1.37) saturate(1.1)}
+#pad.run-pad button:is([data-key=a],[data-key=b]).green{
+ border-image-source:url(/arcade/ink-mint.webp);color:#072a29;
+ filter:saturate(1.4) drop-shadow(0 0 5px #40ffb6b3)
+}
+#pad.run-pad :is(.run-stick,.run-cross){
+ position:relative;flex:none;width:var(--ring);height:var(--ring);
+ display:grid;place-items:center;margin-top:var(--gap);border-radius:50%;
+ touch-action:none;isolation:isolate
+}
+#pad.run-pad :is(.run-stick,.run-cross)::before{
+ content:'';z-index:-1;position:absolute;inset:3%;
+ box-shadow:inset 0 3px 12px #050b20,0 2px 0 #020614,0 0 0 3px #070e25;
+ border:2px solid #5d739a;border-radius:50%;
+ background:#0d1533b8 url(/arcade/grain.svg)
+}
+#pad.run-pad .run-stick::before{
+ border:2px solid #f8c565;
+ background:radial-gradient(circle,#6680c522 47%,#5979b844 48%,#5979b844 49%,transparent 50%),
+  #0a1536af url(/arcade/grain.svg)
+}
+#pad.run-pad .run-stick.running::before{
+ box-shadow:inset 0 0 14px #ffa52ac9,0 0 8px #ffcb447a;
+ border-color:#ffe686
+}
+#pad.run-pad .run-thumb{
+ width:46%;height:46%;display:grid;place-items:center;pointer-events:none;
+ border-radius:50%;font:900 var(--touch-type)/1 var(--display);text-transform:uppercase;
+ color:#ffedc0;background:#20397c url(/arcade/ink-navy.webp) center / 435% 100%;
+ box-shadow:0 4px 0 #060f29,0 4px 10px #091125a1,inset 0 0 0 2px #94beff;
+ transition:transform .09s ease-out
+}
+#pad.run-pad .dragging .run-thumb{transition:none}
+#pad.run-pad .running .run-thumb{box-shadow:0 4px 0 #060f29,inset 0 0 0 2px #ffd452}
+#pad.run-pad .run-cross{
+ grid-template:repeat(3,1fr) / repeat(3,1fr);
+ grid-template-areas:". h ." "g ball f" ". e ."
+}
+#pad.run-pad .run-cross button{
+ width:100%;height:100%;padding:3px 0 6px;
+ font-size:calc(1.38 * var(--touch-type));border-image-width:8px 10px 10px
+}
+#pad.run-pad .run-cross [data-key=g]{grid-area:g}
+#pad.run-pad .run-cross [data-key=e]{grid-area:e}
+#pad.run-pad .run-cross [data-key=f]{grid-area:f}
+#pad.run-pad .run-cross [data-key=h]{grid-area:h}
+#pad.run-pad .run-ball{
+ grid-area:ball;width:77%;height:77%;pointer-events:none;
+ background-repeat:no-repeat;background-size:450% 450%;background-position:1.6% 66%;
+ filter:drop-shadow(1px 2px 1px #030c28);transition:transform .14s ease-out
+}
+#pad.run-pad .run-cross:has([data-key=g].held) .run-ball{transform:translateX(-14%) rotate(-24deg)}
+#pad.run-pad .run-cross:has([data-key=f].held) .run-ball{transform:translateX(14%) rotate(24deg)}
+#pad.run-pad .run-cross:has([data-key=e].held) .run-ball{transform:translateY(14%)}
+#pad.run-pad .run-cross:has([data-key=h].held) .run-ball{transform:translateY(-14%)}
+
+@media (pointer:coarse), (max-width:760px), (max-height:600px) and (orientation:landscape){
+ #session:has(#pad.run-pad) #hints{display:none}
+ #session:has(#pad.run-pad){
+  justify-content:flex-start;--touch:min(48dvh,390px);--bottom:0px
+ }
+ #session:has(#pad.run-pad) #machine{
+  margin-block:auto;max-width:100%;
+  width:min(100%,calc((100dvh - var(--top) - var(--touch) - env(safe-area-inset-bottom) - 12px) * 16 / 9))
+ }
+ #session #pad.run-pad{
+  display:flex;justify-content:space-evenly;width:100%;
+  margin-top:0;min-height:var(--touch);max-height:none;padding-top:8px
+ }
+}
+@media (orientation:landscape) and (pointer:coarse),
+       (orientation:landscape) and (max-height:600px),
+       (orientation:landscape) and (max-width:760px){
+ #session:has(#pad.run-pad){--touch:0px;--side:clamp(111px,17vw,191px)}
+ #session:has(#pad.run-pad) #machine{max-width:calc(100% - 2 * var(--side))}
+ #session #pad.run-pad{
+  position:absolute;left:calc(-1 * var(--side));right:calc(-1 * var(--side));width:auto;
+  top:50%;bottom:auto;height:calc(100dvh - var(--top) - env(safe-area-inset-bottom) - 12px);
+  transform:translateY(-50%);pointer-events:none;justify-content:space-between;padding:0;
+  --wing:calc(var(--side) - 7px);--ring:min(var(--wing),37dvh);
+  --touch-type:clamp(11px,min(1.965vw,4.25dvh),19px);
+  --row:min(12.6dvh,6.6vw,59px,calc((100dvh - var(--top) - env(safe-area-inset-bottom) - 12px - var(--ring) - 4 * var(--gap)) / 3))
+ }
+ #session #pad.run-pad>.run-wing{pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ #pad.run-pad :is(.run-ball,.run-thumb,button){transition:none}
+}

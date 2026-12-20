@@ -132,3 +132,14 @@
   .next{margin-top:34px}
 }
 @media(max-width:365px){.filters .ico{display:none}.join p{font-size:.9rem}#coming .game-meta span+span{display:none}}
+
+/* Keep the five playable games together on larger screens. */
+@media (min-width:1180px) {
+  #playable:has(>.cover:nth-child(5)):not(:has(.cover[hidden])){grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+  #games #playable:not(:has(.cover[hidden])) h3{font-size:clamp(1.38rem,1.9vw,1.75rem)}
+  #games #playable:not(:has(.cover[hidden])) .game-meta{font-size:.83rem;gap:5px}
+  #games #playable:not(:has(.cover[hidden])) .label{padding-inline:13px}
+}
+@media (min-width:960px) and (max-width:1179px) {
+  #playable:not(:has(.cover[hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
