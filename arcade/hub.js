@@ -8,10 +8,6 @@ const GAMES=[
    about:['Everyone draws two secret titles. Each title has a hidden value. Then Ritz the raccoon auctions every painting, one at a time.','Some players get secret tips before each sale. Bid on your phone (you can\'t bid on your own art), or borrow $1,000 and pay back $1,500 at the end. Cash plus the true value of the art you own, minus loans, is your score.']},
   {name:'Far Out',path:'/far-out',art:'/arcade/farout.webp',mode:'solo',players:'Solo',tag:'Trivia',inspired:'Krillion',
    about:['You get a prompt like "Name a fruit." Type any right answer before the 25-second timer runs out.','Common answers barely move your rocket. Rare answers send it flying to deep space. Daily is the same 7 prompts for everyone each day. Unlimited you can play as much as you want.']},
-  {name:'Sunset Hoops',path:'/play/hoops',art:'/play/hoops/assets/box-hoops.webp',width:876,height:436,small:540,
-   mode:'multi',solo:true,players:'1–10 players',tag:'Basketball',
-   about:['Pick one of 25 animals and take the court at Sunset Pier. Try your shot in Open Gym, play against the computer or start a game with friends.',
-          'Move with WASD and sprint with Shift. Tap Z, X or C to change direction. Hold E and release in the green to shoot. On defense, press Space to jump for a block or rebound.']},
   {name:'Five Letter Fire',art:'/arcade/fire.webp',mode:'solo',players:'Solo',tag:'Word puzzle',inspired:'Wordle',soon:true,
    about:['Coming soon. Guess a secret five-letter word in six tries.','After each guess, the colors show which letters are in the word and which are in the right spot.']},
   {name:'Odd One Out',art:'/arcade/oddone.webp',mode:'multi',players:'Multiplayer',tag:'Bluffing',inspired:'Imposter',soon:true,
@@ -51,12 +47,6 @@ GAMES.forEach((game,index)=>{
       <div class="label"><h3 id="title-${index}">${name}</h3>${meta(game)}
       <div class="flyout"><a class="btn go start" href="${game.path}" aria-label="Play ${name}">${icon('play')} Play</a>
       <button class="btn details" aria-haspopup="dialog" aria-label="How to play ${name}" title="How to play ${name}">${icon('info')}</button></div></div>`;
-    if(game.path==='/play/hoops'){
-      // The other Play plates have their lettering baked into the image.
-      const play=card.querySelector('.start');
-      play.style.setProperty('--start-plate','url("/arcade/ink-sun.webp")');
-      Object.assign(play.style,{display:'flex',alignItems:'center',justifyContent:'center',color:'var(--ink)',paddingBottom:'4px'});
-    }
     card.querySelector('.details').onclick=()=>details(game);
     $('#playable').appendChild(card);
   }
