@@ -485,11 +485,10 @@ http.createServer((req, res) => {
     return;
   }
   if (url.pathname === '/healthz') { res.end('ok'); return; }
-  // Move visitors from the old onrender.com address to the main domain (set PRIMARY_HOST=squadarcade.net in Render once
-  // the domain works). Only page loads are redirected; API calls keep working so games in progress don't break.
+  // Keep the public Render address available alongside the primary domain.
   if (process.env.PRIMARY_HOST && req.method === 'GET' && !url.pathname.startsWith('/api/')) {
     const host = String(req.headers.host || '').toLowerCase().split(':')[0];
-    if (host && host !== process.env.PRIMARY_HOST && (host.endsWith('.onrender.com') || host === 'www.' + process.env.PRIMARY_HOST)) {
+    if (host && host !== 'scribble-relay.onrender.com' && host !== process.env.PRIMARY_HOST && (host.endsWith('.onrender.com') || host === 'www.' + process.env.PRIMARY_HOST)) {
       res.writeHead(301, { location: 'https://' + process.env.PRIMARY_HOST + req.url, 'cache-control': 'public, max-age=3600' }); res.end(); return;
     }
   }
