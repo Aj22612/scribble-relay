@@ -13,7 +13,9 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
     // Free hosting can take a while to wake up, so only fall back when the network actually fails.
-    e.respondWith(fetch(r).catch(() => caches.match('/offline.html')));
+    // Revalidate navigations on the alternate host to bypass cached 301s from before it reopened.
+    const options = location.hostname === 'scribble-relay.onrender.com' ? { cache: 'reload' } : {};
+    e.respondWith(fetch(r, options).catch(() => caches.match('/offline.html')));
     return;
   }
   if (new URL(r.url).pathname === '/arcade/base.css') {
